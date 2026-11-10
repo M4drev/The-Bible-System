@@ -10,7 +10,7 @@ a reprodução, todos consultando os mesmos vínculos locais.
 - [Relações explícitas e importação futura](docs/relacoes-e-importacao.md)
 - [Três edições selecionadas e cânones](docs/acervo-inicial.md)
 - [Instruções para agentes e checklist](AGENTS.md)
-- [Base de UX, tokens e componentes](Design.md)
+- [Base de UX, tokens e componentes](DESIGN.md)
 - [Identidade das passagens e correspondência entre edições](docs/referencias-e-versificacao.md)
 
 Confirmado em 10/11/2026: instaladores Windows/Linux e APK Android no MVP;
@@ -26,30 +26,51 @@ mobile; depois outras plataformas. Testar funcionalidades conforme forem impleme
 Há um esqueleto autorizado de pastas, configurações, contratos e uma tela estática de
 biblioteca vazia. O desenvolvimento das funcionalidades ainda não começou: não há
 leitor, corpus, banco conectado ou importação. A etapa atual continua sendo definição
-e preparação; a pesquisa profunda de projetos abertos e a referência visual estão pendentes.
+e preparação. As referências visuais e a direção inicial estão em `DESIGN.md`; a
+pesquisa profunda de projetos abertos continua pendente. A instalação das dependências
+e a verificação do esqueleto foram autorizadas em 10/11/2026.
 
-## Comandos preparados para a etapa de implementação
+## Preparação e comandos
 
-Com Node 24 e dependências instaladas futuramente:
+Usar Node 24 (`.nvmrc`). As dependências npm têm versões diretas fixadas e resolução
+registrada em `package-lock.json`. Para reproduzir a instalação:
 
 ```sh
-npm run dev
+npm ci
 npm run check
 npm run build
 ```
 
-`check` verifica tipos e lint; não é uma suíte de testes de comportamento. A primeira
-instalação deverá gerar e versionar o `package-lock.json`. As versões diretas do
-manifesto são iniciais e ainda não passaram pela verificação completa de instalação/build.
+`check` verifica tipos e lint; não é uma suíte de testes de comportamento. `build`
+gera o frontend em `dist/`. `npm run dev` abre o servidor Vite e `npm run preview`
+serve o build para inspeção no navegador.
 
-Os scripts `npm run desktop:dev` e `npm run desktop:build` exigem Rust, CLI Cargo
-do Tauri 2 e [pré-requisitos nativos](https://v2.tauri.app/start/prerequisites/).
+Os scripts `npm run desktop:dev` e `npm run desktop:build` usam a CLI Cargo do Tauri 2.
+Precisam do Rust/Cargo e dos [pré-requisitos nativos](https://v2.tauri.app/start/prerequisites/).
+Quando o Rust estiver instalado via rustup sem alteração automática do PATH, preparar
+o terminal atual antes de usar os scripts nativos:
+
+```sh
+. "$HOME/.cargo/env"
+```
+
+A versão da CLI e os comandos de instalação, as verificações e suas limitações estão
+no [registro de preparação do ambiente](docs/preparacao-ambiente.md). As dependências
+da aplicação Rust são registradas em `src-tauri/Cargo.lock`; ao verificá-las novamente:
+
+```sh
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo check --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
+```
+
 `npm run android:init`, `npm run android:dev` e `npm run android:build` exigem também
-o ambiente Android. A CLI pode ser preparada na etapa apropriada conforme a
-[documentação do Tauri](https://v2.tauri.app/develop/).
+o ambiente Android (SDK/NDK), a preparar na etapa mobile. A ordem continua sendo
+Fedora 44 primeiro e Galaxy A20 depois. Compilação não equivale a validação dos fluxos
+no aplicativo ou no aparelho.
 
 O bundle de distribuição está desativado e o ícone/identificador são provisórios.
 SQLite tem contratos e local de adaptadores definidos, sem driver/conexão implementados.
-Nenhum instalador ou APK foi gerado/validado. Ingestão online e importação geral de
-materiais ficam para entregas posteriores. Não instalar dependências nem iniciar
-funcionalidades nesta etapa estrutural; ver os limites em `AGENTS.md`.
+Nenhum instalador ou APK foi gerado/validado. A autorização atual cobre somente a
+preparação e a verificação do esqueleto; funcionalidades, ingestão, importadores e
+acervos ficam para suas etapas. Ver limites em `AGENTS.md`.

@@ -6,9 +6,10 @@ Uma funcionalidade confirmada para a visão do produto não está automaticament
 
 Estado atual: requisitos e preparação estrutural. Foi autorizada a criação do esqueleto
 de pastas, configurações, contratos iniciais e documentos de arquitetura/design.
-Isso não inicia a implementação das funcionalidades nem autoriza instalação de
-dependências ou download de acervos nesta etapa. Ver limites e checklist em
-[AGENTS.md](../AGENTS.md) e diretrizes provisórias em [Design.md](../Design.md).
+Em 10/11/2026, o usuário também autorizou instalar dependências, gerar lockfiles e
+verificar o esqueleto. Isso não inicia funcionalidades nem autoriza download de acervos.
+Ver limites e checklist em [AGENTS.md](../AGENTS.md), a direção visual inicial em
+[DESIGN.md](../DESIGN.md) e os resultados em [preparação do ambiente](preparacao-ambiente.md).
 
 ## 1. Propósito
 

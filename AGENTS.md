@@ -7,11 +7,12 @@ contextos históricos e aplicações práticas. A orientação do produto é aju
 compreender a graça de Deus e de Jesus, com fontes consultáveis e uso offline.
 
 Estamos na definição de requisitos e na preparação da estrutura. O desenvolvimento
-funcional ainda não começou. Não iniciar funcionalidades, instalar dependências ou
-baixar acervos antes de concluir as decisões e a pesquisa previstas para essa etapa.
+funcional ainda não começou. Não iniciar funcionalidades ou baixar acervos antes de
+concluir as decisões e a pesquisa previstas para essa etapa. Em 10/11/2026, o usuário autorizou avançar na
+instalação de dependências, geração de lockfiles e verificação do esqueleto existente.
 O usuário autorizou especificamente criar pastas, arquivos de configuração, contratos
-iniciais e documentos de arquitetura/design. Essa exceção permite o esqueleto atual,
-mas não libera a implementação do leitor, banco ou importadores.
+iniciais e documentos de arquitetura/design. Essas autorizações permitem o esqueleto
+atual e sua preparação, mas não liberam a implementação do leitor, banco ou importadores.
 O usuário pediu desenvolvimento incremental e participação nas escolhas críticas.
 
 Leia [os requisitos](docs/requisitos.md) e, ao discutir tecnologia,
@@ -19,8 +20,9 @@ Leia [os requisitos](docs/requisitos.md) e, ao discutir tecnologia,
 em português brasileiro. Não tratar propostas nesses documentos como decisões aprovadas.
 Para relações e importação futura, consultar [o contrato de dados](docs/relacoes-e-importacao.md).
 As edições selecionadas e suas fontes estão em [acervo inicial](docs/acervo-inicial.md).
-Consultar [Design.md](Design.md) para UX e [referências e versificação](docs/referencias-e-versificacao.md)
-para a identidade das passagens. A referência visual do usuário ainda será enviada.
+Consultar [DESIGN.md](DESIGN.md) para UX e [referências e versificação](docs/referencias-e-versificacao.md)
+para a identidade das passagens. As referências visuais foram recebidas e a direção
+inicial está registrada em `DESIGN.md`; tons e composições propostos aguardam avaliação visual.
 
 ## Decisões confirmadas
 
@@ -53,8 +55,8 @@ para a identidade das passagens. A referência visual do usuário ainda será en
 **Stack consolidada para o projeto:** Tauri 2, React, TypeScript, Vite e SQLite nativo.
 React substitui Svelte conforme a preferência do usuário. Rust fica na integração
 nativa e nas operações que a exigirem. JSON/JSONL serve ao intercâmbio de pacotes.
-O manifesto inicial fixa versões diretas; instalação, lockfiles e compatibilidade
-completa ainda precisam ser verificados na etapa de implementação.
+O manifesto fixa versões diretas. A instalação e as verificações do esqueleto estão
+autorizadas; registrar comandos, resultados e limitações em `docs/preparacao-ambiente.md`.
 Não exigir prova técnica prévia para consolidar a stack: testar cada funcionalidade
 à medida que for implementada, primeiro no Fedora 44 e depois no A20.
 
@@ -144,11 +146,12 @@ Android, após os primeiros testes no PC. Emulador não substitui medições no 
 ```text
 .
 ├── AGENTS.md                   # Instruções, limites da etapa e checklist
-├── Design.md                   # UX, tokens e componentes; visual final pendente
+├── DESIGN.md                   # UX, tokens e componentes; visual final pendente
 ├── README.md                   # Estado e comandos de preparação
 ├── docs/
 │   ├── requisitos.md
 │   ├── pesquisa-arquitetura.md
+│   ├── preparacao-ambiente.md   # Ferramentas, comandos, verificações e limitações
 │   ├── relacoes-e-importacao.md
 │   ├── referencias-e-versificacao.md
 │   └── acervo-inicial.md
@@ -171,11 +174,13 @@ Android, após os primeiros testes no PC. Emulador não substitui medições no 
 │   ├── migrations/             # Regras; nenhuma migração SQL implementada
 │   ├── icons/                  # Ícone técnico provisório
 │   ├── Cargo.toml
+│   ├── Cargo.lock
 │   ├── build.rs
 │   └── tauri.conf.json
 ├── public/                     # Recursos estáticos pequenos; nenhum acervo
 ├── tests/README.md             # Estratégia; sem suíte funcional nesta etapa
 ├── package.json
+├── package-lock.json
 ├── tsconfig.json
 ├── vite.config.ts
 ├── eslint.config.js
@@ -219,20 +224,21 @@ Não criar camadas vazias nem antecipar uma plataforma genérica de plugins.
   Não exibir HTML importado sem tratamento nem executar instruções do conteúdo.
 - Recursos usados offline devem estar empacotados/localmente instalados. Evitar CDN,
   fontes remotas, polling e indexação na thread de interface. Consultar por capítulo/página.
-- Seguir os tokens e componentes de `Design.md`; não espalhar decisões visuais pelo código.
+- Seguir os tokens e componentes de `DESIGN.md`; não espalhar decisões visuais pelo código.
 
 ## Comandos configurados e limites atuais
 
-Na futura preparação, usar Node 24 (`.nvmrc`) e gerar/versionar o lockfile durante a
-primeira instalação. `npm run dev` abre a interface Vite; `npm run check` verifica tipos
-e lint; `npm run build` gera o frontend. Ainda não há comando de testes de comportamento.
+Na preparação autorizada, usar Node 24 (`.nvmrc`) e incluir os lockfiles gerados
+entre os arquivos versionáveis do projeto. `npm run dev` abre a interface Vite;
+`npm run check` verifica tipos e lint; `npm run build` gera o frontend. Ainda não há comando de testes de comportamento.
 
 Os scripts `desktop:*` e `android:*` usam a CLI Cargo do Tauri 2. Exigem Rust, CLI e
 pré-requisitos da plataforma; Android exige também SDK/NDK. O navegador não oferece
 automaticamente os adaptadores nativos. A conexão SQLite ainda não foi implementada.
 O bundle está desativado no esqueleto; gerar instaladores e configurar identidade,
 ícones e distribuição é trabalho posterior. Não apresentar esses scripts como APK ou
-instalador já testado. Não instalar ferramentas nesta etapa documental/estrutural.
+instalador já testado. A preparação das ferramentas necessárias ao esqueleto está
+autorizada; funcionalidades, acervos e infraestrutura de etapas futuras continuam fora deste incremento.
 
 ## Checklist de desenvolvimento
 
@@ -247,10 +253,9 @@ Marcar `[x]` apenas com trabalho concluído; rascunho não significa aprovação
 - [x] Registrar professores, temas/princípios, hubs inversos e citações durante reprodução no contrato de relações.
 - [x] Selecionar BLIVRE, NVA e BPM; registrar fontes, cobertura e situação editorial.
 - [x] Criar esqueleto de pastas, configurações e contratos iniciais, sem funcionalidades.
-- [x] Documentar responsabilidades, estrutura e base de UX em `Design.md`.
-- [ ] Receber a referência visual do usuário e consolidar o padrão de UX.
-- [ ] Instalar dependências, gerar lockfiles e verificar o esqueleto na etapa autorizada.
-- [ ] Pesquisar repositórios abertos, dados e licenças; registrar o que aproveitar.
+- [x] Documentar responsabilidades, estrutura e base de UX em `DESIGN.md`.
+- [x] Receber a referência visual do usuário e consolidar o padrão de UX.
+- [x] Instalar dependências, gerar lockfiles e verificar o esqueleto no Fedora 44; evidências em `docs/preparacao-ambiente.md`.
 - [ ] Preparar pacotes das três edições e selecionar fontes dos dicionários.
 - [ ] Detalhar formato de pacotes e critérios de aceitação da próxima implementação.
 - [ ] Entregar leitura offline, seleção de edição/cânon/livro/capítulo e acesso a materiais relacionados no Fedora 44.

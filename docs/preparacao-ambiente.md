@@ -1,0 +1,88 @@
+# Preparação do ambiente
+
+Data: 10/11/2026. Incremento autorizado: instalar dependências, gerar lockfiles e
+verificar o esqueleto existente, sem iniciar funcionalidades ou baixar acervos.
+
+## Ambiente e critérios
+
+Fedora 44 KDE, x86_64; Node 24.18.0 e npm 11.16.0 já estavam instalados.
+Rust 1.99.1 e Cargo 1.99.1 preparados via rustup no usuário, com rustfmt e Clippy.
+O instalador foi executado com perfil mínimo e sem modificar os arquivos do shell;
+usar `. "$HOME/.cargo/env"` para incluir as ferramentas no PATH do terminal atual.
+
+Critérios deste incremento: instalação reprodutível por lockfiles, tipagem/lint e
+build do frontend aprovados, preparação da CLI Tauri 2, verificações do Rust e build
+nativo do esqueleto no Fedora. Registrar separadamente a inspeção de execução; não
+confundir o esqueleto estático com a implementação/teste do leitor offline.
+
+## Pacotes nativos do Fedora
+
+Instalação realizada pelo usuário com sudo. Os comandos abaixo são separados por
+necessidade operacional, não por etapa do produto. Copiar cada comando inteiro:
+
+```sh
+sudo dnf install gcc gcc-c++ make webkit2gtk4.1-devel openssl-devel curl
+sudo dnf install wget file libappindicator-gtk3-devel librsvg2-devel libxdo-devel
+```
+
+Os timeouts de mirrors no primeiro download foram recuperados; a transação terminou
+com `Complete!`. Uma quebra de linha antes de `wget` fez o shell executar o programa
+separadamente, tentando resolver os nomes dos pacotes como endereços. A segunda
+instalação corrigiu os pacotes restantes. O executável `wget` é fornecido pelo pacote
+`wget2-wget` neste ambiente; `rpm -q wget` sozinho não detecta esse provedor.
+
+Confirmados via pkg-config: GTK 3.24.52, WebKitGTK 2.54.2, OpenSSL 3.5.9,
+AppIndicator 12.10.0, librsvg 2.62.4 e libxdo 3.20211022.1.
+
+Fonte dos pré-requisitos: [documentação oficial do Tauri](https://v2.tauri.app/start/prerequisites/).
+
+## Dependências e reprodução
+
+- Frontend: `npm install --no-fund` gerou `package-lock.json`; reinstalações usam `npm ci`.
+- Rust: a resolução de `src-tauri/Cargo.toml` gerou `src-tauri/Cargo.lock`; usar `--locked`
+  nas verificações para impedir alterações involuntárias da resolução.
+- CLI Cargo do Tauri **2.12.4**, instalada no usuário. A instalação inicial resolveu
+  a faixa `^2.0.0`; para reproduzir a mesma versão:
+  `cargo install tauri-cli --version 2.12.4 --locked -j 2`.
+- ESLint atualizado de 9.39.4 (instalação avisava fim de suporte) para 10.14.0,
+  `@eslint/js` para 10.0.1 e `typescript-eslint` para 8.72.2, compatíveis pelos peers.
+- Override `minimatch: 11.0.1` corrige a dependência de lint afetada por
+  [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+  É uma substituição de versão principal transitiva; verificar o lint após reinstalar
+  e reavaliar o override quando as dependências adotarem uma versão corrigida.
+
+A CLI Cargo segue o caminho já definido no projeto; não foi adicionada a CLI npm.
+[Referência oficial da CLI](https://v2.tauri.app/reference/cli/).
+
+## Resultados e limites
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm ci --no-fund` | Aprovada: instalação reproduzida a partir do lockfile. |
+| `npm run check` | Aprovada: TypeScript e ESLint sem avisos. |
+| `npm run build` | Aprovada: frontend gerado em `dist/`. |
+| `npm audit` | Zero vulnerabilidades reportadas na consulta desta data. |
+| `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` | Aprovada. |
+| `cargo check --manifest-path src-tauri/Cargo.toml -j 2` | Aprovada; primeira resolução gerou Cargo.lock. |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --locked -j 2 -- -D warnings` | Aprovada. |
+| `cargo build --manifest-path src-tauri/Cargo.toml --locked --features tauri/custom-protocol -j 2` | Aprovada: executável nativo debug com frontend empacotado. |
+| Abertura do executável no Fedora 44 | Aprovada: AT-SPI confirmou “Sua Bíblia” e “Nenhuma edição disponível” na janela do processo iniciado; aplicativo fechado após a inspeção. |
+| `npm run desktop:build -- --debug --no-bundle -- --locked -j 2` | Aprovada com CLI 2.12.4: gerou o executável debug sem instalador. |
+| Revisão documental | Coerência, links locais e `git diff --check` revisados. |
+
+O executável usado foi `src-tauri/target/debug/the-bible-system`, sem servidor Vite.
+A inspeção AT-SPI foi pontual, por script temporário, restrita ao processo iniciado;
+confirma abertura e renderização do esqueleto, sem criar uma suíte do componente estático.
+Não houve teste de fluxo do leitor ou de operação com acervo (volume: zero).
+
+Nenhuma funcionalidade foi implementada e os fontes do aplicativo foram preservados.
+Não há suíte de comportamento: ainda não existem leitor, banco conectado,
+importadores ou acervo. Não executar uma suíte vazia como evidência funcional.
+
+O `desktop:build` emitiu um aviso: o identificador provisório
+`org.thebiblesystem.app` termina em `.app`, extensão usada por bundles macOS.
+O aviso não impediu o build Linux. Rever a identidade na etapa de distribuição;
+não foi escolhido outro identificador nesta preparação.
+
+SDK/NDK Android, APK/A20, Windows, instaladores, desempenho e operação com acervo
+permanecem fora desta verificação. O design documentado não foi aplicado à interface.
