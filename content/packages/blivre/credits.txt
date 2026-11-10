@@ -1,0 +1,7 @@
+Bíblia Livre (BLIVRE)
+Fonte: https://ebible.org/porbr2018/
+Condições declaradas: CC-BY-4.0
+Snapshot original SHA-256: cf13631e6f9f1378d2298d300862d38dfa5bce02deef1eeb1c5006c1c5084597
+Conversão: espaços XML normalizados; notas e títulos separados.
+Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles. Edição Textus Receptus, fevereiro de 2018.
+https://creativecommons.org/licenses/by/4.0/

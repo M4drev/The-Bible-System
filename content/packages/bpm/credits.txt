@@ -1,0 +1,7 @@
+Bíblia Portuguesa Mundial (BPM)
+Fonte: https://ebible.org/porbrbsl/
+Condições declaradas: Public Domain
+Snapshot original SHA-256: 0e9e168ae34e8a38b98c21186706de04f76013597a5a311b461abc2afe3d2df2
+Conversão: espaços XML normalizados; notas e títulos separados.
+Rascunho em revisão. A edição não representa aprovação eclesiástica.
+Ester e Daniel gregos mantêm as referências da fonte.

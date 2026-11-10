@@ -269,18 +269,25 @@ Na interface, agrupar legendas em publicadas e automáticas, identificando ASR/t
 automática. Vídeos recebidos de outros usuários pertencem à futura importação local;
 a regra de baixar apenas áudio se refere à ingestão de fontes online.
 
-## 7. Próxima pesquisa: projetos e acervos abertos
+## 7. Pesquisa de projetos e acervos abertos — T02
 
-Com a stack consolidada, comparar projetos de leitura bíblica, módulos
-linguísticos, formatos de intercâmbio, indexação de referências e conhecimento local.
-Ainda não foi feita a pesquisa profunda de repositórios. A seleção documental das
-três edições foi concluída separadamente, sem baixar ou integrar os acervos.
+Pesquisa documental e inspeção dirigida de código iniciadas em 10/11/2026, após a
+consolidação da stack. A [comparação com fontes e revisões](pesquisa-projetos-abertos.md)
+examina AndBible, Ezra, Xiphos, STEPBible e Scrollmapper, formatos e limites de licença.
+Nenhum aplicativo de referência foi instalado ou medido e nenhum código foi incorporado.
 
-Registrar para cada candidato: URL, licença do código e dos dados separadamente,
-manutenção, idiomas, cânones/versificação, suporte offline, portabilidade, testes e
-componente que vale reutilizar ou estudar. Selecionar edições e léxicos por cobertura,
-qualidade e condições de distribuição, sem confundir acesso público com licença aberta.
+Recomendação para o primeiro incremento: manter Tauri/React/SQLite; aproveitar padrões
+de cobertura por edição, troca de versificação, migrations e preparação externa.
+Não incluir SWORD/JSword no runtime apenas para reutilizar os catálogos existentes.
+Preparar exportações estruturadas das fontes em JSONL versionado, com créditos,
+proveniência e validação antes de uma instalação transacional local.
+
+A busca textual offline foi incluída pelo usuário na primeira entrega; backup fica
+para depois. Recorte e critérios em [primeiro leitor](primeiro-leitor.md); contrato
+proposto em [pacote inicial](pacote-biblico-inicial.md). A composição e os tons da
+[proposta visual](design/leitor-proposta.png) foram aprovados pelo usuário. Os [snapshots, perfis e limites](acervo-inicial.md#snapshots-e-conferência-t02) foram
+conferidos; o usuário adiou a NVA. Os dois pacotes não estão instalados no app.
 
 `AGENTS.md` é a convenção reconhecida pelo Codex para orientações do projeto; o arquivo
-criado aqui mantém regras e checklist, enquanto os detalhes ficam nestes documentos.
+criado aqui mantém as regras; o checklist único fica no [plano de implementação](plano-implementacao.md).
 [Documentação oficial do AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

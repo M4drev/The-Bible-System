@@ -1,0 +1,662 @@
+[
+  {
+    "book_code": "1CH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1ch_text_ulb",
+    "revision": "ef35d359e694e37373e0b92b1207d041f45c9e61",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1ch_text_ulb/archive/ef35d359e694e37373e0b92b1207d041f45c9e61.zip",
+    "file": "nva/pt-br_1ch_text_ulb.zip",
+    "bytes": 135245,
+    "sha256": "f47349bf97e411487162ad4492e44dd78692745545566b353792289e26e7067c",
+    "retrieved_at": "2026-11-10T22:13:05.393261+00:00"
+  },
+  {
+    "book_code": "1CO",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1co_text_ulb",
+    "revision": "a2904cbdf305b02b76fc4392641476b803f0c2de",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1co_text_ulb/archive/a2904cbdf305b02b76fc4392641476b803f0c2de.zip",
+    "file": "nva/pt-br_1co_text_ulb.zip",
+    "bytes": 68666,
+    "sha256": "a382dd4458e5f1ea9b863a1090fd62968b66c998437a30f8ae3dc87bbba0fee9",
+    "retrieved_at": "2026-11-10T22:12:59.566132+00:00"
+  },
+  {
+    "book_code": "1JN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1jn_text_ulb",
+    "revision": "6053a6954d5fdca72d2a0c5339dba983e27324a5",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1jn_text_ulb/archive/6053a6954d5fdca72d2a0c5339dba983e27324a5.zip",
+    "file": "nva/pt-br_1jn_text_ulb.zip",
+    "bytes": 17726,
+    "sha256": "b89beab9d8b9048cfd2148c344c94e706bee965f7f928c39a45cf4f84041b57b",
+    "retrieved_at": "2026-11-10T22:12:53.309963+00:00"
+  },
+  {
+    "book_code": "1KI",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1ki_text_ulb",
+    "revision": "84cdfd580ce8dc6320a612c3a10ba40309201148",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1ki_text_ulb/archive/84cdfd580ce8dc6320a612c3a10ba40309201148.zip",
+    "file": "nva/pt-br_1ki_text_ulb.zip",
+    "bytes": 144852,
+    "sha256": "8eb7e26cab4e8cecf71b9181cb45d1b27b174616e46d6ea4bc3a387cd4d978f3",
+    "retrieved_at": "2026-11-10T22:13:21.309475+00:00"
+  },
+  {
+    "book_code": "1PE",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1pe_text_ulb",
+    "revision": "4fed996805eaab60305b29e48b2005854591fd03",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1pe_text_ulb/archive/4fed996805eaab60305b29e48b2005854591fd03.zip",
+    "file": "nva/pt-br_1pe_text_ulb.zip",
+    "bytes": 19506,
+    "sha256": "45387e58c2baf6e77d7a891efe3407bd6df0434fb55a8a1f1170d153d5db5d64",
+    "retrieved_at": "2026-11-10T22:12:53.310264+00:00"
+  },
+  {
+    "book_code": "1SA",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1sa_text_ulb",
+    "revision": "7dcf0497fc91872ec380577369759b9e1c6d5fd2",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1sa_text_ulb/archive/7dcf0497fc91872ec380577369759b9e1c6d5fd2.zip",
+    "file": "nva/pt-br_1sa_text_ulb.zip",
+    "bytes": 155762,
+    "sha256": "d4dc234f20618f5b6294cc508f0e069b297521347bd839483521ccabbef8bde7",
+    "retrieved_at": "2026-11-10T22:13:10.510696+00:00"
+  },
+  {
+    "book_code": "1TH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1th_text_ulb",
+    "revision": "9aaadc2559c1274ecd2c9e5cbbd7dd37788382a9",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1th_text_ulb/archive/9aaadc2559c1274ecd2c9e5cbbd7dd37788382a9.zip",
+    "file": "nva/pt-br_1th_text_ulb.zip",
+    "bytes": 15416,
+    "sha256": "4210a63ef07b85c9946ab3502f102b21440728a1346d6e6744fca203f15d2572",
+    "retrieved_at": "2026-11-10T22:12:58.932112+00:00"
+  },
+  {
+    "book_code": "1TI",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_1ti_text_ulb",
+    "revision": "ae8712f9a88953099474c3eb566d9a4f348e2089",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_1ti_text_ulb/archive/ae8712f9a88953099474c3eb566d9a4f348e2089.zip",
+    "file": "nva/pt-br_1ti_text_ulb.zip",
+    "bytes": 20037,
+    "sha256": "e3e33a28a1b344765ebbce1fb9ea6aaae858befcb8ee675dc59dd1a0c2044ca7",
+    "retrieved_at": "2026-11-10T22:13:00.814951+00:00"
+  },
+  {
+    "book_code": "2CH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2ch_text_ulb",
+    "revision": "f0ce44b9b85f2661df4c11891f3b287f282edbbe",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2ch_text_ulb/archive/f0ce44b9b85f2661df4c11891f3b287f282edbbe.zip",
+    "file": "nva/pt-br_2ch_text_ulb.zip",
+    "bytes": 154596,
+    "sha256": "d2944c50459264da8aee85782168992317a818e30a25fb45a6d32c8650b57a3d",
+    "retrieved_at": "2026-11-10T22:13:06.930877+00:00"
+  },
+  {
+    "book_code": "2CO",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2co_text_ulb",
+    "revision": "8bdccb586a410dc9110dce215e7717260f2ebfb7",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2co_text_ulb/archive/8bdccb586a410dc9110dce215e7717260f2ebfb7.zip",
+    "file": "nva/pt-br_2co_text_ulb.zip",
+    "bytes": 45476,
+    "sha256": "cc5712b17950bafb8aacff8440a79a93ea6988d929ed72c45d47fc8a6dfb4aa5",
+    "retrieved_at": "2026-11-10T22:13:00.812681+00:00"
+  },
+  {
+    "book_code": "2JN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2jn_text_ulb",
+    "revision": "607d039089ea94d5f2c74dca78d53bd5634c423f",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2jn_text_ulb/archive/607d039089ea94d5f2c74dca78d53bd5634c423f.zip",
+    "file": "nva/pt-br_2jn_text_ulb.zip",
+    "bytes": 4093,
+    "sha256": "f533ca31ae0b17e4b42e3c1fc46edeea916229bd27797ef693917ff3df5f433a",
+    "retrieved_at": "2026-11-10T22:12:54.917460+00:00"
+  },
+  {
+    "book_code": "2KI",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2ki_text_ulb",
+    "revision": "381516fd3eb51f1aed960a842a2664708ac64ee9",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2ki_text_ulb/archive/381516fd3eb51f1aed960a842a2664708ac64ee9.zip",
+    "file": "nva/pt-br_2ki_text_ulb.zip",
+    "bytes": 133956,
+    "sha256": "323727a1e69d2a9ea070f13e5eb76a8745905919719c62621c6e1625ad2b4513",
+    "retrieved_at": "2026-11-10T22:13:13.011668+00:00"
+  },
+  {
+    "book_code": "2PE",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2pe_text_ulb",
+    "revision": "f8d48bf543d2d5d340052b6e62b1777d6b7b1a81",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2pe_text_ulb/archive/f8d48bf543d2d5d340052b6e62b1777d6b7b1a81.zip",
+    "file": "nva/pt-br_2pe_text_ulb.zip",
+    "bytes": 12251,
+    "sha256": "0c4b1a5f48b44dccae883c1d6bc4f4a468e959a851fe5bc32cdee13d203f84a8",
+    "retrieved_at": "2026-11-10T22:12:53.305686+00:00"
+  },
+  {
+    "book_code": "2SA",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2sa_text_ulb",
+    "revision": "49be120dbaee269ee337e93d7362409e0848892c",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2sa_text_ulb/archive/49be120dbaee269ee337e93d7362409e0848892c.zip",
+    "file": "nva/pt-br_2sa_text_ulb.zip",
+    "bytes": 125019,
+    "sha256": "a3e196bfaccb6a939e3ebf30bdc5cb7ecb4725872cc1f62f69fddccf3d7c466e",
+    "retrieved_at": "2026-11-10T22:12:48.898749+00:00"
+  },
+  {
+    "book_code": "2TH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2th_text_ulb",
+    "revision": "05fadef9de01b3283f2dc9d45f90c50c5ba7a46d",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2th_text_ulb/archive/05fadef9de01b3283f2dc9d45f90c50c5ba7a46d.zip",
+    "file": "nva/pt-br_2th_text_ulb.zip",
+    "bytes": 9480,
+    "sha256": "328e579f866d68fc3f0672fa4e8968ffc481dd6f54e485788fd314223a219c02",
+    "retrieved_at": "2026-11-10T22:12:58.632304+00:00"
+  },
+  {
+    "book_code": "2TI",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_2ti_text_ulb",
+    "revision": "4594e6b2ea61f045bce45f38058501687a3d9845",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_2ti_text_ulb/archive/4594e6b2ea61f045bce45f38058501687a3d9845.zip",
+    "file": "nva/pt-br_2ti_text_ulb.zip",
+    "bytes": 14363,
+    "sha256": "4e97fe1dbaec906ae845ad690adce37623aad19ed307c7f43444d04ab45b50d6",
+    "retrieved_at": "2026-11-10T22:13:01.286851+00:00"
+  },
+  {
+    "book_code": "3JN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_3jn_text_ulb",
+    "revision": "68ab3088b0f6dd31d194c705820da5dcae78e462",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_3jn_text_ulb/archive/68ab3088b0f6dd31d194c705820da5dcae78e462.zip",
+    "file": "nva/pt-br_3jn_text_ulb.zip",
+    "bytes": 4100,
+    "sha256": "30c94d69c826bbf7735bba0160488bc68cc00e764355da95c0d3d932c6673137",
+    "retrieved_at": "2026-11-10T22:12:54.935922+00:00"
+  },
+  {
+    "book_code": "ACT",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_act_text_ulb",
+    "revision": "0f38f968a7b5fd599d1fe9bd2bb0ac20b30f7550",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_act_text_ulb/archive/0f38f968a7b5fd599d1fe9bd2bb0ac20b30f7550.zip",
+    "file": "nva/pt-br_act_text_ulb.zip",
+    "bytes": 161450,
+    "sha256": "d54d5952f306ed8f689e4fb43780755636e60653465ee14596db1e47cfd38d4c",
+    "retrieved_at": "2026-11-10T22:13:03.755516+00:00"
+  },
+  {
+    "book_code": "AMO",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_amo_text_ulb",
+    "revision": "e9cc38fc9386f2265398aefbdf31232a73c6bb9a",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_amo_text_ulb/archive/e9cc38fc9386f2265398aefbdf31232a73c6bb9a.zip",
+    "file": "nva/pt-br_amo_text_ulb.zip",
+    "bytes": 31164,
+    "sha256": "d7719a9e686d083b192485ce4aa89dfd820201e99429da23f29b8940f80e524e",
+    "retrieved_at": "2026-11-10T22:13:15.917152+00:00"
+  },
+  {
+    "book_code": "COL",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_col_text_ulb",
+    "revision": "4915f26918e79f245806408fb8b5d63569ad5684",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_col_text_ulb/archive/4915f26918e79f245806408fb8b5d63569ad5684.zip",
+    "file": "nva/pt-br_col_text_ulb.zip",
+    "bytes": 16419,
+    "sha256": "2e248962cbf23a15d8a4183698d4835ae7a755358f2e3da4a698171617f0b0d5",
+    "retrieved_at": "2026-11-10T22:12:56.915983+00:00"
+  },
+  {
+    "book_code": "DAN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_dan_text_ulb",
+    "revision": "faddf538f847a0a5bed268460f161fc8f411781d",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_dan_text_ulb/archive/faddf538f847a0a5bed268460f161fc8f411781d.zip",
+    "file": "nva/pt-br_dan_text_ulb.zip",
+    "bytes": 71437,
+    "sha256": "c327605c29fa214676c548b9e47aa0b3598d1d666a54e6967c578bf9f1020bfc",
+    "retrieved_at": "2026-11-10T22:13:14.992234+00:00"
+  },
+  {
+    "book_code": "DEU",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_deu_text_ulb",
+    "revision": "7c446fab87d349adffcc2961d0f11449a54cc84d",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_deu_text_ulb/archive/7c446fab87d349adffcc2961d0f11449a54cc84d.zip",
+    "file": "nva/pt-br_deu_text_ulb.zip",
+    "bytes": 179482,
+    "sha256": "2ec7b6559ea86f8c6bcdfc16059303b509f3177935bcc3676bdab7ae34c019a9",
+    "retrieved_at": "2026-11-10T22:12:49.123980+00:00"
+  },
+  {
+    "book_code": "ECC",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_ecc_text_ulb",
+    "revision": "1e3833f9fe7fc292f963b4eb211671476ddd8076",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_ecc_text_ulb/archive/1e3833f9fe7fc292f963b4eb211671476ddd8076.zip",
+    "file": "nva/pt-br_ecc_text_ulb.zip",
+    "bytes": 44571,
+    "sha256": "156ad1cb0af959b7819a268a19bcb2052553966bfed1e6f6cd6d75bee8311e9c",
+    "retrieved_at": "2026-11-10T22:13:14.261264+00:00"
+  },
+  {
+    "book_code": "EPH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_eph_text_ulb",
+    "revision": "b64f555e63862f59d2d24b64de78402797736047",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_eph_text_ulb/archive/b64f555e63862f59d2d24b64de78402797736047.zip",
+    "file": "nva/pt-br_eph_text_ulb.zip",
+    "bytes": 25291,
+    "sha256": "c11492bcd1e4290917f059d0b4cf6a774f9b8c4a1f99b1de4f38c11f93095fa7",
+    "retrieved_at": "2026-11-10T22:12:56.914229+00:00"
+  },
+  {
+    "book_code": "EST",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_est_text_ulb",
+    "revision": "9c5ee1431b7f21d24abbccc52871da263a34447b",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_est_text_ulb/archive/9c5ee1431b7f21d24abbccc52871da263a34447b.zip",
+    "file": "nva/pt-br_est_text_ulb.zip",
+    "bytes": 35053,
+    "sha256": "023cb6e602491cdd803a2d99703e37cc3c816f741168dbcbc94ef707e98b0657",
+    "retrieved_at": "2026-11-10T22:13:14.008937+00:00"
+  },
+  {
+    "book_code": "EXO",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_exo_text_ulb",
+    "revision": "8e9fd84a78a7e041eb8b9eb0a398a342e364e9a8",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_exo_text_ulb/archive/8e9fd84a78a7e041eb8b9eb0a398a342e364e9a8.zip",
+    "file": "nva/pt-br_exo_text_ulb.zip",
+    "bytes": 191419,
+    "sha256": "7a81bdf2b9b15065a65ee2bb5a438019ba5f2a91b48b85c87b666fec3accbe26",
+    "retrieved_at": "2026-11-10T22:13:09.604928+00:00"
+  },
+  {
+    "book_code": "EZK",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_ezk_text_ulb",
+    "revision": "7a06ff8d0c83634c3c7d78e42160abac06fb242a",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_ezk_text_ulb/archive/7a06ff8d0c83634c3c7d78e42160abac06fb242a.zip",
+    "file": "nva/pt-br_ezk_text_ulb.zip",
+    "bytes": 226096,
+    "sha256": "7271de0dcf1970cf7cb95997f0970d04090bbd611503f49110b1b253201ae732",
+    "retrieved_at": "2026-11-10T22:13:12.233658+00:00"
+  },
+  {
+    "book_code": "EZR",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_ezr_text_ulb",
+    "revision": "de348f6319ab6a4e3e0c3b70faac55424373d71c",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_ezr_text_ulb/archive/de348f6319ab6a4e3e0c3b70faac55424373d71c.zip",
+    "file": "nva/pt-br_ezr_text_ulb.zip",
+    "bytes": 46529,
+    "sha256": "b55a973e579f791d480b81a7ee71d7026a9ea0a63b655760a9bcd6622d00ed75",
+    "retrieved_at": "2026-11-10T22:13:21.665001+00:00"
+  },
+  {
+    "book_code": "GAL",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_gal_text_ulb",
+    "revision": "281c7c54cd435a73cdb59ca16c163cc2e3234250",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_gal_text_ulb/archive/281c7c54cd435a73cdb59ca16c163cc2e3234250.zip",
+    "file": "nva/pt-br_gal_text_ulb.zip",
+    "bytes": 25157,
+    "sha256": "c8e435f15865922bbbd7344ca869988b025a209ae501fb28316c60cf0b8bbe5b",
+    "retrieved_at": "2026-11-10T22:13:20.237094+00:00"
+  },
+  {
+    "book_code": "GEN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_gen_text_ulb",
+    "revision": "e508d0aa575fd2ea3629b442b4bac2a81e585858",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_gen_text_ulb/archive/e508d0aa575fd2ea3629b442b4bac2a81e585858.zip",
+    "file": "nva/pt-br_gen_text_ulb.zip",
+    "bytes": 241479,
+    "sha256": "73d1974fd074cb93f05abeba49e72637b63f7db9202a75158cb430f7fbe3e4e2",
+    "retrieved_at": "2026-11-10T22:12:51.306660+00:00"
+  },
+  {
+    "book_code": "HAB",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_hab_text_ulb",
+    "revision": "316f5759b3054ac9aef1fbcb9072af0164c65136",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_hab_text_ulb/archive/316f5759b3054ac9aef1fbcb9072af0164c65136.zip",
+    "file": "nva/pt-br_hab_text_ulb.zip",
+    "bytes": 13195,
+    "sha256": "1cea309ed1f29e77a1e95e4ed39662806d8895e748b1f5e2f433efef3419bf5a",
+    "retrieved_at": "2026-11-10T22:13:18.409867+00:00"
+  },
+  {
+    "book_code": "HAG",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_hag_text_ulb",
+    "revision": "56cc45c7404d84215bc25a1a9df04946a7fabc94",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_hag_text_ulb/archive/56cc45c7404d84215bc25a1a9df04946a7fabc94.zip",
+    "file": "nva/pt-br_hag_text_ulb.zip",
+    "bytes": 8876,
+    "sha256": "b9c60d48b417af6513e4bac766daeb68b1d7ce6e9a08ddf2bb595f7e6ea52d85",
+    "retrieved_at": "2026-11-10T22:13:21.224635+00:00"
+  },
+  {
+    "book_code": "HEB",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_heb_text_ulb",
+    "revision": "f4a150dbd616fd2a41e8d6baf78b4cfc4f15d81d",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_heb_text_ulb/archive/f4a150dbd616fd2a41e8d6baf78b4cfc4f15d81d.zip",
+    "file": "nva/pt-br_heb_text_ulb.zip",
+    "bytes": 51463,
+    "sha256": "71c3476e19927fc999c683ed84d3d64ec5a7be458b9c1f3a3460f2af34e90b11",
+    "retrieved_at": "2026-11-10T22:13:02.038538+00:00"
+  },
+  {
+    "book_code": "HOS",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_hos_text_ulb",
+    "revision": "b80fe4c39da7f9051364a42614c3c93a3abee57a",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_hos_text_ulb/archive/b80fe4c39da7f9051364a42614c3c93a3abee57a.zip",
+    "file": "nva/pt-br_hos_text_ulb.zip",
+    "bytes": 41297,
+    "sha256": "7ca85c61b82b289712a226bf1960c82e1c622c7c26afc7731e2dfb03e4a374a4",
+    "retrieved_at": "2026-11-10T22:13:15.203085+00:00"
+  },
+  {
+    "book_code": "ISA",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_isa_text_ulb",
+    "revision": "34e5269ac4807e9251cd05eea30580f05c48d684",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_isa_text_ulb/archive/34e5269ac4807e9251cd05eea30580f05c48d684.zip",
+    "file": "nva/pt-br_isa_text_ulb.zip",
+    "bytes": 261016,
+    "sha256": "2e81d37537421e9f967a36a1e407b0f2ebce790aad81ee5d8eea8393c8b61a75",
+    "retrieved_at": "2026-11-10T22:13:10.782169+00:00"
+  },
+  {
+    "book_code": "JAS",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jas_text_ulb",
+    "revision": "be363ff4f1b06be4d5b9098e7a7fd3d922e70ba3",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jas_text_ulb/archive/be363ff4f1b06be4d5b9098e7a7fd3d922e70ba3.zip",
+    "file": "nva/pt-br_jas_text_ulb.zip",
+    "bytes": 18476,
+    "sha256": "c47c9e45f6ce11c716afc2804bef65d836c20bc3afdfee6b071eed17a7124599",
+    "retrieved_at": "2026-11-10T22:12:57.190980+00:00"
+  },
+  {
+    "book_code": "JDG",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jdg_text_ulb",
+    "revision": "1fbe4cad5ee43c358c80c87b30186c4379cddfb2",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jdg_text_ulb/archive/1fbe4cad5ee43c358c80c87b30186c4379cddfb2.zip",
+    "file": "nva/pt-br_jdg_text_ulb.zip",
+    "bytes": 119483,
+    "sha256": "7b135001d4f582ef882cb22f44bbb632122aa40dcaca43d6aa2c593cddf80230",
+    "retrieved_at": "2026-11-10T22:13:04.571394+00:00"
+  },
+  {
+    "book_code": "JER",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jer_text_ulb",
+    "revision": "ecd459e6170be4d82f68f459062dc14a1f74b821",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jer_text_ulb/archive/ecd459e6170be4d82f68f459062dc14a1f74b821.zip",
+    "file": "nva/pt-br_jer_text_ulb.zip",
+    "bytes": 250021,
+    "sha256": "efee02ef664dcf23ee37fd70af479e1be8507aab5106a0ca7eb8cf723d1fc5a1",
+    "retrieved_at": "2026-11-10T22:13:07.743469+00:00"
+  },
+  {
+    "book_code": "JHN",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jhn_text_ulb",
+    "revision": "fed2817d8c6fe28c6100c88e9755b1e01bd2c290",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jhn_text_ulb/archive/fed2817d8c6fe28c6100c88e9755b1e01bd2c290.zip",
+    "file": "nva/pt-br_jhn_text_ulb.zip",
+    "bytes": 132066,
+    "sha256": "988adf353b04d828fb6b324516f253a97da0d88a99f8c8cb92db2b07dcb5ee84",
+    "retrieved_at": "2026-11-10T22:12:51.562734+00:00"
+  },
+  {
+    "book_code": "JOB",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_job_text_ulb",
+    "revision": "180bf0d054d9c22047317d404cafb951a7878ffd",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_job_text_ulb/archive/180bf0d054d9c22047317d404cafb951a7878ffd.zip",
+    "file": "nva/pt-br_job_text_ulb.zip",
+    "bytes": 154500,
+    "sha256": "d899722b08f99c0f0ac07b64942d77d5cb72836da477547fec1e086d0f8e316a",
+    "retrieved_at": "2026-11-10T22:13:08.272391+00:00"
+  },
+  {
+    "book_code": "JOL",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jol_text_ulb",
+    "revision": "8e299bb41dcc7a5ed91112de9138f0fd7fc23683",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jol_text_ulb/archive/8e299bb41dcc7a5ed91112de9138f0fd7fc23683.zip",
+    "file": "nva/pt-br_jol_text_ulb.zip",
+    "bytes": 15481,
+    "sha256": "3e6fd821c002c703ce7f130f7590cd094aed0f11fcab3525cf3e9a4476b99aea",
+    "retrieved_at": "2026-11-10T22:13:15.645608+00:00"
+  },
+  {
+    "book_code": "JON",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jon_text_ulb",
+    "revision": "d07e56fedb4c1cbca16f21b81b12c697c9c86974",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jon_text_ulb/archive/d07e56fedb4c1cbca16f21b81b12c697c9c86974.zip",
+    "file": "nva/pt-br_jon_text_ulb.zip",
+    "bytes": 11218,
+    "sha256": "f0b0b3b0a4cee5218ffa7811c329657c01d353e55b1d354914463d362b7b0dd2",
+    "retrieved_at": "2026-11-10T22:13:16.954668+00:00"
+  },
+  {
+    "book_code": "JOS",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jos_text_ulb",
+    "revision": "a659ab20aa13d1949a6b9984877d5cffbede345f",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jos_text_ulb/archive/a659ab20aa13d1949a6b9984877d5cffbede345f.zip",
+    "file": "nva/pt-br_jos_text_ulb.zip",
+    "bytes": 119597,
+    "sha256": "71a934cab73a55b4ece61a627ccf8ff3b47e1f555b4c6140511e32df95097b9a",
+    "retrieved_at": "2026-11-10T22:13:22.331300+00:00"
+  },
+  {
+    "book_code": "JUD",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_jud_text_ulb",
+    "revision": "c8d4571ac7240bf47648ccfe57e54af3b737b078",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_jud_text_ulb/archive/c8d4571ac7240bf47648ccfe57e54af3b737b078.zip",
+    "file": "nva/pt-br_jud_text_ulb.zip",
+    "bytes": 6553,
+    "sha256": "e4ed76b8ff6f19a14289e902026523570f4f59f35ae237d3ca07f9550da929c1",
+    "retrieved_at": "2026-11-10T22:12:54.937164+00:00"
+  },
+  {
+    "book_code": "LAM",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_lam_text_ulb",
+    "revision": "5ab00d683d13d2e5acd50119b6e754705af49656",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_lam_text_ulb/archive/5ab00d683d13d2e5acd50119b6e754705af49656.zip",
+    "file": "nva/pt-br_lam_text_ulb.zip",
+    "bytes": 26950,
+    "sha256": "96a596d4149b6001e23fab9cc87e672981158f1e9d2a7f188a54dba115a27d73",
+    "retrieved_at": "2026-11-10T22:13:05.696899+00:00"
+  },
+  {
+    "book_code": "LEV",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_lev_text_ulb",
+    "revision": "208ae1d9d09642d95eeb219f12e695d44897270f",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_lev_text_ulb/archive/208ae1d9d09642d95eeb219f12e695d44897270f.zip",
+    "file": "nva/pt-br_lev_text_ulb.zip",
+    "bytes": 147216,
+    "sha256": "327f47d0e5f7558b4e42d3d38cd4ac0b67faf74fe985a585836b724800e3088d",
+    "retrieved_at": "2026-11-10T22:12:48.904721+00:00"
+  },
+  {
+    "book_code": "LUK",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_luk_text_ulb",
+    "revision": "92f138e9daef57c580c68da7cd7ac6844f0c6095",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_luk_text_ulb/archive/92f138e9daef57c580c68da7cd7ac6844f0c6095.zip",
+    "file": "nva/pt-br_luk_text_ulb.zip",
+    "bytes": 180104,
+    "sha256": "bdf802f50dc2eec2f6ccc4c6969607348aca2ae80db3cbade2fb550b30539de0",
+    "retrieved_at": "2026-11-10T22:13:00.024073+00:00"
+  },
+  {
+    "book_code": "MAL",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_mal_text_ulb",
+    "revision": "245adc85c2f7523f0a2a429fef640f8834638bf7",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_mal_text_ulb/archive/245adc85c2f7523f0a2a429fef640f8834638bf7.zip",
+    "file": "nva/pt-br_mal_text_ulb.zip",
+    "bytes": 13054,
+    "sha256": "eba6567a8d612645dfc00c681ade67710fadb44e15f37508fea74ee3ae4b3e0d",
+    "retrieved_at": "2026-11-10T22:13:19.719011+00:00"
+  },
+  {
+    "book_code": "MAT",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_mat_text_ulb",
+    "revision": "42e76d6b83a501aee27b36c422ccc6dc48825af1",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_mat_text_ulb/archive/42e76d6b83a501aee27b36c422ccc6dc48825af1.zip",
+    "file": "nva/pt-br_mat_text_ulb.zip",
+    "bytes": 161906,
+    "sha256": "538c2ee4783a495c22881c990732707c63c4bb5a1a84f88829ffc17ad35be8b6",
+    "retrieved_at": "2026-11-10T22:12:51.502789+00:00"
+  },
+  {
+    "book_code": "MIC",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_mic_text_ulb",
+    "revision": "e78b5cda1db8b4be47f257b44d60503dd724f58f",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_mic_text_ulb/archive/e78b5cda1db8b4be47f257b44d60503dd724f58f.zip",
+    "file": "nva/pt-br_mic_text_ulb.zip",
+    "bytes": 23426,
+    "sha256": "cc5b6748d54f51f2f3d08817e5705ce2fb6c8f3e1bef4c3b3048d38f62e19977",
+    "retrieved_at": "2026-11-10T22:13:17.572219+00:00"
+  },
+  {
+    "book_code": "MRK",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_mrk_text_ulb",
+    "revision": "13f831831458990c07fd7e50845e6bbdb1617de4",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_mrk_text_ulb/archive/13f831831458990c07fd7e50845e6bbdb1617de4.zip",
+    "file": "nva/pt-br_mrk_text_ulb.zip",
+    "bytes": 102449,
+    "sha256": "69eb912d8e1306773725182886d178fa365e11527f067dbb5e9c33996c0671d7",
+    "retrieved_at": "2026-11-10T22:12:53.608622+00:00"
+  },
+  {
+    "book_code": "NAM",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_nam_text_ulb",
+    "revision": "49ae5ef498801c0772c794aaa7ea814e0344834b",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_nam_text_ulb/archive/49ae5ef498801c0772c794aaa7ea814e0344834b.zip",
+    "file": "nva/pt-br_nam_text_ulb.zip",
+    "bytes": 11715,
+    "sha256": "c995396870c47bbf6f0ac89060af2f0db69c8081e7f84f9676de3e5c56b6dc89",
+    "retrieved_at": "2026-11-10T22:13:17.876134+00:00"
+  },
+  {
+    "book_code": "NEH",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_neh_text_ulb",
+    "revision": "c1f98fa113788ef51b6e2acec47b87c6531e88d3",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_neh_text_ulb/archive/c1f98fa113788ef51b6e2acec47b87c6531e88d3.zip",
+    "file": "nva/pt-br_neh_text_ulb.zip",
+    "bytes": 67771,
+    "sha256": "d3a4cc70e3e95adf76fa19efa45ce77da006e0270043b0a20a9932955bd0e089",
+    "retrieved_at": "2026-11-10T22:13:13.218902+00:00"
+  },
+  {
+    "book_code": "NUM",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_num_text_ulb",
+    "revision": "008dff050d319019ba38c30b0a560a99239fa86f",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_num_text_ulb/archive/008dff050d319019ba38c30b0a560a99239fa86f.zip",
+    "file": "nva/pt-br_num_text_ulb.zip",
+    "bytes": 205383,
+    "sha256": "1246a1922dd9d5e477d1c87444cdf99e80e481173482837f6d1a40f5f3ab3d1f",
+    "retrieved_at": "2026-11-10T22:13:23.919682+00:00"
+  },
+  {
+    "book_code": "OBA",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_oba_text_ulb",
+    "revision": "47fa4e7bf58180ac2298ebc87d633634f07d91c9",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_oba_text_ulb/archive/47fa4e7bf58180ac2298ebc87d633634f07d91c9.zip",
+    "file": "nva/pt-br_oba_text_ulb.zip",
+    "bytes": 6019,
+    "sha256": "d027b1a05a40f31a8dc06265ab4a1a809a295ad5d4c333e2b2ffe2d33cac629e",
+    "retrieved_at": "2026-11-10T22:13:16.416667+00:00"
+  },
+  {
+    "book_code": "PHM",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_phm_text_ulb",
+    "revision": "279f88a6bd2a9919599d0edb9dd2dbe65d255abf",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_phm_text_ulb/archive/279f88a6bd2a9919599d0edb9dd2dbe65d255abf.zip",
+    "file": "nva/pt-br_phm_text_ulb.zip",
+    "bytes": 5178,
+    "sha256": "a1cfad06f62275178bcfbb2f7eab271693d0d6da7e6d653a95141ebd9cd62505",
+    "retrieved_at": "2026-11-10T22:12:55.164752+00:00"
+  },
+  {
+    "book_code": "PHP",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_php_text_ulb",
+    "revision": "0bc8ccfaf6a691c77bc41bd94e4004cf2bc999a8",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_php_text_ulb/archive/0bc8ccfaf6a691c77bc41bd94e4004cf2bc999a8.zip",
+    "file": "nva/pt-br_php_text_ulb.zip",
+    "bytes": 17133,
+    "sha256": "aeef92315ef83e1d3eb54847106e9821051999f23277475f07a82668c37838ba",
+    "retrieved_at": "2026-11-10T22:12:56.913869+00:00"
+  },
+  {
+    "book_code": "PRO",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_pro_text_ulb",
+    "revision": "e65053b5f9d5b70ab464013dbdbf7feb30aa1f58",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_pro_text_ulb/archive/e65053b5f9d5b70ab464013dbdbf7feb30aa1f58.zip",
+    "file": "nva/pt-br_pro_text_ulb.zip",
+    "bytes": 137806,
+    "sha256": "028b199d04c4ffe8c6fd8d570955ca6d67683f8630dbba2c51ea402d108907cb",
+    "retrieved_at": "2026-11-10T22:13:11.019138+00:00"
+  },
+  {
+    "book_code": "PSA",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_psa_text_ulb",
+    "revision": "07b1391ae7474248bf4e3cdff4cb97ea6e6591fd",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_psa_text_ulb/archive/07b1391ae7474248bf4e3cdff4cb97ea6e6591fd.zip",
+    "file": "nva/pt-br_psa_text_ulb.zip",
+    "bytes": 398463,
+    "sha256": "ca643e3844cd9101d806ddbabe0a9bf3bd124231a7d8b14a5ab8e92e29579ecd",
+    "retrieved_at": "2026-11-10T22:13:08.844927+00:00"
+  },
+  {
+    "book_code": "REV",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_rev_text_ulb",
+    "revision": "c41ecfd1f431f249a7ccf9f57e9a85ca9c5ddefb",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_rev_text_ulb/archive/c41ecfd1f431f249a7ccf9f57e9a85ca9c5ddefb.zip",
+    "file": "nva/pt-br_rev_text_ulb.zip",
+    "bytes": 77636,
+    "sha256": "bd92c6a445646b5ec1ee69f0ac8e454baec59c83afa15679a738bfce15a8cbd4",
+    "retrieved_at": "2026-11-10T22:13:03.747736+00:00"
+  },
+  {
+    "book_code": "ROM",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_rom_text_ulb",
+    "revision": "40da1f1fb68a5e472a6023dbf3c9ad9a3580a9dd",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_rom_text_ulb/archive/40da1f1fb68a5e472a6023dbf3c9ad9a3580a9dd.zip",
+    "file": "nva/pt-br_rom_text_ulb.zip",
+    "bytes": 73541,
+    "sha256": "570f01a56e67580a86bccc34ab5fd7e07b26389b4bd9d5a26a33f78d8e2f79ec",
+    "retrieved_at": "2026-11-10T22:12:51.516054+00:00"
+  },
+  {
+    "book_code": "RUT",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_rut_text_ulb",
+    "revision": "80603e7eace5735c95cef602c286abc1e7404c7e",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_rut_text_ulb/archive/80603e7eace5735c95cef602c286abc1e7404c7e.zip",
+    "file": "nva/pt-br_rut_text_ulb.zip",
+    "bytes": 17597,
+    "sha256": "eedacf6895d32e739fec7c3a177a606280963fcc9aad54422f8d8889ccf17ee0",
+    "retrieved_at": "2026-11-10T22:13:12.251480+00:00"
+  },
+  {
+    "book_code": "SNG",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_sng_text_ulb",
+    "revision": "2dfd7147f835c23d366c0abdf12d84b681163331",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_sng_text_ulb/archive/2dfd7147f835c23d366c0abdf12d84b681163331.zip",
+    "file": "nva/pt-br_sng_text_ulb.zip",
+    "bytes": 28108,
+    "sha256": "170954cd6d3b343d108113fabc8f072005633f0aa12000ed3a6553f79562fd77",
+    "retrieved_at": "2026-11-10T22:12:47.962595+00:00"
+  },
+  {
+    "book_code": "TIT",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_tit_text_ulb",
+    "revision": "2e39551ce7395c57cc1b2a7889c0db05079b2264",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_tit_text_ulb/archive/2e39551ce7395c57cc1b2a7889c0db05079b2264.zip",
+    "file": "nva/pt-br_tit_text_ulb.zip",
+    "bytes": 10674,
+    "sha256": "c938fa5c610be750d8dd39b4f48a1db5b3293a98f143dbc1043164e757b211fd",
+    "retrieved_at": "2026-11-10T22:13:02.618619+00:00"
+  },
+  {
+    "book_code": "ZEC",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_zec_text_ulb",
+    "revision": "fcabe03a51b9d8f9b253832feabadebc604962f4",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_zec_text_ulb/archive/fcabe03a51b9d8f9b253832feabadebc604962f4.zip",
+    "file": "nva/pt-br_zec_text_ulb.zip",
+    "bytes": 41604,
+    "sha256": "a7190eb52de8a4b54bccba334a0ad93d52798492884e090e1e625db2570541c8",
+    "retrieved_at": "2026-11-10T22:13:19.722106+00:00"
+  },
+  {
+    "book_code": "ZEP",
+    "repository": "https://git.door43.org/alexandre_brazil/pt-br_zep_text_ulb",
+    "revision": "adf75904ead65bd7f309685bcae038efdd3e4efd",
+    "url": "https://git.door43.org/alexandre_brazil/pt-br_zep_text_ulb/archive/adf75904ead65bd7f309685bcae038efdd3e4efd.zip",
+    "file": "nva/pt-br_zep_text_ulb.zip",
+    "bytes": 11965,
+    "sha256": "57d66e1ade251ae0e1ef34540763e7eeff95b042a77399e2fda4b017589abdee",
+    "retrieved_at": "2026-11-10T22:13:18.899663+00:00"
+  }
+]

@@ -9,7 +9,8 @@ a reprodução, todos consultando os mesmos vínculos locais.
 - [Pesquisa inicial de stack e arquitetura](docs/pesquisa-arquitetura.md)
 - [Relações explícitas e importação futura](docs/relacoes-e-importacao.md)
 - [Três edições selecionadas e cânones](docs/acervo-inicial.md)
-- [Instruções para agentes e checklist](AGENTS.md)
+- [Instruções para agentes](AGENTS.md)
+- [Plano de implementação — épicos e tarefas](docs/plano-implementacao.md)
 - [Base de UX, tokens e componentes](DESIGN.md)
 - [Identidade das passagens e correspondência entre edições](docs/referencias-e-versificacao.md)
 
@@ -25,9 +26,9 @@ mobile; depois outras plataformas. Testar funcionalidades conforme forem impleme
 
 Há um esqueleto autorizado de pastas, configurações, contratos e uma tela estática de
 biblioteca vazia. O desenvolvimento das funcionalidades ainda não começou: não há
-leitor, corpus, banco conectado ou importação. A etapa atual continua sendo definição
+leitor, banco conectado ou importação. Há snapshots e pacotes preparados fora do app. A etapa atual continua sendo definição
 e preparação. As referências visuais e a direção inicial estão em `DESIGN.md`; a
-pesquisa profunda de projetos abertos continua pendente. A instalação das dependências
+pesquisa de projetos abertos está registrada em [comparação](docs/pesquisa-projetos-abertos.md). A instalação das dependências
 e a verificação do esqueleto foram autorizadas em 10/11/2026.
 
 ## Preparação e comandos
@@ -71,6 +72,8 @@ no aplicativo ou no aparelho.
 
 O bundle de distribuição está desativado e o ícone/identificador são provisórios.
 SQLite tem contratos e local de adaptadores definidos, sem driver/conexão implementados.
-Nenhum instalador ou APK foi gerado/validado. A autorização atual cobre somente a
-preparação e a verificação do esqueleto; funcionalidades, ingestão, importadores e
-acervos ficam para suas etapas. Ver limites em `AGENTS.md`.
+Nenhum instalador ou APK foi gerado/validado. O usuário iniciou o E02 pela [preparação do primeiro leitor](docs/primeiro-leitor.md),
+aprovou a [proposta visual](docs/design/leitor-proposta.png) e autorizou os snapshots
+das três edições. BLIVRE e BPM entram primeiro; a NVA foi adiada após conferência.
+Ingestão e importação
+geral continuam nas etapas futuras. Ver limites em `AGENTS.md`.

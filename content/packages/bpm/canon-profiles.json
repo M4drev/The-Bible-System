@@ -1,0 +1,570 @@
+[
+  {
+    "id": "protestant",
+    "title": "Protestante",
+    "books": [
+      {
+        "book_id": "GEN",
+        "source_code": "GEN"
+      },
+      {
+        "book_id": "EXO",
+        "source_code": "EXO"
+      },
+      {
+        "book_id": "LEV",
+        "source_code": "LEV"
+      },
+      {
+        "book_id": "NUM",
+        "source_code": "NUM"
+      },
+      {
+        "book_id": "DEU",
+        "source_code": "DEU"
+      },
+      {
+        "book_id": "JOS",
+        "source_code": "JOS"
+      },
+      {
+        "book_id": "JDG",
+        "source_code": "JDG"
+      },
+      {
+        "book_id": "RUT",
+        "source_code": "RUT"
+      },
+      {
+        "book_id": "1SA",
+        "source_code": "1SA"
+      },
+      {
+        "book_id": "2SA",
+        "source_code": "2SA"
+      },
+      {
+        "book_id": "1KI",
+        "source_code": "1KI"
+      },
+      {
+        "book_id": "2KI",
+        "source_code": "2KI"
+      },
+      {
+        "book_id": "1CH",
+        "source_code": "1CH"
+      },
+      {
+        "book_id": "2CH",
+        "source_code": "2CH"
+      },
+      {
+        "book_id": "EZR",
+        "source_code": "EZR"
+      },
+      {
+        "book_id": "NEH",
+        "source_code": "NEH"
+      },
+      {
+        "book_id": "EST",
+        "source_code": "EST"
+      },
+      {
+        "book_id": "JOB",
+        "source_code": "JOB"
+      },
+      {
+        "book_id": "PSA",
+        "source_code": "PSA"
+      },
+      {
+        "book_id": "PRO",
+        "source_code": "PRO"
+      },
+      {
+        "book_id": "ECC",
+        "source_code": "ECC"
+      },
+      {
+        "book_id": "SNG",
+        "source_code": "SNG"
+      },
+      {
+        "book_id": "ISA",
+        "source_code": "ISA"
+      },
+      {
+        "book_id": "JER",
+        "source_code": "JER"
+      },
+      {
+        "book_id": "LAM",
+        "source_code": "LAM"
+      },
+      {
+        "book_id": "EZK",
+        "source_code": "EZK"
+      },
+      {
+        "book_id": "DAN",
+        "source_code": "DAN"
+      },
+      {
+        "book_id": "HOS",
+        "source_code": "HOS"
+      },
+      {
+        "book_id": "JOL",
+        "source_code": "JOL"
+      },
+      {
+        "book_id": "AMO",
+        "source_code": "AMO"
+      },
+      {
+        "book_id": "OBA",
+        "source_code": "OBA"
+      },
+      {
+        "book_id": "JON",
+        "source_code": "JON"
+      },
+      {
+        "book_id": "MIC",
+        "source_code": "MIC"
+      },
+      {
+        "book_id": "NAM",
+        "source_code": "NAM"
+      },
+      {
+        "book_id": "HAB",
+        "source_code": "HAB"
+      },
+      {
+        "book_id": "ZEP",
+        "source_code": "ZEP"
+      },
+      {
+        "book_id": "HAG",
+        "source_code": "HAG"
+      },
+      {
+        "book_id": "ZEC",
+        "source_code": "ZEC"
+      },
+      {
+        "book_id": "MAL",
+        "source_code": "MAL"
+      },
+      {
+        "book_id": "MAT",
+        "source_code": "MAT"
+      },
+      {
+        "book_id": "MRK",
+        "source_code": "MRK"
+      },
+      {
+        "book_id": "LUK",
+        "source_code": "LUK"
+      },
+      {
+        "book_id": "JHN",
+        "source_code": "JHN"
+      },
+      {
+        "book_id": "ACT",
+        "source_code": "ACT"
+      },
+      {
+        "book_id": "ROM",
+        "source_code": "ROM"
+      },
+      {
+        "book_id": "1CO",
+        "source_code": "1CO"
+      },
+      {
+        "book_id": "2CO",
+        "source_code": "2CO"
+      },
+      {
+        "book_id": "GAL",
+        "source_code": "GAL"
+      },
+      {
+        "book_id": "EPH",
+        "source_code": "EPH"
+      },
+      {
+        "book_id": "PHP",
+        "source_code": "PHP"
+      },
+      {
+        "book_id": "COL",
+        "source_code": "COL"
+      },
+      {
+        "book_id": "1TH",
+        "source_code": "1TH"
+      },
+      {
+        "book_id": "2TH",
+        "source_code": "2TH"
+      },
+      {
+        "book_id": "1TI",
+        "source_code": "1TI"
+      },
+      {
+        "book_id": "2TI",
+        "source_code": "2TI"
+      },
+      {
+        "book_id": "TIT",
+        "source_code": "TIT"
+      },
+      {
+        "book_id": "PHM",
+        "source_code": "PHM"
+      },
+      {
+        "book_id": "HEB",
+        "source_code": "HEB"
+      },
+      {
+        "book_id": "JAS",
+        "source_code": "JAS"
+      },
+      {
+        "book_id": "1PE",
+        "source_code": "1PE"
+      },
+      {
+        "book_id": "2PE",
+        "source_code": "2PE"
+      },
+      {
+        "book_id": "1JN",
+        "source_code": "1JN"
+      },
+      {
+        "book_id": "2JN",
+        "source_code": "2JN"
+      },
+      {
+        "book_id": "3JN",
+        "source_code": "3JN"
+      },
+      {
+        "book_id": "JUD",
+        "source_code": "JUD"
+      },
+      {
+        "book_id": "REV",
+        "source_code": "REV"
+      }
+    ]
+  },
+  {
+    "id": "catholic",
+    "title": "Católico",
+    "books": [
+      {
+        "book_id": "GEN",
+        "source_code": "GEN"
+      },
+      {
+        "book_id": "EXO",
+        "source_code": "EXO"
+      },
+      {
+        "book_id": "LEV",
+        "source_code": "LEV"
+      },
+      {
+        "book_id": "NUM",
+        "source_code": "NUM"
+      },
+      {
+        "book_id": "DEU",
+        "source_code": "DEU"
+      },
+      {
+        "book_id": "JOS",
+        "source_code": "JOS"
+      },
+      {
+        "book_id": "JDG",
+        "source_code": "JDG"
+      },
+      {
+        "book_id": "RUT",
+        "source_code": "RUT"
+      },
+      {
+        "book_id": "1SA",
+        "source_code": "1SA"
+      },
+      {
+        "book_id": "2SA",
+        "source_code": "2SA"
+      },
+      {
+        "book_id": "1KI",
+        "source_code": "1KI"
+      },
+      {
+        "book_id": "2KI",
+        "source_code": "2KI"
+      },
+      {
+        "book_id": "1CH",
+        "source_code": "1CH"
+      },
+      {
+        "book_id": "2CH",
+        "source_code": "2CH"
+      },
+      {
+        "book_id": "EZR",
+        "source_code": "EZR"
+      },
+      {
+        "book_id": "NEH",
+        "source_code": "NEH"
+      },
+      {
+        "book_id": "TOB",
+        "source_code": "TOB"
+      },
+      {
+        "book_id": "JDT",
+        "source_code": "JDT"
+      },
+      {
+        "book_id": "EST",
+        "source_code": "ESG"
+      },
+      {
+        "book_id": "1MA",
+        "source_code": "1MA"
+      },
+      {
+        "book_id": "2MA",
+        "source_code": "2MA"
+      },
+      {
+        "book_id": "JOB",
+        "source_code": "JOB"
+      },
+      {
+        "book_id": "PSA",
+        "source_code": "PSA"
+      },
+      {
+        "book_id": "PRO",
+        "source_code": "PRO"
+      },
+      {
+        "book_id": "ECC",
+        "source_code": "ECC"
+      },
+      {
+        "book_id": "SNG",
+        "source_code": "SNG"
+      },
+      {
+        "book_id": "WIS",
+        "source_code": "WIS"
+      },
+      {
+        "book_id": "SIR",
+        "source_code": "SIR"
+      },
+      {
+        "book_id": "ISA",
+        "source_code": "ISA"
+      },
+      {
+        "book_id": "JER",
+        "source_code": "JER"
+      },
+      {
+        "book_id": "LAM",
+        "source_code": "LAM"
+      },
+      {
+        "book_id": "BAR",
+        "source_code": "BAR"
+      },
+      {
+        "book_id": "EZK",
+        "source_code": "EZK"
+      },
+      {
+        "book_id": "DAN",
+        "source_code": "DAG"
+      },
+      {
+        "book_id": "HOS",
+        "source_code": "HOS"
+      },
+      {
+        "book_id": "JOL",
+        "source_code": "JOL"
+      },
+      {
+        "book_id": "AMO",
+        "source_code": "AMO"
+      },
+      {
+        "book_id": "OBA",
+        "source_code": "OBA"
+      },
+      {
+        "book_id": "JON",
+        "source_code": "JON"
+      },
+      {
+        "book_id": "MIC",
+        "source_code": "MIC"
+      },
+      {
+        "book_id": "NAM",
+        "source_code": "NAM"
+      },
+      {
+        "book_id": "HAB",
+        "source_code": "HAB"
+      },
+      {
+        "book_id": "ZEP",
+        "source_code": "ZEP"
+      },
+      {
+        "book_id": "HAG",
+        "source_code": "HAG"
+      },
+      {
+        "book_id": "ZEC",
+        "source_code": "ZEC"
+      },
+      {
+        "book_id": "MAL",
+        "source_code": "MAL"
+      },
+      {
+        "book_id": "MAT",
+        "source_code": "MAT"
+      },
+      {
+        "book_id": "MRK",
+        "source_code": "MRK"
+      },
+      {
+        "book_id": "LUK",
+        "source_code": "LUK"
+      },
+      {
+        "book_id": "JHN",
+        "source_code": "JHN"
+      },
+      {
+        "book_id": "ACT",
+        "source_code": "ACT"
+      },
+      {
+        "book_id": "ROM",
+        "source_code": "ROM"
+      },
+      {
+        "book_id": "1CO",
+        "source_code": "1CO"
+      },
+      {
+        "book_id": "2CO",
+        "source_code": "2CO"
+      },
+      {
+        "book_id": "GAL",
+        "source_code": "GAL"
+      },
+      {
+        "book_id": "EPH",
+        "source_code": "EPH"
+      },
+      {
+        "book_id": "PHP",
+        "source_code": "PHP"
+      },
+      {
+        "book_id": "COL",
+        "source_code": "COL"
+      },
+      {
+        "book_id": "1TH",
+        "source_code": "1TH"
+      },
+      {
+        "book_id": "2TH",
+        "source_code": "2TH"
+      },
+      {
+        "book_id": "1TI",
+        "source_code": "1TI"
+      },
+      {
+        "book_id": "2TI",
+        "source_code": "2TI"
+      },
+      {
+        "book_id": "TIT",
+        "source_code": "TIT"
+      },
+      {
+        "book_id": "PHM",
+        "source_code": "PHM"
+      },
+      {
+        "book_id": "HEB",
+        "source_code": "HEB"
+      },
+      {
+        "book_id": "JAS",
+        "source_code": "JAS"
+      },
+      {
+        "book_id": "1PE",
+        "source_code": "1PE"
+      },
+      {
+        "book_id": "2PE",
+        "source_code": "2PE"
+      },
+      {
+        "book_id": "1JN",
+        "source_code": "1JN"
+      },
+      {
+        "book_id": "2JN",
+        "source_code": "2JN"
+      },
+      {
+        "book_id": "3JN",
+        "source_code": "3JN"
+      },
+      {
+        "book_id": "JUD",
+        "source_code": "JUD"
+      },
+      {
+        "book_id": "REV",
+        "source_code": "REV"
+      }
+    ]
+  }
+]

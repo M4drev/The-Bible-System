@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "package_id": "tbs:blivre",
+  "package_version": 1,
+  "edition_id": "blivre",
+  "snapshot_id": "cf13631e6f9f1378d2298d300862d38dfa5bce02deef1eeb1c5006c1c5084597",
+  "title": "Bíblia Livre",
+  "abbreviation": "BLIVRE",
+  "language": "pt-BR",
+  "editorial_status": "published",
+  "versification_id": "ebible:porbr2018:cf13631e6f9f",
+  "source": {
+    "url": "https://www.ebible.org/Scriptures/porbr2018_usfx.zip",
+    "sha256": "cf13631e6f9f1378d2298d300862d38dfa5bce02deef1eeb1c5006c1c5084597",
+    "bytes": 1542519
+  },
+  "rights": "CC-BY-4.0",
+  "coverage": {
+    "GEN": {
+      "chapters": 50,
+      "verses": 1533,
+      "note_only": 0
+    },
+    "EXO": {
+      "chapters": 40,
+      "verses": 1213,
+      "note_only": 0
+    },
+    "LEV": {
+      "chapters": 27,
+      "verses": 859,
+      "note_only": 0
+    },
+    "NUM": {
+      "chapters": 36,
+      "verses": 1288,
+      "note_only": 0
+    },
+    "DEU": {
+      "chapters": 34,
+      "verses": 959,
+      "note_only": 0
+    },
+    "JOS": {
+      "chapters": 24,
+      "verses": 658,
+      "note_only": 0
+    },
+    "JDG": {
+      "chapters": 21,
+      "verses": 618,
+      "note_only": 0
+    },
+    "RUT": {
+      "chapters": 4,
+      "verses": 85,
+      "note_only": 0
+    },
+    "1SA": {
+      "chapters": 31,
+      "verses": 810,
+      "note_only": 0
+    },
+    "2SA": {
+      "chapters": 24,
+      "verses": 695,
+      "note_only": 0
+    },
+    "1KI": {
+      "chapters": 22,
+      "verses": 816,
+      "note_only": 0
+    },
+    "2KI": {
+      "chapters": 25,
+      "verses": 719,
+      "note_only": 0
+    },
+    "1CH": {
+      "chapters": 29,
+      "verses": 942,
+      "note_only": 0
+    },
+    "2CH": {
+      "chapters": 36,
+      "verses": 822,
+      "note_only": 0
+    },
+    "EZR": {
+      "chapters": 10,
+      "verses": 280,
+      "note_only": 0
+    },
+    "NEH": {
+      "chapters": 13,
+      "verses": 406,
+      "note_only": 0
+    },
+    "EST": {
+      "chapters": 10,
+      "verses": 167,
+      "note_only": 0
+    },
+    "JOB": {
+      "chapters": 42,
+      "verses": 1070,
+      "note_only": 0
+    },
+    "PSA": {
+      "chapters": 150,
+      "verses": 2461,
+      "note_only": 0
+    },
+    "PRO": {
+      "chapters": 31,
+      "verses": 915,
+      "note_only": 0
+    },
+    "ECC": {
+      "chapters": 12,
+      "verses": 222,
+      "note_only": 0
+    },
+    "SNG": {
+      "chapters": 8,
+      "verses": 117,
+      "note_only": 0
+    },
+    "ISA": {
+      "chapters": 66,
+      "verses": 1292,
+      "note_only": 0
+    },
+    "JER": {
+      "chapters": 52,
+      "verses": 1364,
+      "note_only": 0
+    },
+    "LAM": {
+      "chapters": 5,
+      "verses": 154,
+      "note_only": 0
+    },
+    "EZK": {
+      "chapters": 48,
+      "verses": 1273,
+      "note_only": 0
+    },
+    "DAN": {
+      "chapters": 12,
+      "verses": 357,
+      "note_only": 0
+    },
+    "HOS": {
+      "chapters": 14,
+      "verses": 197,
+      "note_only": 0
+    },
+    "JOL": {
+      "chapters": 3,
+      "verses": 73,
+      "note_only": 0
+    },
+    "AMO": {
+      "chapters": 9,
+      "verses": 146,
+      "note_only": 0
+    },
+    "OBA": {
+      "chapters": 1,
+      "verses": 21,
+      "note_only": 0
+    },
+    "JON": {
+      "chapters": 4,
+      "verses": 48,
+      "note_only": 0
+    },
+    "MIC": {
+      "chapters": 7,
+      "verses": 105,
+      "note_only": 0
+    },
+    "NAM": {
+      "chapters": 3,
+      "verses": 47,
+      "note_only": 0
+    },
+    "HAB": {
+      "chapters": 3,
+      "verses": 56,
+      "note_only": 0
+    },
+    "ZEP": {
+      "chapters": 3,
+      "verses": 53,
+      "note_only": 0
+    },
+    "HAG": {
+      "chapters": 2,
+      "verses": 38,
+      "note_only": 0
+    },
+    "ZEC": {
+      "chapters": 14,
+      "verses": 211,
+      "note_only": 0
+    },
+    "MAL": {
+      "chapters": 4,
+      "verses": 55,
+      "note_only": 0
+    },
+    "MAT": {
+      "chapters": 28,
+      "verses": 1071,
+      "note_only": 0
+    },
+    "MRK": {
+      "chapters": 16,
+      "verses": 678,
+      "note_only": 0
+    },
+    "LUK": {
+      "chapters": 24,
+      "verses": 1151,
+      "note_only": 0
+    },
+    "JHN": {
+      "chapters": 21,
+      "verses": 879,
+      "note_only": 0
+    },
+    "ACT": {
+      "chapters": 28,
+      "verses": 1007,
+      "note_only": 0
+    },
+    "ROM": {
+      "chapters": 16,
+      "verses": 433,
+      "note_only": 0
+    },
+    "1CO": {
+      "chapters": 16,
+      "verses": 437,
+      "note_only": 0
+    },
+    "2CO": {
+      "chapters": 13,
+      "verses": 257,
+      "note_only": 0
+    },
+    "GAL": {
+      "chapters": 6,
+      "verses": 149,
+      "note_only": 0
+    },
+    "EPH": {
+      "chapters": 6,
+      "verses": 155,
+      "note_only": 0
+    },
+    "PHP": {
+      "chapters": 4,
+      "verses": 104,
+      "note_only": 0
+    },
+    "COL": {
+      "chapters": 4,
+      "verses": 95,
+      "note_only": 0
+    },
+    "1TH": {
+      "chapters": 5,
+      "verses": 89,
+      "note_only": 0
+    },
+    "2TH": {
+      "chapters": 3,
+      "verses": 47,
+      "note_only": 0
+    },
+    "1TI": {
+      "chapters": 6,
+      "verses": 113,
+      "note_only": 0
+    },
+    "2TI": {
+      "chapters": 4,
+      "verses": 83,
+      "note_only": 0
+    },
+    "TIT": {
+      "chapters": 3,
+      "verses": 46,
+      "note_only": 0
+    },
+    "PHM": {
+      "chapters": 1,
+      "verses": 25,
+      "note_only": 0
+    },
+    "HEB": {
+      "chapters": 13,
+      "verses": 303,
+      "note_only": 0
+    },
+    "JAS": {
+      "chapters": 5,
+      "verses": 108,
+      "note_only": 0
+    },
+    "1PE": {
+      "chapters": 5,
+      "verses": 105,
+      "note_only": 0
+    },
+    "2PE": {
+      "chapters": 3,
+      "verses": 61,
+      "note_only": 0
+    },
+    "1JN": {
+      "chapters": 5,
+      "verses": 105,
+      "note_only": 0
+    },
+    "2JN": {
+      "chapters": 1,
+      "verses": 13,
+      "note_only": 0
+    },
+    "3JN": {
+      "chapters": 1,
+      "verses": 14,
+      "note_only": 0
+    },
+    "JUD": {
+      "chapters": 1,
+      "verses": 25,
+      "note_only": 0
+    },
+    "REV": {
+      "chapters": 22,
+      "verses": 404,
+      "note_only": 0
+    }
+  },
+  "records": {
+    "book": 66,
+    "block": 181,
+    "chapter": 1189,
+    "verse": 31102,
+    "note": 1456
+  },
+  "files": [
+    {
+      "path": "records.jsonl",
+      "bytes": 8764337,
+      "sha256": "59a9c0042ee13722bb488c1ce5be5d1a4f806bb88e67ae1151bfab6586a9a55c"
+    },
+    {
+      "path": "credits.txt",
+      "bytes": 404,
+      "sha256": "3361237031e5c14c315117beaf1c32fe21dc689fffa9e1d6057d4826f0fce5c8"
+    },
+    {
+      "path": "source-notice.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "canon-profiles.json",
+      "bytes": 10169,
+      "sha256": "d3c15ed627b9bc674876f6b369160a6b24f9eb598d9bb64b6a545b4aaec274ba"
+    }
+  ],
+  "mappings": [],
+  "preparation": {
+    "recipe": "tools/prepare_initial_bibles.py",
+    "version": 1
+  }
+}

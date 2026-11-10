@@ -105,6 +105,24 @@ atenção com a leitura.
 A direção geral está registrada; tons, medidas e composições propostos ainda precisam
 de avaliação visual. Isso não representa aprovação de telas ou validação no Fedora/A20.
 
+## Aprovação da proposta T02 — 10/11/2026
+
+O usuário aprovou os tons e a composição da [proposta visual](docs/design/leitor-proposta.png),
+cujo [SVG editável](docs/design/leitor-proposta.svg) fica junto à imagem. Usar a paleta
+bege/marfim/azul/grafite proposta acima, leitura central e painel de materiais à direita
+quando houver espaço. Em largura estreita, controles em duas linhas e materiais em
+área recolhível. A−/A+, busca textual offline e retomada integram o [primeiro leitor](docs/primeiro-leitor.md).
+
+Essa aprovação atualiza as pendências de tons/composição descritas nas seções anteriores.
+A quantidade de edições na imagem é ilustrativa; o recorte aprovado agora é BLIVRE/BPM.
+A imagem é uma proposta estática; não demonstra funcionalidades, corpus instalado ou
+execução em dispositivo. A amostra textual é BLIVRE, Gênesis 1:1, conforme
+[eBible](https://ebible.org/Scriptures/details.php?id=porbr2018), com crédito a Diego
+Santos, Mario Sérgio e Marco Teles, edição Textus Receptus de 2018, CC BY 4.0.
+Linhas cinza são espaços de diagramação. Fontes usadas no desenho são locais e não
+foram adicionadas ao aplicativo. Tamanhos finais, foco, estados e contraste serão
+verificados na implementação. A adaptação estreita não substitui teste do APK/A20.
+
 ## Princípios de experiência
 
 - Priorizar a leitura e a compreensão. Ações comuns devem ter rótulos familiares:

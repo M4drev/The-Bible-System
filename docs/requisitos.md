@@ -4,11 +4,15 @@ Atualizado em 10/11/2026. Documento inicial em construção com o usuário.
 **Confirmado** representa pedido ou resposta explícita; **proposta** ainda requer decisão.
 Uma funcionalidade confirmada para a visão do produto não está automaticamente no MVP.
 
-Estado atual: requisitos e preparação estrutural. Foi autorizada a criação do esqueleto
+Estado atual: E02 iniciado pela preparação T02; funcionalidades ainda não implementadas. Foi autorizada a criação do esqueleto
 de pastas, configurações, contratos iniciais e documentos de arquitetura/design.
 Em 10/11/2026, o usuário também autorizou instalar dependências, gerar lockfiles e
-verificar o esqueleto. Isso não inicia funcionalidades nem autoriza download de acervos.
-Ver limites e checklist em [AGENTS.md](../AGENTS.md), a direção visual inicial em
+verificar o esqueleto. Essa era a autorização do esqueleto. Na execução do E02, o usuário confirmou
+busca textual offline, ajuste de fonte e retomada no primeiro leitor, backup posterior,
+aprovou tons/composição e autorizou explicitamente os snapshots das três edições.
+Depois da conferência da NVA, decidiu adiar sua inclusão: primeiro leitor com BLIVRE e BPM.
+Escopo e critérios em [primeiro leitor](primeiro-leitor.md); concluir T02 antes da T03.
+Ver limites em [AGENTS.md](../AGENTS.md), tarefas no [plano de implementação](plano-implementacao.md), a direção visual inicial em
 [DESIGN.md](../DESIGN.md) e os resultados em [preparação do ambiente](preparacao-ambiente.md).
 
 ## 1. Propósito
@@ -53,7 +57,7 @@ como consequência automática do reaproveitamento de código.
 
 | ID | Requisito confirmado | Detalhamento necessário |
 | --- | --- | --- |
-| B01 | Ler Bíblias em português brasileiro e alternar versões | Usar BLIVRE, NVA e BPM; respeitar livros disponíveis, versificação e créditos de cada edição. |
+| B01 | Ler Bíblias em português brasileiro e alternar versões | Começar com BLIVRE e BPM; NVA adiada. Respeitar livros disponíveis, versificação e créditos. |
 | B02 | Consultar dicionários gregos, hebraicos e aramaicos | Identificar fontes, idiomas das definições, cobertura e diferenças entre léxico, tradução e morfologia. |
 | B03 | Adicionar novas Bíblias e novos dicionários | Proposta: importar pacotes documentados sem modificar o código do aplicativo. |
 | B04 | Ter acesso a diferentes traduções/recursos das línguas bíblicas | Definir se inclui texto original, interlinear, transliteração, morfologia e comparação de glossas. |
@@ -64,8 +68,9 @@ como consequência automática do reaproveitamento de código.
 Primeiro incremento: leitura local, navegação bíblica e troca de edição/cânon no Fedora 44.
 O leitor deve prever o acesso a materiais relacionados, com estado vazio quando não
 houver vínculos locais. Isso não exige implementar agora ingestão ou importação geral.
-Dicionários e leitura focada vêm em incrementos seguintes. Busca, ajuste de fonte,
-retomada e backup terão seu recorte definido antes das respectivas implementações.
+Dicionários e leitura focada vêm em incrementos seguintes. Na T02, o usuário incluiu
+busca textual offline, ajuste de fonte e retomada automática; backup foi adiado.
+O [recorte documentado](primeiro-leitor.md) detalha os critérios da primeira entrega.
 
 Critérios de aceitação propostos para a base:
 
@@ -218,4 +223,5 @@ Propostas de engenharia a aprovar:
 | Uso e distribuição | Notas pessoais, favoritos, backup entre dispositivos, licença do código e forma de compartilhar pacotes. Sem sincronização remota presumida. |
 | Etapas futuras | Ordem entre hubs de professores/temas, player, impressão, testemunhos e grafo; identificação de participantes por ferramentas de IA, mapas, modelos locais e identificação/link da “AI Jev”. |
 
-O checklist de execução fica no [AGENTS.md](../AGENTS.md), para evitar estados divergentes.
+O checklist único de execução fica no [plano de implementação](plano-implementacao.md).
+As instruções de acompanhamento permanecem no [AGENTS.md](../AGENTS.md).

@@ -24,6 +24,18 @@ Consultar [DESIGN.md](DESIGN.md) para UX e [referências e versificação](docs/
 para a identidade das passagens. As referências visuais foram recebidas e a direção
 inicial está registrada em `DESIGN.md`; tons e composições propostos aguardam avaliação visual.
 
+## Execução do E02 autorizada em 10/11/2026
+
+O usuário solicitou executar **E02 — Biblioteca e leitura offline**, começando pela
+T02. Confirmou busca textual offline, ajuste de fonte e retomada automática no primeiro
+leitor, com backup posterior; aprovou tons/composição da proposta visual e autorizou
+explicitamente baixar e salvar os snapshots de BLIVRE, NVA e BPM para o E02.
+Após a conferência da NVA, decidiu começar o leitor com BLIVRE e BPM e adiar a NVA.
+Essa autorização atualiza os limites anteriores restritos ao esqueleto. Concluir
+pesquisa, decisões e conferência dos pacotes da T02 antes da implementação dependente
+na T03. T04 exige confirmar seu recorte lexical antes da implementação correspondente.
+Ver [primeiro leitor](docs/primeiro-leitor.md) e [pacote inicial](docs/pacote-biblico-inicial.md).
+
 ## Decisões confirmadas
 
 - MVP instalável em Windows e Linux; APK Android também no MVP.
@@ -115,7 +127,8 @@ Diretrizes de arquitetura:
 4. Priorizar testes de comportamento para importação, integridade, referências,
    migrações e operação offline. Para defeitos, reproduzir antes de corrigir.
 5. Usar dados sintéticos ou fixtures com origem e condições de uso conhecidas.
-6. Verificar no ambiente relevante, atualizar documentação e checklist com evidência.
+6. Verificar no ambiente relevante, registrar evidências e atualizar as tarefas e épicos
+   de [docs/plano-implementacao.md](docs/plano-implementacao.md).
 
 Ao final de toda implementação ou alteração de código, executar `npm run check`
 (tipagem e lint), `npm run build` e os testes de comportamento pertinentes à mudança.
@@ -145,11 +158,12 @@ Android, após os primeiros testes no PC. Emulador não substitui medições no 
 
 ```text
 .
-├── AGENTS.md                   # Instruções, limites da etapa e checklist
+├── AGENTS.md                   # Instruções, limites da etapa e referência ao plano
 ├── DESIGN.md                   # UX, tokens e componentes; visual final pendente
 ├── README.md                   # Estado e comandos de preparação
 ├── docs/
 │   ├── requisitos.md
+│   ├── plano-implementacao.md   # Checklist único de épicos e tarefas
 │   ├── pesquisa-arquitetura.md
 │   ├── preparacao-ambiente.md   # Ferramentas, comandos, verificações e limitações
 │   ├── relacoes-e-importacao.md
@@ -240,34 +254,22 @@ O bundle está desativado no esqueleto; gerar instaladores e configurar identida
 instalador já testado. A preparação das ferramentas necessárias ao esqueleto está
 autorizada; funcionalidades, acervos e infraestrutura de etapas futuras continuam fora deste incremento.
 
-## Checklist de desenvolvimento
+## Plano de implementação e acompanhamento
 
-Marcar `[x]` apenas com trabalho concluído; rascunho não significa aprovação do usuário.
+O checklist único de épicos e tarefas está em [docs/plano-implementacao.md](docs/plano-implementacao.md).
+A IA deve ler esse plano e os documentos da tarefa antes de iniciar cada incremento.
 
-- [x] Registrar visão e requisitos iniciais em `docs/requisitos.md`.
-- [x] Confirmar distribuição, aparelho Android de referência e suporte aos dois cânones.
-- [x] Produzir pesquisa inicial de stack e armazenamento com fontes.
-- [x] Consolidar Tauri 2 + React + TypeScript + Vite + SQLite, sem prova técnica prévia.
-- [x] Registrar sequência de testes: Fedora 44, depois APK no A20, depois outras plataformas.
-- [x] Especificar vínculos explícitos e consulta de materiais pela passagem aberta.
-- [x] Registrar professores, temas/princípios, hubs inversos e citações durante reprodução no contrato de relações.
-- [x] Selecionar BLIVRE, NVA e BPM; registrar fontes, cobertura e situação editorial.
-- [x] Criar esqueleto de pastas, configurações e contratos iniciais, sem funcionalidades.
-- [x] Documentar responsabilidades, estrutura e base de UX em `DESIGN.md`.
-- [x] Receber a referência visual do usuário e consolidar o padrão de UX.
-- [x] Instalar dependências, gerar lockfiles e verificar o esqueleto no Fedora 44; evidências em `docs/preparacao-ambiente.md`.
-- [ ] Preparar pacotes das três edições e selecionar fontes dos dicionários.
-- [ ] Detalhar formato de pacotes e critérios de aceitação da próxima implementação.
-- [ ] Entregar leitura offline, seleção de edição/cânon/livro/capítulo e acesso a materiais relacionados no Fedora 44.
-- [ ] Expandir a base com dicionários e extensibilidade de Bíblias/léxicos.
-- [ ] Automatizar e validar os fluxos do APK no Galaxy A20 após os primeiros testes no PC.
-- [ ] Ampliar testes e distribuição para Windows e outras plataformas planejadas.
-- [ ] Entregar e validar leitura palavra a palavra, conforme comportamento confirmado.
-- [ ] Tratar piloto de aproximadamente cinco podcasts e alguns vídeos.
-- [ ] Validar citações, repetições, revisão e navegação bidirecional no piloto.
-- [ ] Ampliar ingestão para dezenas de materiais após avaliar o piloto.
-- [ ] Planejar próximas entregas: impressão, temas, testemunhos, grafo e conteúdo contextual.
-- [ ] Implementar hubs de professores/temas e citações atuais/próximas no player na etapa de materiais.
-- [ ] Criar a skill de pesquisa e inclusão de materiais na etapa correspondente.
-- [ ] Implementar importação de arquivos/pacotes entre usuários com validações de formato e integridade.
-- [ ] Avaliar IA local e mapas offline em etapas próprias.
+Ao terminar uma tarefa de um épico, pare e informe ao usuário o que foi entregue,
+como foi verificado e quais pendências ficaram. Em seguida, peça autorização explícita
+para fazer o commit e o push daquela tarefa. Aguarde a resposta e, após a autorização,
+faça e verifique o commit e o push antes de iniciar a tarefa seguinte. Quando o usuário
+já tiver autorizado explicitamente o commit e o push da tarefa concluída, use essa
+confirmação. A autorização vale apenas para a tarefa indicada.
+
+Ao encerrar o trabalho, atualizar sempre as tarefas afetadas nesse arquivo: marcar `[x]`
+somente com todos os requisitos em bullets cumpridos e verificações aplicáveis concluídas;
+registrar a evidência na documentação da entrega. Os bullets são requisitos da tarefa,
+sem checkboxes próprios. Trabalho parcial ou bloqueado permanece `[ ]`, com nota curta.
+Marcar um épico `[x]` somente quando todas as suas tarefas estiverem concluídas.
+Preservar os IDs e não manter outro checklist de progresso no `AGENTS.md` ou nos requisitos.
+A presença de uma tarefa no plano não substitui a autorização da etapa nem aprova decisões pendentes.
