@@ -1,0 +1,45 @@
+/* Valores neutros provisórios; a referência visual será registrada em Design.md. */
+:root {
+  --color-background: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-text-primary: #202020;
+  --color-text-secondary: #555555;
+  --color-border: #c9c9c9;
+  --color-link: #164e91;
+  --color-focus: #164e91;
+
+  --font-family-ui: system-ui, sans-serif;
+  --font-family-reading: Georgia, 'Times New Roman', serif;
+  --font-size-body: 1rem;
+  --font-size-heading: 1.75rem;
+  --font-size-reading: 1.125rem;
+  --font-weight-semibold: 600;
+  --line-height-ui: 1.5;
+  --line-height-heading: 1.25;
+  --line-height-reading: 1.7;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-surface: 0.5rem;
+  --content-max-width: 72rem;
+  --reading-max-width: 65ch;
+  --control-min-height: 2.75rem;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #171717;
+    --color-surface: #242424;
+    --color-text-primary: #f5f5f5;
+    --color-text-secondary: #bdbdbd;
+    --color-border: #686868;
+    --color-link: #a8ceff;
+    --color-focus: #a8ceff;
+  }
+}

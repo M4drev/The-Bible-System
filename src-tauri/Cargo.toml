@@ -1,0 +1,15 @@
+[package]
+name = "the-bible-system"
+version = "0.1.0"
+description = "Leitura e estudo bíblico offline"
+edition = "2021"
+
+[lib]
+name = "the_bible_system_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

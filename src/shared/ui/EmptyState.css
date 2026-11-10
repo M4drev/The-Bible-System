@@ -1,0 +1,8 @@
+.empty-state {
+  padding: var(--space-5);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+}
+
+.empty-state h2 { margin-block: 0 var(--space-2); font-size: var(--font-size-body); }
+.empty-state p { margin: 0; color: var(--color-text-secondary); }

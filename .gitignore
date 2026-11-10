@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+src-tauri/target/
+src-tauri/gen/
+# Acervos e dados pessoais ficam fora do código-fonte.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
