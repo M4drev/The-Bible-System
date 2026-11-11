@@ -4,14 +4,10 @@ Atualizado em 10/11/2026. Documento inicial em construção com o usuário.
 **Confirmado** representa pedido ou resposta explícita; **proposta** ainda requer decisão.
 Uma funcionalidade confirmada para a visão do produto não está automaticamente no MVP.
 
-Estado atual: E02 iniciado pela preparação T02; funcionalidades ainda não implementadas. Foi autorizada a criação do esqueleto
-de pastas, configurações, contratos iniciais e documentos de arquitetura/design.
-Em 10/11/2026, o usuário também autorizou instalar dependências, gerar lockfiles e
-verificar o esqueleto. Essa era a autorização do esqueleto. Na execução do E02, o usuário confirmou
-busca textual offline, ajuste de fonte e retomada no primeiro leitor, backup posterior,
-aprovou tons/composição e autorizou explicitamente os snapshots das três edições.
-Depois da conferência da NVA, decidiu adiar sua inclusão: primeiro leitor com BLIVRE e BPM.
-Escopo e critérios em [primeiro leitor](primeiro-leitor.md); concluir T02 antes da T03.
+O E02 tem um primeiro leitor com BLIVRE e BPM. O usuário aprovou busca textual
+offline, ajuste de fonte, retomada, tons e composição, com backup posterior.
+A NVA foi adiada após a conferência dos snapshots. Os critérios estão no
+[escopo aprovado](primeiro-leitor.md) e os resultados no [registro da T03](leitor-offline-fedora.md).
 Ver limites em [AGENTS.md](../AGENTS.md), tarefas no [plano de implementação](plano-implementacao.md), a direção visual inicial em
 [DESIGN.md](../DESIGN.md) e os resultados em [preparação do ambiente](preparacao-ambiente.md).
 

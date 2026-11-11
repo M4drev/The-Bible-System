@@ -85,7 +85,7 @@ Aplicativo: interface → casos de uso → domínio → adaptadores de SQLite/ar
 ```
 
 Primeiro incremento: leitor bíblico, seleção de edição/cânon/livro/capítulo e acesso
-aos vínculos locais existentes. Dicionários e busca ampliam a base em incrementos próprios.
+aos vínculos locais existentes. A busca textual integra o primeiro leitor. Dicionários entram na etapa seguinte.
 Leitura focada, ingestão, importação geral, impressão, mapas e IA vêm posteriormente.
 Definir o contrato de relações agora não exige construir o pipeline que o preencherá.
 
@@ -286,7 +286,8 @@ A busca textual offline foi incluída pelo usuário na primeira entrega; backup 
 para depois. Recorte e critérios em [primeiro leitor](primeiro-leitor.md); contrato
 proposto em [pacote inicial](pacote-biblico-inicial.md). A composição e os tons da
 [proposta visual](design/leitor-proposta.png) foram aprovados pelo usuário. Os [snapshots, perfis e limites](acervo-inicial.md#snapshots-e-conferência-t02) foram
-conferidos; o usuário adiou a NVA. Os dois pacotes não estão instalados no app.
+conferidos e o usuário adiou a NVA. A instalação nativa de BLIVRE e BPM no
+primeiro leitor está registrada na [entrega da T03](leitor-offline-fedora.md).
 
 `AGENTS.md` é a convenção reconhecida pelo Codex para orientações do projeto; o arquivo
 criado aqui mantém as regras; o checklist único fica no [plano de implementação](plano-implementacao.md).

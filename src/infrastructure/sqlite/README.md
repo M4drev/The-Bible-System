@@ -1,13 +1,11 @@
-# Adaptadores SQLite
+# Adaptador SQLite
 
-Implementar aqui os adaptadores dos contratos em `features/*/application/ports`.
-A interface e o domínio não importam Tauri, drivers ou SQL. `app/` fará a composição.
+O [adaptador Tauri](TauriBibleRepository.ts) implementa o contrato
+[BibleRepository](../../features/bible/application/ports/BibleRepository.ts) e
+valida os retornos recebidos via IPC. A composição em [App.tsx](../../app/App.tsx)
+fornece o adaptador ao leitor.
 
-Ainda não há conexão, driver JavaScript ou repositório implementado. Na primeira
-consulta real, escolher a integração Tauri/SQLite, validar retornos desconhecidos
-e acrescentar somente as permissões necessárias. Usar parâmetros, transações,
-paginação e índices; falha de banco não é biblioteca vazia.
-
-Migrações pertencem a `src-tauri/migrations/`. Não colocar acervos ou bancos pessoais
-no código-fonte, em `public/` ou no estado global React. Dados ficam no diretório local
-do aplicativo, acessado pela integração nativa.
+As consultas parametrizadas, as migrações e as transações rodam na integração
+nativa. O aplicativo guarda a biblioteca e as preferências no diretório local
+de dados da aplicação. O React recebe o catálogo do perfil e carrega um capítulo
+ou uma página de resultados por consulta.

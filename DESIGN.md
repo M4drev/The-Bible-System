@@ -142,8 +142,7 @@ verificados na implementação. A adaptação estreita não substitui teste do A
 
 ## Tokens
 
-Fonte atual dos valores: `src/shared/styles/tokens.css`, ainda com a paleta provisória
-do esqueleto. A paleta descrita acima orientará sua atualização na etapa de implementação.
+O arquivo `src/shared/styles/tokens.css` define a paleta aplicada ao primeiro leitor.
 Usar propriedades CSS semânticas nos componentes e concentrar alterações de tema nesse arquivo.
 
 | Grupo | Tokens existentes / regra |
@@ -155,11 +154,9 @@ Usar propriedades CSS semânticas nos componentes e concentrar alterações de t
 | Forma e largura | `--radius-surface`, `--content-max-width`, `--reading-max-width` |
 | Interação | `--control-min-height`, `--focus-ring-width`, `--focus-ring-offset` |
 
-O esqueleto contém valores provisórios claros e escuros por preferência do sistema;
-isso não consolida um tema escuro para o produto. O primeiro teste visual deve avaliar
-a base bege solicitada, inclusive quando o sistema estiver em modo escuro. A navegação
-grafite faz parte dessa composição clara. Tema escuro completo e controle manual de
-tema permanecem futuros. Adicionar tokens de estado (erro, aviso, sucesso) e camadas somente
+A T03 aplica a base bege e a navegação grafite também sob preferência de sistema
+escura. Tema escuro completo e controle manual de tema ficam para depois.
+Adicionar tokens de estado (erro, aviso, sucesso) e camadas somente
 quando necessários; não reutilizar uma cor por acaso quando o significado é diferente.
 Evitar cores e medidas arbitrárias repetidas. Breakpoints devem responder ao conteúdo
 e ao espaço disponível; não associar cada breakpoint a uma marca de aparelho.

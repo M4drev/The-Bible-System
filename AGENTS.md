@@ -6,14 +6,10 @@ Aplicativo de estudo bíblico que relaciona passagens a materiais, idiomas origi
 contextos históricos e aplicações práticas. A orientação do produto é ajudar a
 compreender a graça de Deus e de Jesus, com fontes consultáveis e uso offline.
 
-Estamos na definição de requisitos e na preparação da estrutura. O desenvolvimento
-funcional ainda não começou. Não iniciar funcionalidades ou baixar acervos antes de
-concluir as decisões e a pesquisa previstas para essa etapa. Em 10/11/2026, o usuário autorizou avançar na
-instalação de dependências, geração de lockfiles e verificação do esqueleto existente.
-O usuário autorizou especificamente criar pastas, arquivos de configuração, contratos
-iniciais e documentos de arquitetura/design. Essas autorizações permitem o esqueleto
-atual e sua preparação, mas não liberam a implementação do leitor, banco ou importadores.
-O usuário pediu desenvolvimento incremental e participação nas escolhas críticas.
+O primeiro incremento funcional é o leitor offline do E02. Não iniciar novas
+funcionalidades ou baixar outros acervos antes de concluir as decisões e a pesquisa
+previstas para a etapa correspondente. A preparação do esqueleto foi autorizada em
+10/11/2026. O usuário pediu desenvolvimento incremental e participação nas escolhas críticas.
 
 Leia [os requisitos](docs/requisitos.md) e, ao discutir tecnologia,
 [a pesquisa de arquitetura](docs/pesquisa-arquitetura.md). Documentos e comunicação
@@ -154,7 +150,10 @@ A automação desktop deve exercitar o aplicativo Tauri no Fedora; a automação
 deve instalar/exercitar o APK, com Appium + UiAutomator2 como caminho escolhido para
 Android, após os primeiros testes no PC. Emulador não substitui medições no A20.
 
-## Estrutura de arquivos
+## Estrutura de referência do esqueleto
+
+A árvore registra o ponto de partida do projeto. O leitor, o adaptador SQLite e os
+testes adicionados na T03 estão descritos no [registro do Fedora](docs/leitor-offline-fedora.md).
 
 ```text
 .
@@ -244,12 +243,12 @@ Não criar camadas vazias nem antecipar uma plataforma genérica de plugins.
 
 Na preparação autorizada, usar Node 24 (`.nvmrc`) e incluir os lockfiles gerados
 entre os arquivos versionáveis do projeto. `npm run dev` abre a interface Vite;
-`npm run check` verifica tipos e lint; `npm run build` gera o frontend. Ainda não há comando de testes de comportamento.
+`npm run check` verifica tipos e lint; `npm run build` gera o frontend. Os [testes da T03](docs/leitor-offline-fedora.md)
+cobrem domínio, SQLite e o executável no Fedora.
 
 Os scripts `desktop:*` e `android:*` usam a CLI Cargo do Tauri 2. Exigem Rust, CLI e
-pré-requisitos da plataforma; Android exige também SDK/NDK. O navegador não oferece
-automaticamente os adaptadores nativos. A conexão SQLite ainda não foi implementada.
-O bundle está desativado no esqueleto; gerar instaladores e configurar identidade,
+pré-requisitos da plataforma; Android exige também SDK/NDK. A integração SQLite
+do leitor roda no Tauri. O bundle está desativado. Gerar instaladores e configurar identidade,
 ícones e distribuição é trabalho posterior. Não apresentar esses scripts como APK ou
 instalador já testado. A preparação das ferramentas necessárias ao esqueleto está
 autorizada; funcionalidades, acervos e infraestrutura de etapas futuras continuam fora deste incremento.

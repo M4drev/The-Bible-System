@@ -1,6 +1,7 @@
 /** Identidade dentro de uma versificação; não é uma numeração universal. */
 interface ReferenceBase {
   readonly versificationId: string;
+  /** Código de livro no sistema de versificação da fonte. */
   readonly bookId: string;
 }
 
@@ -27,8 +28,10 @@ export type PassageResolution =
       readonly status: 'resolved';
       readonly editionId: string;
       readonly references: readonly PassageReference[];
-      readonly mapping: 'same_versification' | 'verified_mapping';
-    }
+    } & (
+      | { readonly mapping: 'same_versification' }
+      | { readonly mapping: 'verified_mapping'; readonly evidence: readonly string[] }
+    )
   | {
       readonly status: 'unresolved';
       readonly reason: 'missing_content' | 'unknown_mapping' | 'ambiguous_mapping';

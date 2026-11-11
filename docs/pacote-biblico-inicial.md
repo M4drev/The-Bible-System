@@ -30,7 +30,8 @@ recursos, sem ZIP ou SQL/scripts fornecidos pelo conteúdo. T10 trata entrada ar
 
 Hashes verificam integridade relativa ao manifesto, não autoria. A T03 deve vincular
 os recursos esperados ao build/distribuição; um manifesto arbitrário não vira confiável
-só por conter hashes. Preferências ficam separadas logicamente do acervo substituível;
+só por conter hashes. O [registro da T03](leitor-offline-fedora.md) descreve o build e os testes.
+Preferências ficam separadas logicamente do acervo substituível;
 biblioteca no diretório de dados da aplicação, sem escrever ao lado do executável.
 
 ## Registros UTF-8

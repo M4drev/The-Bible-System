@@ -1,15 +1,10 @@
-# Estratégia de testes
+# Testes de comportamento
 
-Os testes de comportamento serão adicionados junto às funcionalidades. Ainda não há
-suíte funcional: `npm run check` verifica tipos e lint, não substitui testes de execução.
+A T03 cobre três fronteiras.
 
-- Testes unitários ficam próximos ao domínio/caso de uso (`*.test.ts`).
-- Integração SQLite verifica consultas, migrações, referências e importação atômica.
-- Fluxos completos desktop virão em `tests/desktop/`, com WebdriverIO sobre o Tauri no Fedora 44.
-- Depois, `tests/mobile/` terá Appium/UiAutomator2 sobre o APK no A20.
-- Fixtures pequenas e sintéticas, com versificações divergentes e livros ausentes;
-  nunca afirmar que uma referência desconhecida foi mapeada por números iguais.
+- [Resolução de passagens](resolve-passage.test.mjs) com fixtures sintéticas e `node --test`.
+- Integração nativa para [instalação](../src-tauri/src/package_tests.rs) e [SQLite](../src-tauri/src/reader_tests.rs) com `cargo test`.
+- [Leitor no Fedora](reader-fedora.mjs) com WebdriverIO, executável Tauri e acervo local. O teste usa um diretório temporário próprio e exercita a reabertura com rede isolada. Os comandos estão no [registro da T03](../docs/leitor-offline-fedora.md).
 
-Não criar testes que só confirmem tipos/interfaces ou um componente estático. Incluir
-casos de falha reais ao implementar comportamento; não usar aprovação sem testes
-(`passWithNoTests`) para apresentar esta estrutura como validada funcionalmente.
+A [suíte de preparação](preparation/) verifica a conversão dos pacotes separadamente.
+Os testes futuros do APK usarão Appium com UiAutomator2 no Galaxy A20.

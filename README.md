@@ -1,7 +1,7 @@
 # The Bible System
 
 Estudo bíblico offline com Bíblias, dicionários e relações entre passagens,
-materiais de estudo e contexto histórico. O projeto está na definição de requisitos.
+materiais de estudo e contexto histórico. O primeiro leitor roda com BLIVRE e BPM no Fedora 44.
 O modelo prevê hubs por professor e por tema/princípio, além de citações acompanhando
 a reprodução, todos consultando os mesmos vínculos locais.
 
@@ -24,16 +24,14 @@ Stack consolidada: **Tauri 2 + React + TypeScript + Vite + SQLite**.
 Primeiro desenvolvimento/testes no Fedora 44; depois APK no Galaxy A20 com automação
 mobile; depois outras plataformas. Testar funcionalidades conforme forem implementadas.
 
-Há um esqueleto autorizado de pastas, configurações, contratos e uma tela estática de
-biblioteca vazia. O desenvolvimento das funcionalidades ainda não começou: não há
-leitor, banco conectado ou importação. Há snapshots e pacotes preparados fora do app. A etapa atual continua sendo definição
-e preparação. As referências visuais e a direção inicial estão em `DESIGN.md`; a
-pesquisa de projetos abertos está registrada em [comparação](docs/pesquisa-projetos-abertos.md). A instalação das dependências
-e a verificação do esqueleto foram autorizadas em 10/11/2026.
+O executável Tauri instala os snapshots de BLIVRE e BPM no SQLite local.
+O leitor abre capítulos, busca versículos, ajusta a fonte e retoma a última passagem.
+A BPM aparece com aviso de rascunho e os créditos das duas edições ficam disponíveis
+no aplicativo. Consulte as [evidências do leitor no Fedora](docs/leitor-offline-fedora.md).
 
 ## Preparação e comandos
 
-Usar Node 24 (`.nvmrc`). As dependências npm têm versões diretas fixadas e resolução
+Usar Node 24.22.1 (`.nvmrc`). As dependências npm têm versões diretas fixadas e resolução
 registrada em `package-lock.json`. Para reproduzir a instalação:
 
 ```sh
@@ -44,7 +42,8 @@ npm run build
 
 `check` verifica tipos e lint; não é uma suíte de testes de comportamento. `build`
 gera o frontend em `dist/`. `npm run dev` abre o servidor Vite e `npm run preview`
-serve o build para inspeção no navegador.
+serve o build no navegador. Para acessar o acervo e exercitar o leitor, use o
+executável Tauri.
 
 Os scripts `npm run desktop:dev` e `npm run desktop:build` usam a CLI Cargo do Tauri 2.
 Precisam do Rust/Cargo e dos [pré-requisitos nativos](https://v2.tauri.app/start/prerequisites/).
@@ -62,8 +61,13 @@ da aplicação Rust são registradas em `src-tauri/Cargo.lock`; ao verificá-las
 ```sh
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo check --manifest-path src-tauri/Cargo.toml --locked
-cargo clippy --manifest-path src-tauri/Cargo.toml --locked -- -D warnings
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+npm run desktop:build -- --debug --no-bundle -- --locked -j 2
+./src-tauri/target/debug/the-bible-system
 ```
+
+Os comandos da suíte nativa, do WebdriverIO e do isolamento de rede estão no
+[registro da T03](docs/leitor-offline-fedora.md).
 
 `npm run android:init`, `npm run android:dev` e `npm run android:build` exigem também
 o ambiente Android (SDK/NDK), a preparar na etapa mobile. A ordem continua sendo
@@ -71,9 +75,6 @@ Fedora 44 primeiro e Galaxy A20 depois. Compilação não equivale a validação
 no aplicativo ou no aparelho.
 
 O bundle de distribuição está desativado e o ícone/identificador são provisórios.
-SQLite tem contratos e local de adaptadores definidos, sem driver/conexão implementados.
-Nenhum instalador ou APK foi gerado/validado. O usuário iniciou o E02 pela [preparação do primeiro leitor](docs/primeiro-leitor.md),
-aprovou a [proposta visual](docs/design/leitor-proposta.png) e autorizou os snapshots
-das três edições. BLIVRE e BPM entram primeiro; a NVA foi adiada após conferência.
-Ingestão e importação
-geral continuam nas etapas futuras. Ver limites em `AGENTS.md`.
+A validação da T03 usa o executável desktop no Fedora. A NVA foi adiada após
+conferência. Instaladores, APK, ingestão e importação geral seguem nas etapas
+próprias do [plano](docs/plano-implementacao.md).

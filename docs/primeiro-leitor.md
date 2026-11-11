@@ -9,7 +9,7 @@ Data: 10/11/2026. O usuário solicitou executar o E02 e confirmou na conversa:
 
 A [proposta visual](design/leitor-proposta.png) é documentação; não demonstra um leitor
 implementado, acervo instalado ou validação no Fedora/A20. O [plano](plano-implementacao.md)
-permanece como checklist único. T03 depende da conclusão da preparação T02.
+permanece como checklist único. A implementação está documentada no [registro da T03](leitor-offline-fedora.md).
 
 ## Recorte
 

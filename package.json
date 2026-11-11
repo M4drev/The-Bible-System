@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24.22.1 <25"
   },
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,7 @@
     "android:build": "cargo tauri android build --apk"
   },
   "dependencies": {
+    "@tauri-apps/api": "2.12.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -35,7 +36,8 @@
     "globals": "17.13.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.2",
-    "vite": "8.3.4"
+    "vite": "8.3.4",
+    "webdriverio": "10.2.0"
   },
   "overrides": {
     "minimatch": "11.0.1"

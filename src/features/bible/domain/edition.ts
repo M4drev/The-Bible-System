@@ -7,24 +7,50 @@ export interface BibleEdition {
   readonly versificationId: string;
   readonly sourceUrl: string;
   readonly license: string;
+  readonly editorialStatus: string;
+  readonly credits: string;
+  readonly sourceNotice: string;
 }
 
-/** Um perfil organiza livros; não acrescenta conteúdo a uma edição. */
 export interface CanonProfile {
   readonly id: string;
   readonly title: string;
-  readonly bookIds: readonly string[];
+}
+
+export interface CanonBook {
+  readonly id: string;
+  readonly sourceCode: string;
+  readonly title: string | null;
+}
+
+export interface ChapterRequest {
+  readonly snapshot: string;
+  readonly canon: string;
+  readonly bookId: string;
+  readonly chapter: number;
+}
+
+export interface ChapterOption {
+  readonly number: number;
+  readonly sourceLabel: string;
+}
+
+export interface Verse {
+  readonly sourceLabel: string;
+  readonly ordinal: number;
+  readonly sourceLocator: string;
+  readonly text: string | null;
+  readonly style: string;
+  readonly paragraphStart: boolean;
 }
 
 export interface ChapterContent {
-  readonly editionId: string;
-  readonly versificationId: string;
-  readonly bookId: string;
-  readonly chapter: number;
-  readonly verses: readonly {
-    readonly id: string;
-    readonly sourceLabel: string;
-    readonly ordinal: number;
-    readonly text: string;
-  }[];
+  readonly sourceCode: string;
+  readonly bookTitle: string;
+  readonly sourceLabel: string;
+  readonly verses: readonly Verse[];
+  readonly blocks: readonly { id: number; beforeVerse: number; style: string; text: string }[];
+  readonly notes: readonly { id: number; verseOrdinal: number | null; kind: string; caller: string; text: string }[];
+  readonly previous: ChapterRequest | null;
+  readonly next: ChapterRequest | null;
 }

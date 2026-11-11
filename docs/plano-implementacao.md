@@ -8,7 +8,7 @@ Cada tarefa reúne uma entrega; os bullets abaixo dela são seus requisitos obri
 Marcar `[x]` somente após cumprir todos os requisitos e verificações aplicáveis, com
 evidência na documentação da entrega. Trabalho parcial fica `[ ]` com nota curta.
 Marcar o épico quando todas as suas tarefas terminarem. Os IDs foram reorganizados
-neste agrupamento; preservá-los nas próximas atualizações. T02 concluída em 10/11/2026. Próxima tarefa: **T03**.
+neste agrupamento; preservá-los nas próximas atualizações. T02 e T03 concluídas em 10/11/2026.
 
 - [x] **E01 — Fundamentos e ambiente**
 
@@ -30,7 +30,8 @@ neste agrupamento; preservá-los nas próximas atualizações. T02 concluída em
     - Especificar o pacote inicial versionado, metadados, integridade e fixtures, conforme [referências](referencias-e-versificacao.md) e [contrato](relacoes-e-importacao.md).
     - Preparar snapshots, créditos e cobertura das três edições; empacotar BLIVRE/BPM, registrar o adiamento da NVA e conferir perfis e ressalvas da BPM no [acervo](acervo-inicial.md).
 
-  - [ ] **T03** Implementar e validar o leitor offline no Fedora 44
+  - [x] **T03** Implementar e validar o leitor offline no Fedora 44
+    - BLIVRE e BPM instaladas em SQLite. Leitura, busca, retomada e acessibilidade verificadas no executável Tauri com rede externa isolada. [Evidências e medições](leitor-offline-fedora.md).
     - Implementar SQLite nativo, migrações e adaptadores apenas para os dados desta entrega.
     - Instalar os pacotes iniciais localmente com validação e transação, sem importador geral de arquivos.
     - Implementar leitura por capítulo e seleção de edição, cânon, livro e capítulo, seguindo [DESIGN.md](../DESIGN.md).
@@ -44,7 +45,6 @@ neste agrupamento; preservá-los nas próximas atualizações. T02 concluída em
     - Confirmar o recorte de lemas, definições, transliteração, morfologia e alinhamento lexical dos [requisitos](requisitos.md).
     - Implementar consulta offline dos recursos aprovados, com fonte, diacríticos e suporte à escrita RTL.
     - Adicionar Bíblias e léxicos por pacotes documentados sem alterar código; testar pacote inválido, reimportação e ausência de alinhamento.
-    - Reavaliar a inclusão da NVA somente com revisão de fonte e cobertura, conforme [acervo](acervo-inicial.md).
 
 - [ ] **E03 — MVP multiplataforma e distribuição**
 
