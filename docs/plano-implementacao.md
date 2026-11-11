@@ -1,103 +1,75 @@
-# Plano de implementação
+# Plano de implementação — consulta de materiais
 
-Checklist único do projeto, para o usuário e a IA. Estado inicial: 10/11/2026.
-A ordem é proposta; incluir uma tarefa não autoriza sua execução nem aprova decisões
-pendentes. Seguir os limites do [AGENTS.md](../AGENTS.md).
+Revisado em 11/11/2026 por decisão do usuário. Este é o checklist único do projeto.
+A prioridade é encontrar conteúdos dos materiais, consultar suas fontes e navegar
+entre trechos e passagens. O leitor offline existente é a base já entregue na T03;
+o histórico de preparação continua nos documentos da entrega. A mudança de escopo
+está registrada em [decisões de escopo](decisoes-de-escopo.md).
 
-Cada tarefa reúne uma entrega; os bullets abaixo dela são seus requisitos obrigatórios.
-Marcar `[x]` somente após cumprir todos os requisitos e verificações aplicáveis, com
-evidência na documentação da entrega. Trabalho parcial fica `[ ]` com nota curta.
-Marcar o épico quando todas as suas tarefas terminarem. Os IDs foram reorganizados
-neste agrupamento; preservá-los nas próximas atualizações. T02 e T03 concluídas em 10/11/2026.
+A ordem abaixo é a nova sequência. Os IDs existentes são preservados, mesmo fora
+da ordem numérica. T11 aparece uma única vez. A nova tarefa de versões bíblicas é
+T13. Incluir uma tarefa não autoriza sua implementação: começar cada incremento
+conforme [AGENTS.md](../AGENTS.md) e registrar evidências antes de marcar `[x]`.
+Os bullets são requisitos da tarefa, sem checkboxes próprios.
 
-- [x] **E01 — Fundamentos e ambiente**
-
-  - [x] **T01** Consolidar os fundamentos e preparar o ambiente
-    - Registrar visão, MVP, cânones, plataformas e ordem de testes nos [requisitos](requisitos.md).
-    - Consolidar Tauri 2, React, TypeScript, Vite e SQLite na [arquitetura](pesquisa-arquitetura.md).
-    - Documentar [relações e importação](relacoes-e-importacao.md) e [identidade das passagens](referencias-e-versificacao.md).
-    - Selecionar BLIVRE, NVA e BPM e registrar fontes e condições de uso no [acervo](acervo-inicial.md).
-    - Criar o esqueleto e registrar referências e direção visual inicial em [DESIGN.md](../DESIGN.md).
-    - Instalar dependências, gerar lockfiles e verificar build e abertura do Tauri no Fedora; [evidências](preparacao-ambiente.md).
-
-- [ ] **E02 — Biblioteca e leitura offline**
-
-  - [x] **T02** Preparar a primeira entrega do leitor
-    - Concluída no recorte aprovado: pesquisa, visual e escopo registrados; snapshots conferidos, BLIVRE/BPM preparados e NVA adiada. Evidências: [pesquisa](pesquisa-projetos-abertos.md), [escopo](primeiro-leitor.md) e [pacote proposto](pacote-biblico-inicial.md).
-    - Pesquisar projetos abertos, formatos, dados e licenças; registrar o que aproveitar na [arquitetura](pesquisa-arquitetura.md).
-    - Validar com o usuário a composição do leitor e os tons propostos em [DESIGN.md](../DESIGN.md).
-    - Fechar escopo e critérios do primeiro leitor; decidir o recorte de busca, fonte, retomada e backup.
-    - Especificar o pacote inicial versionado, metadados, integridade e fixtures, conforme [referências](referencias-e-versificacao.md) e [contrato](relacoes-e-importacao.md).
-    - Preparar snapshots, créditos e cobertura das três edições; empacotar BLIVRE/BPM, registrar o adiamento da NVA e conferir perfis e ressalvas da BPM no [acervo](acervo-inicial.md).
-
-  - [x] **T03** Implementar e validar o leitor offline no Fedora 44
-    - BLIVRE e BPM instaladas em SQLite. Leitura, busca, retomada e acessibilidade verificadas no executável Tauri com rede externa isolada. [Evidências e medições](leitor-offline-fedora.md).
-    - Implementar SQLite nativo, migrações e adaptadores apenas para os dados desta entrega.
-    - Instalar os pacotes iniciais localmente com validação e transação, sem importador geral de arquivos.
-    - Implementar leitura por capítulo e seleção de edição, cânon, livro e capítulo, seguindo [DESIGN.md](../DESIGN.md).
-    - Incluir busca textual offline, ajuste de fonte e retomada automática conforme o [escopo aprovado](primeiro-leitor.md); backup posterior.
-    - Tratar troca de edição, correspondência desconhecida, conteúdo ausente e falha, conforme [versificação](referencias-e-versificacao.md).
-    - Oferecer “Materiais relacionados” pela passagem, com vínculos locais preparados ou estado vazio, conforme [contrato](relacoes-e-importacao.md).
-    - Testar integridade, migrações, referências e leitura após reabrir sem rede; automatizar o Tauri com WebdriverIO e registrar acessibilidade e desempenho.
-
-  - [ ] **T04** Entregar dicionários e expansão da biblioteca
-    - Selecionar fontes, cobertura e licenças de dicionários gregos, hebraicos e aramaicos no [acervo](acervo-inicial.md).
-    - Confirmar o recorte de lemas, definições, transliteração, morfologia e alinhamento lexical dos [requisitos](requisitos.md).
-    - Implementar consulta offline dos recursos aprovados, com fonte, diacríticos e suporte à escrita RTL.
-    - Adicionar Bíblias e léxicos por pacotes documentados sem alterar código; testar pacote inválido, reimportação e ausência de alinhamento.
-
-- [ ] **E03 — MVP multiplataforma e distribuição**
-
-  - [ ] **T05** Entregar e validar o APK no Galaxy A20
-    - Após os primeiros testes no PC, preparar SDK/NDK, gerar APK e registrar Android/WebView do A20.
-    - Adaptar navegação, leitura, arquivos e ciclo de vida ao celular.
-    - Automatizar instalação e fluxos offline do APK com Appium + UiAutomator2 no A20 real.
-    - Medir memória, responsividade, armazenamento e bateria com acervo identificado; corrigir os problemas encontrados.
-
-  - [ ] **T06** Preparar e validar a distribuição Linux e Windows
-    - Definir licença do código, identidade, ícones, créditos e condições de distribuição do conteúdo.
-    - Ativar bundles e validar instalação, abertura e atualização no Fedora.
-    - Compilar e testar o aplicativo e o instalador no Windows, incluindo leitura offline.
-    - Conferir as entregas Linux, Windows e APK e documentar instalação, preparação do acervo e limitações.
-
-- [ ] **E04 — Estudo focado e materiais relacionados**
-
-  - [ ] **T07** Entregar a leitura palavra a palavra
-    - Após a base e os dicionários, confirmar modo manual/automático, controles e consulta de significados.
-    - Implementar tela cheia com avanço por palavra inteira e recursos lexicais disponíveis.
-    - Validar comportamento, acessibilidade e consumo no Fedora e depois no A20.
+- [ ] **E04 — Preparação, busca e consulta dos materiais**
 
   - [ ] **T08** Preparar a ingestão e o piloto de materiais
-    - Escolher autores, links, direitos e formatos de aproximadamente cinco podcasts e alguns vídeos, com uma ou duas pessoas por material.
-    - Criar a skill de pesquisa e inclusão de materiais, seguindo o [contrato](relacoes-e-importacao.md).
-    - Implementar registros de materiais, versões, arquivos, trechos, professores e temas, com IDs e proveniência; sem identificar falantes.
-    - Preparar ingestão fora do leitor: de vídeos online obter áudio e legendas, preservando idioma, fonte e posição.
+    - Escolher autores, fontes, condições de uso e formatos de aproximadamente cinco podcasts e alguns vídeos, com uma ou duas pessoas por material.
+    - Criar a skill de pesquisa e inclusão de materiais e seguir o [contrato](relacoes-e-importacao.md).
+    - Registrar materiais, versões, arquivos, trechos, professores e temas com IDs estáveis e proveniência, sem identificar falantes por áudio/vídeo.
+    - Preparar o acervo fora do leitor: áudio e legendas como opção econômica; permitir escolher também o vídeo completo, indicando seu tamanho e maior consumo de armazenamento antes da obtenção.
+    - Preparar busca textual local nos metadados e textos/transcrições, preservando posições verificáveis para abrir os resultados.
     - Gerar e revisar citações explícitas e indiretas; preservar repetições, ambiguidades e revisões manuais antes de disponibilizar o piloto offline.
 
-  - [ ] **T09** Entregar player, hubs e navegação entre conteúdos
-    - Abrir materiais na posição citada a partir da Bíblia e retornar à passagem, usando os mesmos vínculos.
-    - Implementar player com citações atuais/próximas e seleção separada de legendas publicadas e automáticas.
-    - Implementar hubs de professores e temas com busca, filtros, escopo explícito e contagem de materiais distintos disponíveis localmente.
-    - Permitir comparação de versões e materiais, sem classificar interpretações ou divergências teológicas.
-    - Validar o piloto conforme o [contrato](relacoes-e-importacao.md), incluindo navegação, repetições e avanço/retorno no player; só então ampliar para dezenas de materiais.
+  - [ ] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
+    - Buscar conteúdos por palavras, passagens, professor e assunto; exibir material, fonte e trecho que motivou cada resultado.
+    - Abrir o material na posição citada a partir da Bíblia e retornar à passagem usando os mesmos vínculos.
+    - Reproduzir áudio e vídeo local quando disponíveis, mostrando citações atuais/próximas e separando legendas publicadas e automáticas.
+    - Oferecer hubs de professores e temas com filtros, escopo explícito e contagem de materiais distintos disponíveis localmente.
+    - Permitir comparar versões e materiais sem classificar interpretações ou divergências teológicas.
+    - Validar busca, navegação, repetições e avanço/retorno no Fedora, com reabertura sem rede; ampliar o piloto somente após essa conferência.
 
-- [ ] **E05 — Intercâmbio de conteúdo**
+- [ ] **E05 — Entrada e compartilhamento de materiais**
 
-  - [ ] **T10** Entregar importação e exportação de arquivos e pacotes
-    - Detalhar formatos aceitos, compatibilidade e limites de importação/exportação conforme o [contrato](relacoes-e-importacao.md).
-    - Implementar detecção, validação, referências e transação, preservando IDs, autoria e revisões sem duplicar registros.
-    - Permitir importação local de materiais de outros usuários, inclusive vídeos, com formatos/codecs definidos e tratamento seguro dos arquivos.
-    - Testar reimportação, conflitos, corrupção, interrupção e entradas maliciosas; manter o acervo anterior íntegro em falhas.
+  - [ ] **T10** Entregar importação e exportação de materiais e pacotes
+    - Definir formatos, compatibilidade e limites conforme o [contrato](relacoes-e-importacao.md).
+    - Permitir arquivos de outros usuários, incluindo vídeos; informar espaço necessário e codecs aceitos, sem converter ou descartar o original silenciosamente.
+    - Validar formato, hashes, referências e proveniência antes de importar em transação, preservando IDs e revisões sem duplicar registros.
+    - Manter mídias em arquivos e processar grandes volumes sob demanda, com progresso e cancelamento, sem carregar todo o acervo na memória.
+    - Testar reimportação, conflitos, corrupção, interrupção e entradas maliciosas, preservando a biblioteca anterior nas falhas.
 
-- [ ] **E06 — Evoluções posteriores**
+- [ ] **E06 — Ampliação da descoberta de conteúdos**
 
-  - [ ] **T11** Definir próximas entregas e ampliar os recursos de estudo
-    - Confirmar prioridade e recorte das próximas entregas dos [requisitos](requisitos.md), incluindo dados pessoais e backup ainda não acordados.
-    - Implementar impressão de passagens e estudos com fontes e créditos.
-    - Implementar conteúdo contextual e testemunhos com fontes, proveniência de sugestões de IA e regras de inclusão definidas.
-    - Implementar grafo sobre os vínculos existentes, sem inferir relações transitivas como fatos.
+  - [ ] **T11** Ampliar a consulta e as relações entre materiais
+    - Usar os resultados do piloto para priorizar melhorias da busca, dos filtros e da abertura de evidências.
+    - Integrar conteúdos contextuais e testemunhos como materiais com autoria, fonte e trechos consultáveis, quando selecionados para o acervo.
+    - Oferecer navegação por relações existentes entre passagens, materiais, professores e temas; um grafo pode apresentar esses vínculos, sem inferir relações transitivas como fatos.
+    - Preservar a origem de sugestões produzidas na preparação por IA e permitir pendências quando não houver evidência suficiente.
+    - Verificar no Fedora os critérios de relevância, integridade e operação offline antes de ampliar o acervo.
 
-  - [ ] **T12** Avaliar IA local, mapas offline e identificação de participantes
-    - Avaliar IA local com evidências, abstenção e medições no A20 antes de decidir sua implementação.
-    - Pesquisar fontes, licenças e pacotes de mapas offline antes de implementar navegação geográfica.
-    - Avaliar identificação de participantes e atribuição de falas em etapa própria, preservando os vínculos já existentes.
+- [ ] **E07 — Edições bíblicas consolidadas**
+
+  - [ ] **T13** Adicionar versões bíblicas consolidadas após a consulta de materiais
+    - Executar depois de T08–T11; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
+    - Manter somente edições publicadas e adequadamente conferidas no aplicativo; a base atual contém BLIVRE, e a edição em rascunho foi retirada.
+    - Registrar fonte, créditos, condições de uso, cobertura dos cânones e identidade de versificação; não completar lacunas misturando textos.
+    - Preparar e validar os pacotes bíblicos e a navegação dos materiais entre edições, sem presumir equivalência de referências por numeração igual.
+    - Testar no Fedora instalação, leitura, pesquisa, migração, referências e reabertura offline.
+
+- [ ] **E08 — Leitura focada**
+
+  - [ ] **T07** Entregar leitura palavra a palavra
+    - Confirmar modo manual/automático, velocidade e controles após a base de consulta de materiais.
+    - Implementar tela cheia com avanço e retorno por palavra inteira do texto bíblico, preservando contexto e referência.
+    - Manter acesso aos materiais relacionados à passagem e preservar a edição e a referência do texto durante os avanços.
+    - Validar comportamento, teclado, foco, acessibilidade e consumo no Fedora.
+
+- [ ] **E03 — Validação final nos dispositivos móveis**
+
+  - [ ] **T05** Entregar e validar o APK no Galaxy A20 ao final
+    - Executar por último, depois das funcionalidades acima e de seus testes no PC; preparar SDK/NDK e registrar Android/WebView do aparelho.
+    - Adaptar navegação, leitura, seleção de arquivos, espaço ocupado por vídeos e ciclo de vida ao celular.
+    - Gerar o APK e automatizar instalação e fluxos offline com Appium + UiAutomator2 no A20 real, incluindo busca de materiais, player, importação e leitura focada.
+    - Medir memória, responsividade, armazenamento e bateria com acervo identificado; testar interrupção, retomada, pouco espaço e falhas de importação.
+    - Conferir instalação e execução nos alvos desktop do MVP antes da validação mobile final; documentar limitações por plataforma e corrigir os problemas encontrados.

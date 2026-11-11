@@ -83,9 +83,6 @@ da estrutura determinam o trabalho necessário; compatibilidade é declarada por
 
 Além do formato, precisamos registrar origem, revisão e condições de uso de cada
 edição. Adaptadores não podem sobrescrever textos silenciosamente nem esconder lacunas.
-Correspondência de palavras gregas/hebraicas é outra camada: exige alinhamento e dados
-lexicais próprios, não decorre automaticamente da correspondência entre versículos.
-
 ## Citações em transcrições são outro problema
 
 Uma transcrição pode conter referência explícita, frase aproximada ou paráfrase. Na

@@ -37,16 +37,10 @@ macro_rules! resource {
     }};
 }
 
-pub const INITIAL: [Resource; 2] = [
-    resource!(
-        "blivre",
-        "6f6dbaafdc289222696c727788db0a50cc4c1683537a6f20a1e0511ca2517646"
-    ),
-    resource!(
-        "bpm",
-        "6b1e71b9aa20a2eca4375b5b71fee4dc17ae31455b7ad3c46651883249e13630"
-    ),
-];
+pub const INITIAL: [Resource; 1] = [resource!(
+    "blivre",
+    "6f6dbaafdc289222696c727788db0a50cc4c1683537a6f20a1e0511ca2517646"
+)];
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

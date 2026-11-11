@@ -63,8 +63,7 @@
   font-size: 0.875rem;
 }
 .reading-edition, .material-reference { margin-block: var(--space-2) 0; color: var(--color-text-secondary); }
-.edition-notice, .reader-notice { color: var(--color-warning); }
-.edition-notice { margin-block: var(--space-1) 0; }
+.reader-notice { color: var(--color-warning); }
 .reader-error { color: var(--color-error); font-weight: var(--font-weight-semibold); }
 
 .reader-selectors, .reader-search {

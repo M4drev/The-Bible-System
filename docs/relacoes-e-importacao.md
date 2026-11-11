@@ -76,7 +76,7 @@ Localizadores previstos:
 
 JSON de intercâmbio ilustrativo, não esquema final nem vínculo já verificado.
 IDs com prefixo `exemplo:` são fictícios. A passagem é a candidata discutida no
-[exemplo do podcast](pesquisa-arquitetura.md#4-citações-sem-referência-direta).
+[exemplo do podcast](pesquisas/pesquisa-arquitetura.md#4-citações-sem-referência-direta).
 
 ```json
 {
@@ -190,7 +190,9 @@ Validações a implementar junto ao importador:
 
 Vídeos locais são tipos de arquivo previstos. Conversão para áudio, codecs suportados
 e reprodução serão detalhados nessa etapa; não descartar o vídeo original silenciosamente.
-A futura ingestão de YouTube continua obtendo apenas áudio/textos, conforme solicitado.
+A preparação de fontes online oferece áudio/legendas como opção econômica e vídeo
+completo quando escolhido pelo usuário, informando o maior espaço ocupado antes
+da obtenção. Arquivos de vídeo também podem ser importados de outros usuários.
 Compartilhar arquivos não exige servidor, conta ou sincronização remota na arquitetura.
 
 ## 6. Legendas

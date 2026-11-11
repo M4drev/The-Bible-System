@@ -1,14 +1,15 @@
 # The Bible System
 
-Estudo bíblico offline com Bíblias, dicionários e relações entre passagens,
-materiais de estudo e contexto histórico. O primeiro leitor roda com BLIVRE e BPM no Fedora 44.
+Estudo bíblico offline com busca de conteúdos e relações entre passagens,
+materiais de estudo e contexto histórico. O leitor atual usa BLIVRE no Fedora 44.
 O modelo prevê hubs por professor e por tema/princípio, além de citações acompanhando
 a reprodução, todos consultando os mesmos vínculos locais.
 
 - [Requisitos e decisões pendentes](docs/requisitos.md)
-- [Pesquisa inicial de stack e arquitetura](docs/pesquisa-arquitetura.md)
+- [Pesquisa inicial de stack e arquitetura](docs/pesquisas/pesquisa-arquitetura.md)
 - [Relações explícitas e importação futura](docs/relacoes-e-importacao.md)
-- [Três edições selecionadas e cânones](docs/acervo-inicial.md)
+- [Acervo atual e cobertura dos cânones](docs/acervo-inicial.md)
+- [Revisão de escopo e evidências](docs/decisoes-de-escopo.md)
 - [Instruções para agentes](AGENTS.md)
 - [Plano de implementação — épicos e tarefas](docs/plano-implementacao.md)
 - [Base de UX, tokens e componentes](DESIGN.md)
@@ -16,18 +17,22 @@ a reprodução, todos consultando os mesmos vínculos locais.
 
 Confirmado em 10/11/2026: instaladores Windows/Linux e APK Android no MVP;
 preparação inicial pela internet e uso posterior offline; Galaxy A20 como aparelho
-de referência mínimo; suporte aos cânones protestante e católico e aproximadamente
-três versões bíblicas iniciais: BLIVRE, NVA e BPM. A BPM é uma edição ampliada em
-revisão, com livros deuterocanônicos; ver as observações no documento do acervo.
+de referência mínimo; suporte aos cânones protestante e católico no modelo. A revisão
+de 11/11/2026 prioriza novas versões bíblicas consolidadas depois do núcleo de materiais. A edição atual
+é BLIVRE; livros ausentes em um perfil não são preenchidos por outra tradução.
 
 Stack consolidada: **Tauri 2 + React + TypeScript + Vite + SQLite**.
-Primeiro desenvolvimento/testes no Fedora 44; depois APK no Galaxy A20 com automação
-mobile; depois outras plataformas. Testar funcionalidades conforme forem implementadas.
+Desenvolvimento/testes por incremento no Fedora 44; validação mobile no Galaxy A20
+por último, depois das funcionalidades previstas no plano.
 
-O executável Tauri instala os snapshots de BLIVRE e BPM no SQLite local.
-O leitor abre capítulos, busca versículos, ajusta a fonte e retoma a última passagem.
-A BPM aparece com aviso de rascunho e os créditos das duas edições ficam disponíveis
-no aplicativo. Consulte as [evidências do leitor no Fedora](docs/leitor-offline-fedora.md).
+O executável Tauri instala BLIVRE no SQLite local. O leitor abre capítulos,
+busca versículos, ajusta a fonte e retoma a última passagem. Créditos ficam disponíveis
+no aplicativo. A migração retira as edições em rascunho de instalações existentes.
+
+A sequência atual prioriza preparação, busca e consulta de materiais, com áudio,
+legendas e vídeo opcional (maior uso de armazenamento). Em seguida entram novas
+edições bíblicas consolidadas e leitura palavra a palavra. Essas funcionalidades
+planejadas ainda não foram implementadas. Ver [plano](docs/plano-implementacao.md).
 
 ## Preparação e comandos
 
@@ -71,10 +76,20 @@ Os comandos da suíte nativa, do WebdriverIO e do isolamento de rede estão no
 
 `npm run android:init`, `npm run android:dev` e `npm run android:build` exigem também
 o ambiente Android (SDK/NDK), a preparar na etapa mobile. A ordem continua sendo
-Fedora 44 primeiro e Galaxy A20 depois. Compilação não equivale a validação dos fluxos
+Fedora 44 por incremento e Galaxy A20 na última etapa do plano. Compilação não equivale a validação dos fluxos
 no aplicativo ou no aparelho.
 
 O bundle de distribuição está desativado e o ícone/identificador são provisórios.
 A validação da T03 usa o executável desktop no Fedora. A NVA foi adiada após
 conferência. Instaladores, APK, ingestão e importação geral seguem nas etapas
 próprias do [plano](docs/plano-implementacao.md).
+
+Para abrir o build atual e testar manualmente no Fedora:
+
+```sh
+cd "/home/matheus/Documents/Projects/The Bible System"
+./src-tauri/target/debug/the-bible-system
+```
+
+A biblioteca deve mostrar somente BLIVRE. Se a retomada apontava à edição retirada,
+escolher um cânon e uma passagem disponível; o aplicativo informa a indisponibilidade.

@@ -190,8 +190,8 @@ e ao espaço disponível; não associar cada breakpoint a uma marca de aparelho.
 - Preservar acentos e sinais dos idiomas originais. Preparar `lang`, `dir` e propriedades
   CSS lógicas para hebraico/aramaico RTL; referências e números podem exigir isolamento bidi.
   Fontes necessárias devem funcionar offline e ter licença de distribuição verificada.
-- Leitura palavra a palavra apresentará palavras inteiras; controles e interação com
-  traduções serão definidos em etapa própria. Não implementar avanço letra a letra.
+- Leitura palavra a palavra apresentará palavras inteiras do texto bíblico; controles
+  e retorno ao contexto serão definidos na T07. Não implementar avanço letra a letra.
 - Respeitar `prefers-reduced-motion`; evitar movimento contínuo e reprodução automática.
   Carregamento e processamento não devem bloquear seleção ou navegação do texto.
 
@@ -217,7 +217,7 @@ quando medições justificarem. Evitar animações ociosas, polling, filtros pes
 tecla e renderização integral do acervo. Tema escuro sozinho não garante economia de bateria.
 
 Em cada incremento visual, revisar teclado, foco, contraste, ampliação e estados;
-testar primeiro no Fedora 44 e depois no Galaxy A20, conforme a etapa autorizada.
+testar no Fedora 44 por incremento; a validação do APK no Galaxy A20 fica na etapa final do plano.
 Essas diretrizes não significam certificação de acessibilidade ou medição já realizada.
 
 Referências: [contraste WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)

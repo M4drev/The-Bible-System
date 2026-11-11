@@ -1,5 +1,9 @@
 # Primeiro leitor offline — E02/T02
 
+> Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
+> somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
+> [acervo atual](acervo-inicial.md) e o [plano vigente](plano-implementacao.md).
+
 Data: 10/11/2026. O usuário solicitou executar o E02 e confirmou na conversa:
 
 - Incluir busca textual offline, ajuste de fonte e retomada automática; adiar backup.

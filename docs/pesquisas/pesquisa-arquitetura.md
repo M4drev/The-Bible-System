@@ -2,7 +2,7 @@
 
 Data: 10/11/2026. **Stack consolidada: Tauri 2 + React + TypeScript + Vite + SQLite.**
 O usuário pediu consolidar no início e testar conforme as implementações, primeiro
-no Fedora 44 e depois no Galaxy A20. Não há prova técnica prévia condicionando a escolha.
+no Fedora 44 durante os incrementos; a validação mobile no Galaxy A20 fica por último. Não há prova técnica prévia condicionando a escolha.
 Escolhas de ferramentas para etapas futuras continuam identificadas como propostas.
 
 ## 1. Stack e escolha do React
@@ -85,11 +85,12 @@ Aplicativo: interface → casos de uso → domínio → adaptadores de SQLite/ar
 ```
 
 Primeiro incremento: leitor bíblico, seleção de edição/cânon/livro/capítulo e acesso
-aos vínculos locais existentes. A busca textual integra o primeiro leitor. Dicionários entram na etapa seguinte.
-Leitura focada, ingestão, importação geral, impressão, mapas e IA vêm posteriormente.
+aos vínculos locais existentes. A busca textual integra o primeiro leitor.
+A sequência atual prioriza ingestão e consulta de materiais, depois novas edições
+bíblicas e leitura focada; a validação mobile fica por último.
 Definir o contrato de relações agora não exige construir o pipeline que o preencherá.
 
-Manter no domínio as identidades de passagem, edição e verbete; o componente visual
+Manter no domínio as identidades de passagem, edição, material e trecho; o componente visual
 não deve saber onde o banco ou o arquivo reside. Mudanças de plataforma ficam nos
 adaptadores de armazenamento, áudio, arquivos e impressão. Rust pode começar restrito
 à integração nativa; não há necessidade de duplicar toda a regra de negócio.
@@ -99,11 +100,12 @@ adaptadores de armazenamento, áudio, arquivos e impressão. Rust pode começar 
 1. **PC, Fedora 44:** testar regras do domínio e integração com SQLite; automatizar
    navegação no aplicativo Tauri com WebdriverIO. Exercitar os recursos já implementados
    offline, sem exigir áudio, importação ou impressão antes de suas etapas.
-2. **Android, após os primeiros testes no PC:** automatizar instalação, abertura e
+2. **Outros desktops:** verificar Windows antes de declarar o alvo validado.
+3. **Android, por último após as funcionalidades do plano:** automatizar instalação, abertura e
    navegação do APK com Appium + UiAutomator2. Usar o Galaxy A20 real; emuladores podem
    complementar. Testar interação nativa/WebView, ciclo de vida e persistência.
-3. **Outras plataformas:** ampliar cobertura para Windows e demais alvos posteriormente.
-   A ausência desses testes não impede iniciar nem consolidar a stack.
+   Plataformas adicionais ficam fora da sequência atual; sua ausência não impede
+   iniciar nem consolidar a stack.
 
 WebdriverIO é documentado pelo Tauri para automação desktop. Appium permite automação
 Android por UiAutomator2 e tratamento de contextos nativos/WebView. Na configuração
@@ -134,8 +136,6 @@ Modelo conceitual, com migrações SQL a implementar conforme a etapa:
 | Edição bíblica | Identificar tradução, idioma, cânon, versificação, origem e condições de uso. |
 | Passagem | Identificar livro e intervalo dentro de um sistema de versificação. |
 | Texto da edição | Preservar o texto de cada passagem naquela edição. |
-| Verbete lexical | Identificador com namespace do dicionário, língua, lema e definições com fonte. |
-| Alinhamento lexical | Associar tokens e verbetes quando houver dados confiáveis, inclusive relações muitos-para-muitos. |
 | Pessoa/professor | ID estável, nome de exibição, nomes alternativos e links; perfil independente dos arquivos publicados. |
 | Professor/material | Associação por cadastro/metadados conhecidos; um ou dois professores por material no acervo inicial, sem identificação de participantes pelo áudio/vídeo. |
 | Material/versão/arquivo | Obra, autor, fonte e versão imutável do conteúdo; arquivos de áudio, vídeo ou texto associados. |
@@ -150,8 +150,8 @@ Modelo conceitual, com migrações SQL a implementar conforme a etapa:
 
 Não usar apenas `livro:capítulo:versículo` como identidade universal entre edições.
 Prever mapeamentos explícitos de versificação, intervalos e livros presentes apenas
-em determinados cânones. Não usar o número Strong como identificador universal de
-todo léxico nem inferir alinhamento palavra por palavra por posição.
+em determinados cânones. Não presumir equivalência por numeração igual nem
+alinhar palavras apenas por sua posição.
 
 Pacotes podem conter manifesto JSON, dados JSONL ou bases preparadas e arquivos de
 mídia. Detalhar o formato na implementação do importador. Usar hashes para integridade e
@@ -162,9 +162,9 @@ O grafo visual pode consultar tabelas de entidades/relações. Não há necessid
 demonstrada de banco especializado em grafos. Carregar a vizinhança selecionada,
 agrupando visualmente relações se necessário, mas preservando todas as ocorrências.
 
-O contrato detalhado em [relações e importação](relacoes-e-importacao.md) define
+O contrato detalhado em [relações e importação](../relacoes-e-importacao.md) define
 “a parte X do arquivo Y cita Z”, a consulta ao abrir uma passagem e a validação de
-pacotes futuros. As edições escolhidas estão em [acervo inicial](acervo-inicial.md).
+pacotes futuros. As edições escolhidas estão em [acervo inicial](../acervo-inicial.md).
 
 Professores, materiais, trechos, passagens e temas formam a mesma base consultável.
 O hub do professor filtra associações cadastradas e materiais disponíveis; o hub temático
@@ -267,7 +267,8 @@ não embutir áudio em JSON/base64. Oferecer seleção de pacotes e tamanhos ant
 importação. A inclusão de materiais requer verificar suas condições de uso/distribuição.
 Na interface, agrupar legendas em publicadas e automáticas, identificando ASR/tradução
 automática. Vídeos recebidos de outros usuários pertencem à futura importação local;
-a regra de baixar apenas áudio se refere à ingestão de fontes online.
+na preparação online, vídeo completo também pode ser escolhido, informando previamente o
+maior espaço ocupado; áudio e legendas são a opção econômica.
 
 ## 7. Pesquisa de projetos e acervos abertos — T02
 
@@ -283,12 +284,12 @@ Preparar exportações estruturadas das fontes em JSONL versionado, com crédito
 proveniência e validação antes de uma instalação transacional local.
 
 A busca textual offline foi incluída pelo usuário na primeira entrega; backup fica
-para depois. Recorte e critérios em [primeiro leitor](primeiro-leitor.md); contrato
-proposto em [pacote inicial](pacote-biblico-inicial.md). A composição e os tons da
-[proposta visual](design/leitor-proposta.png) foram aprovados pelo usuário. Os [snapshots, perfis e limites](acervo-inicial.md#snapshots-e-conferência-t02) foram
+para depois. Recorte e critérios em [primeiro leitor](../primeiro-leitor.md); contrato
+proposto em [pacote inicial](../pacote-biblico-inicial.md). A composição e os tons da
+[proposta visual](../design/leitor-proposta.png) foram aprovados pelo usuário. Os [snapshots, perfis e limites](../acervo-inicial.md#snapshots-e-conferência-t02) foram
 conferidos e o usuário adiou a NVA. A instalação nativa de BLIVRE e BPM no
-primeiro leitor está registrada na [entrega da T03](leitor-offline-fedora.md).
+primeiro leitor está registrada na [entrega da T03](../leitor-offline-fedora.md).
 
 `AGENTS.md` é a convenção reconhecida pelo Codex para orientações do projeto; o arquivo
-criado aqui mantém as regras; o checklist único fica no [plano de implementação](plano-implementacao.md).
+criado aqui mantém as regras; o checklist único fica no [plano de implementação](../plano-implementacao.md).
 [Documentação oficial do AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).

@@ -50,7 +50,7 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
           <button type="button" disabled={!selection?.canon} onClick={() => searchField.current?.focus()}>Buscar</button>
         </nav>
         {reader.editions.length > 0 && (
-          <p className="library-count">{reader.editions.length} edições locais</p>
+          <p className="library-count">{reader.editions.length} {reader.editions.length === 1 ? 'edição local' : 'edições locais'}</p>
         )}
       </aside>
       <main id="main-content" className="app-main" tabIndex={-1}>
@@ -72,7 +72,7 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
                 <select value={selection.edition.snapshot} onChange={(event) => reader.selectEdition(event.target.value)}>
                   {reader.editions.map((edition) => (
                     <option value={edition.snapshot} key={edition.snapshot}>
-                      {edition.abbreviation}{edition.editorialStatus === 'draft' ? ' · rascunho' : ''}
+                      {edition.abbreviation}
                     </option>
                   ))}
                 </select>
@@ -173,9 +173,6 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
                     <div>
                       <h2 id="chapter-title" tabIndex={-1} ref={chapterHeading}>{reference}</h2>
                       <p className="reading-edition">{reading.edition.title} · {reading.edition.abbreviation}</p>
-                      {reading.edition.editorialStatus === 'draft' && (
-                        <p className="edition-notice">Rascunho em revisão</p>
-                      )}
                     </div>
                     <div role="group" aria-label="Tamanho do texto" className="font-controls">
                       <button type="button" aria-label="Diminuir fonte" disabled={busy || reader.fontSize <= 16}

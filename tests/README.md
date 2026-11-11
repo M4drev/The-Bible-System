@@ -8,3 +8,8 @@ A T03 cobre três fronteiras.
 
 A [suíte de preparação](preparation/) verifica a conversão dos pacotes separadamente.
 Os testes futuros do APK usarão Appium com UiAutomator2 no Galaxy A20.
+
+Na revisão de 11/11/2026, a suíte Fedora passa a usar somente BLIVRE. O teste nativo
+confere migração dos schemas 1/2 para 3, remoção da edição em rascunho e de seu FTS,
+e preservação das preferências. O pacote histórico da BPM é fixture arquivada,
+sem inclusão no build de produção. A validação mobile ficou por último no plano.

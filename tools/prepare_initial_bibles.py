@@ -135,7 +135,6 @@ def book_records(book: XML.Element, name: dict, order: int) -> list[dict]:
 
 SOURCES = {
     'blivre': ('porbr2018', 'cf13631e6f9f1378d2298d300862d38dfa5bce02deef1eeb1c5006c1c5084597', 'Bíblia Livre', 'BLIVRE', 'CC-BY-4.0'),
-    'bpm': ('porbrbsl', '0e9e168ae34e8a38b98c21186706de04f76013597a5a311b461abc2afe3d2df2', 'Bíblia Portuguesa Mundial', 'BPM', 'Public Domain'),
 }
 PROTESTANT = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
 CATHOLIC = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH TOB JDT EST 1MA 2MA JOB PSA PRO ECC SNG WIS SIR ISA JER LAM BAR EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
@@ -165,9 +164,6 @@ def prepare(edition: str):
             credits += ('Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles. '
                         'Edição Textus Receptus, fevereiro de 2018.\n'
                         'https://creativecommons.org/licenses/by/4.0/\n')
-        else:
-            credits += ('Rascunho em revisão. A edição não representa aprovação eclesiástica.\n'
-                        'Ester e Daniel gregos mantêm as referências da fonte.\n')
         (target / 'credits.txt').write_text(credits, encoding='utf-8')
         coverage = {}
         counts = Counter()
@@ -190,8 +186,7 @@ def prepare(edition: str):
                     output.write(json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
                 root.remove(node)
     profiles = [{'id': key, 'title': label, 'books': [
-        {'book_id': code, 'source_code': {'EST': 'ESG', 'DAN': 'DAG'}.get(code, code)
-         if edition == 'bpm' and key == 'catholic' else code} for code in books]}
+        {'book_id': code, 'source_code': code} for code in books]}
         for key, label, books in [('protestant', 'Protestante', PROTESTANT), ('catholic', 'Católico', CATHOLIC)]]
     write_json(target / 'canon-profiles.json', profiles)
     files = [{'path': name, 'bytes': (target / name).stat().st_size,
@@ -200,7 +195,7 @@ def prepare(edition: str):
     write_json(target / 'manifest.json', {
         'schema_version': 1, 'package_id': f'tbs:{edition}', 'package_version': 1,
         'edition_id': edition, 'snapshot_id': expected, 'title': title, 'abbreviation': abbreviation,
-        'language': 'pt-BR', 'editorial_status': 'draft' if edition == 'bpm' else 'published',
+        'language': 'pt-BR', 'editorial_status': 'published',
         'versification_id': f'ebible:{source_id}:{expected[:12]}',
         'source': {'url': f'https://www.ebible.org/Scriptures/{source_id}_usfx.zip',
                    'sha256': expected, 'bytes': source.stat().st_size},

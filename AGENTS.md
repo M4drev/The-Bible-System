@@ -6,13 +6,14 @@ Aplicativo de estudo bíblico que relaciona passagens a materiais, idiomas origi
 contextos históricos e aplicações práticas. A orientação do produto é ajudar a
 compreender a graça de Deus e de Jesus, com fontes consultáveis e uso offline.
 
-O primeiro incremento funcional é o leitor offline do E02. Não iniciar novas
+O leitor offline da T03 é a base existente. A prioridade atual é buscar e consultar
+conteúdos dos materiais, conforme a revisão de 11/11/2026. Não iniciar novas
 funcionalidades ou baixar outros acervos antes de concluir as decisões e a pesquisa
 previstas para a etapa correspondente. A preparação do esqueleto foi autorizada em
 10/11/2026. O usuário pediu desenvolvimento incremental e participação nas escolhas críticas.
 
 Leia [os requisitos](docs/requisitos.md) e, ao discutir tecnologia,
-[a pesquisa de arquitetura](docs/pesquisa-arquitetura.md). Documentos e comunicação
+[a pesquisa de arquitetura](docs/pesquisas/pesquisa-arquitetura.md). Documentos e comunicação
 em português brasileiro. Não tratar propostas nesses documentos como decisões aprovadas.
 Para relações e importação futura, consultar [o contrato de dados](docs/relacoes-e-importacao.md).
 As edições selecionadas e suas fontes estão em [acervo inicial](docs/acervo-inicial.md).
@@ -29,7 +30,9 @@ explicitamente baixar e salvar os snapshots de BLIVRE, NVA e BPM para o E02.
 Após a conferência da NVA, decidiu começar o leitor com BLIVRE e BPM e adiar a NVA.
 Essa autorização atualiza os limites anteriores restritos ao esqueleto. Concluir
 pesquisa, decisões e conferência dos pacotes da T02 antes da implementação dependente
-na T03. T04 exige confirmar seu recorte lexical antes da implementação correspondente.
+na T03. A revisão de 11/11/2026 substitui o recorte anterior: manter BLIVRE como
+base publicada, retirar a BPM do aplicativo e priorizar T08–T11. A preparação da
+próxima tarefa ainda depende de autorização específica. Consultar [decisões de escopo](docs/decisoes-de-escopo.md).
 Ver [primeiro leitor](docs/primeiro-leitor.md) e [pacote inicial](docs/pacote-biblico-inicial.md).
 
 ## Decisões confirmadas
@@ -37,17 +40,22 @@ Ver [primeiro leitor](docs/primeiro-leitor.md) e [pacote inicial](docs/pacote-bi
 - MVP instalável em Windows e Linux; APK Android também no MVP.
 - Preparação inicial pela internet é aceitável; depois, uso inteiramente offline.
 - Samsung Galaxy A20 é o aparelho de referência mínimo.
-- Desenvolver e testar primeiro no PC com Fedora 44; depois testar o APK no A20
-  por automação mobile. Outras plataformas entram depois, mantendo o objetivo Windows.
-- Suporte aos cânones protestante e católico; cerca de três versões bíblicas iniciais.
-- Começar por Bíblias e dicionários gregos, hebraicos e aramaicos extensíveis.
-- Desenvolver a leitura palavra a palavra após essa base; demais funcionalidades por etapas.
+- Desenvolver e testar por incremento no PC com Fedora 44. A validação do APK no
+  A20 por automação mobile é a última etapa do plano, após o núcleo e a leitura focada.
+  Manter o objetivo Windows, sem declarar plataformas não testadas como validadas.
+- Manter suporte aos cânones protestante e católico no modelo, com ausência de livros explícita.
+- BLIVRE é a edição atual. Avaliar edições consolidadas, incluindo King James, na T13,
+  depois da consulta de materiais; idioma e revisão exatos serão escolhidos nessa tarefa.
+- Manter a leitura palavra a palavra do texto bíblico na T07, após o núcleo de materiais,
+  com acesso ao contexto e aos materiais da passagem.
 - A unidade do leitor focado é uma palavra inteira, nunca uma letra.
 - Ao abrir uma passagem, o leitor deve permitir consultar seus materiais relacionados.
 - Permitir comparação de materiais e versões, sem classificar posições teológicas
   ou detectar divergências de interpretação por enquanto.
 - Separar legendas publicadas e automáticas na seleção de idioma/faixa.
-- Prever importação de arquivos de outros usuários, inclusive vídeos, para etapa futura.
+- Prever adição de vídeos completos, inclusive arquivos de outros usuários, para
+  reprodução offline. A escolha é opcional e deve informar o maior espaço ocupado;
+  áudio e legendas continuam disponíveis como alternativa econômica.
 - Prever hub de cada professor, com perfil, links e seus materiais disponíveis no app.
 - Prever hub de temas/princípios, com busca e filtros por assunto, professor e material.
 - O acervo inicial de podcasts/vídeos terá uma ou duas pessoas. Associar professores
@@ -66,7 +74,7 @@ nativa e nas operações que a exigirem. JSON/JSONL serve ao intercâmbio de pac
 O manifesto fixa versões diretas. A instalação e as verificações do esqueleto estão
 autorizadas; registrar comandos, resultados e limitações em `docs/preparacao-ambiente.md`.
 Não exigir prova técnica prévia para consolidar a stack: testar cada funcionalidade
-à medida que for implementada, primeiro no Fedora 44 e depois no A20.
+à medida que for implementada, no Fedora 44 durante os incrementos, e no A20 na etapa final do plano.
 
 Diretrizes de arquitetura:
 
@@ -97,7 +105,7 @@ Diretrizes de arquitetura:
 ## Regras de integridade do produto
 
 - Preservar fonte, autoria, edição, idioma e posição verificável de cada conteúdo.
-- Não inventar traduções, lemas, referências, coordenadas ou dados ausentes.
+- Não inventar traduções, referências, coordenadas ou dados ausentes.
 - Não fixar 66 livros nem supor correspondência de versículos ou palavras entre edições.
 - Preservar cada ocorrência legítima de uma citação, incluindo repetições.
   A reimportação do mesmo registro deve ser idempotente.
@@ -148,7 +156,7 @@ Não afirmar que Windows, Linux ou Android foram validados com base apenas em te
 da interface no navegador. Registrar plataforma, aparelho, volume do acervo e limitações.
 A automação desktop deve exercitar o aplicativo Tauri no Fedora; a automação mobile
 deve instalar/exercitar o APK, com Appium + UiAutomator2 como caminho escolhido para
-Android, após os primeiros testes no PC. Emulador não substitui medições no A20.
+Android, por último na sequência do plano. Emulador não substitui medições no A20.
 
 ## Estrutura de referência do esqueleto
 
@@ -163,7 +171,7 @@ testes adicionados na T03 estão descritos no [registro do Fedora](docs/leitor-o
 ├── docs/
 │   ├── requisitos.md
 │   ├── plano-implementacao.md   # Checklist único de épicos e tarefas
-│   ├── pesquisa-arquitetura.md
+│   ├── pesquisas/pesquisa-arquitetura.md
 │   ├── preparacao-ambiente.md   # Ferramentas, comandos, verificações e limitações
 │   ├── relacoes-e-importacao.md
 │   ├── referencias-e-versificacao.md
@@ -264,6 +272,14 @@ para fazer o commit e o push daquela tarefa. Aguarde a resposta e, após a autor
 faça e verifique o commit e o push antes de iniciar a tarefa seguinte. Quando o usuário
 já tiver autorizado explicitamente o commit e o push da tarefa concluída, use essa
 confirmação. A autorização vale apenas para a tarefa indicada.
+
+Ao final de toda implementação, incluir na resposta ao usuário o comando exato,
+pronto para copiar, para abrir o aplicativo e testar manualmente a entrega na
+plataforma disponível. Informar o diretório de execução, preferencialmente com
+`cd` no próprio bloco, e indicar brevemente onde acessar o recurso implementado.
+Se for necessário compilar, instalar ou preparar o ambiente antes de abrir,
+incluir esses comandos e explicitar limitações. Não apresentar o servidor Vite
+como equivalente ao aplicativo Tauri para testar recursos nativos ou offline.
 
 Ao encerrar o trabalho, atualizar sempre as tarefas afetadas nesse arquivo: marcar `[x]`
 somente com todos os requisitos em bullets cumpridos e verificações aplicáveis concluídas;

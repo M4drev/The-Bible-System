@@ -86,3 +86,18 @@ não foi escolhido outro identificador nesta preparação.
 
 SDK/NDK Android, APK/A20, Windows, instaladores, desempenho e operação com acervo
 permanecem fora desta verificação. O design documentado não foi aplicado à interface.
+
+## Revisão do núcleo — 11/11/2026
+
+O plano foi simplificado para consulta de materiais. A base executável mantém
+somente BLIVRE e o schema 3 retira edições em rascunho de instalações anteriores.
+A migração preserva preferências e sinaliza passagem removida, sem remapeá-la.
+Os resultados desta revisão estão em [decisões de escopo](decisoes-de-escopo.md);
+os resultados anteriores deste arquivo são registros históricos.
+
+O Node padrão do terminal era 24.18.0. Para as verificações finais, foi preparado
+Node 24.22.1 em `/tmp/tbs-core-node/node-v24.22.1-linux-x64/bin`, com SHA-256 conferido
+no `SHASUMS256.txt` oficial. Cargo e tauri-driver vieram de `$HOME/.cargo/bin`,
+e o WebKitWebDriver manteve o caminho local documentado na T03. A automação offline
+precisou executar fora do sandbox da sessão para criar o namespace de rede.
+Não houve alteração de dependências do aplicativo nem preparação do ambiente Android.

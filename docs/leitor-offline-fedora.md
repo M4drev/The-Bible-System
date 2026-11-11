@@ -1,5 +1,9 @@
 # Leitor offline no Fedora 44 — E02/T03
 
+> Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
+> somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
+> [acervo atual](acervo-inicial.md) e o [plano vigente](plano-implementacao.md).
+
 A primeira abertura instala BLIVRE e BPM no SQLite local. O usuário escolhe o
 cânon e a passagem. O leitor recupera o último capítulo carregado com sucesso e
 o tamanho do texto. A BPM exibe aviso de rascunho em revisão. Créditos, licença
@@ -28,7 +32,7 @@ declarada e identificação da fonte ficam disponíveis na leitura.
   passagem de origem visível enquanto o usuário escolhe a passagem na nova edição.
   [Resolução de passagens](../src/features/bible/application/resolvePassage.ts)
 - O painel de materiais mostra a passagem atual e o estado vazio da biblioteca
-  local. Backup, NVA, dicionários, ingestão geral, APK e distribuição ficam nas
+  local. Backup, NVA, ingestão geral, APK e distribuição ficam nas
   [etapas próprias](plano-implementacao.md).
 
 ## Reprodução no Fedora

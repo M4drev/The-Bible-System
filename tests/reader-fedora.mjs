@@ -97,6 +97,8 @@ let browser;
 try {
   browser = await connect();
   await text(browser, '.offline-status', /Disponível offline/);
+  await text(browser, '.library-count', /^1 edição local$/);
+  assert.deepEqual(await browser.$$('.app-sidebar nav a, .app-sidebar nav button').map((element) => element.getText()), ['Bíblia', 'Buscar']);
   timing.aberturaComInstalacaoMs = Math.round(performance.now() - before);
   assert.equal(await browser.$('label=Cânon').$('select').getValue(), '');
 
@@ -146,17 +148,11 @@ try {
   await text(browser, 'section p[role="status"]', /Nenhum versículo/);
   await browser.$('button=Voltar à leitura').click();
 
-  const bpm = await browser.$('label=Edição').$('option*=BPM').getAttribute('value');
-  await choose(browser, 'Edição', bpm);
-  await text(browser, '.reader-notice', /correspondência entre as edições é desconhecida/);
-  await text(browser, '.reading-edition', /BLIVRE/);
-  await choose(browser, 'Livro', 'TOB');
-  await text(browser, '#chapter-title', /Tobit 1/);
-  await text(browser, '.edition-notice', /Rascunho em revisão/);
+  assert.equal((await browser.$('label=Edição').$$('option')).length, 1);
   await choose(browser, 'Livro', 'EST');
-  await text(browser, '#chapter-title', /Ester/);
+  await text(browser, '#chapter-title', /Ester 1/);
   await choose(browser, 'Cânon', 'protestant');
-  await text(browser, '.reader-notice', /outro texto para este livro/);
+  await text(browser, '#chapter-title', /Ester 1/);
   await choose(browser, 'Livro', 'GEN');
   await text(browser, '#chapter-title', /^Gênesis 1$/);
   await choose(browser, 'Capítulo', '2');
@@ -165,7 +161,7 @@ try {
   await browser.$('.reading-size-22').waitForExist();
   await browser.$('button[aria-label="Aumentar fonte"]').waitForEnabled();
   await browser.$('.credits summary').click();
-  await text(browser, '.credits pre', /Rascunho em revisão/);
+  await text(browser, '.credits pre', /Bíblia Livre/);
 
   const a11y = await browser.execute(() => {
     const element = document.querySelector('.reader-search button');
@@ -229,7 +225,7 @@ try {
   timing.reaberturaMs = Math.round(performance.now() - reopen);
   assert.equal(await browser.$('.reading-size-22').isExisting(), true);
   await browser.$('.credits summary').click();
-  await text(browser, '.credits pre', /Bíblia Portuguesa Mundial/);
+  await text(browser, '.credits pre', /Bíblia Livre/);
   await browser.$('button*=Próximo').click();
   await text(browser, '#chapter-title', /^Gênesis 3$/);
   assert.equal(await browser.execute(() => document.activeElement?.id), 'chapter-title');
