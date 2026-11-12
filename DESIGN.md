@@ -201,6 +201,19 @@ Quando essas funcionalidades entrarem em desenvolvimento:
 
 - Materiais relacionados mostram passagem, trecho/tempo e origem. Repetições legítimas
   continuam acessíveis; agrupamento visual não pode apagar ocorrências.
+- Conforme a [categorização confirmada em 12/11/2026](docs/categorizacao-materiais.md),
+  abrir em Todos, agrupar por material/contexto e apresentar explicações antes de
+  menções breves. Oferecer filtros de Explicações e aplicações, Menções breves,
+  Relatos e testemunhos e Relacionados; Leituras bíblicas não é um filtro próprio.
+- Abrir a fala contínua completa resolvida da faixa VTT, com marcações para relatos,
+  referências internas e retomadas. A mesma faixa fornece a transcrição sincronizada.
+  Destacar a passagem consultada e recolher as demais em uma área expansível.
+- Relacionados distingue referências de apoio de correspondências candidatas,
+  somente quando sustentadas pela transcrição. Inferência não aparece como endereço
+  pronunciado ou citação confirmada. Relatos permanecem no contexto de aprendizagem.
+- Conferência de referência é uma ação discreta, acessível e opcional; permitir
+  aprovar, indicar que não corresponde e rever/desfazer. Mostrar “Aprovado por você”
+  como feedback pessoal do vínculo, sem avaliar a interpretação ou alterar a fonte.
 - O player mostra citações atuais e próximas com base em dados registrados. Associação
   do professor ao material não atribui automaticamente uma fala a ele.
 - Hubs de professor/tema usam os mesmos vínculos e contagens de materiais distintos.

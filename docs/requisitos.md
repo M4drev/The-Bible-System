@@ -1,6 +1,6 @@
 # Requisitos — The Bible System
 
-Atualizado em 11/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
+Atualizado em 12/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
 e consultar suas fontes a partir de passagens, palavras, professores e assuntos.
 A revisão substitui as prioridades anteriores; o [plano](plano-implementacao.md)
 registra a sequência e [decisões de escopo](decisoes-de-escopo.md) registra o motivo.
@@ -20,6 +20,7 @@ católico. Não completar um perfil misturando traduções. Uma edição consoli
 essa cobertura será avaliada na T13, após o fluxo de consulta dos materiais.
 
 Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-importacao.md),
+[categorização dos materiais](categorizacao-materiais.md),
 [referências](referencias-e-versificacao.md), [arquitetura](pesquisas/pesquisa-arquitetura.md) e
 [DESIGN.md](../DESIGN.md).
 
@@ -47,6 +48,12 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | D18 | Pesquisa e hub por temas/princípios | Buscar por assunto, combinar filtros e mostrar o trecho ou vínculo que justificou o resultado. |
 | D19 | Passagens acompanhando a reprodução | Citações atuais/próximas já registradas, com navegação bidirecional. |
 | D20 | Sem identificar participantes por voz nesta fase | Associar professores por cadastro/metadados; vínculo com o material não atribui falas. |
+| D21 | VTT como fonte textual principal das pregações | Resolver leitura, transcrição sincronizada e evidências a partir da mesma faixa versionada, sem copiar falas por resultado. |
+| D22 | Categorização pela transcrição inteira em uma solicitação à IA | Sem detectores de citações em Python nem divisão da análise em blocos; manter validação estrutural e proveniência. |
+| D23 | Contextos contínuos orientados à aprendizagem | Preservar explicações, aplicações, relatos/testemunhos e passagens internas, sem duração máxima arbitrária, com marcações para navegar. |
+| D24 | Todos como filtro inicial, explicações primeiro | Agrupar por material e contexto; oferecer filtros de menções breves, relatos/testemunhos e relacionados, sem filtro próprio de leituras bíblicas. |
+| D25 | Relacionados sustentados pela transcrição | Admitir apoios, endereços inferidos e candidatas identificadas; não adicionar passagens externas sugeridas pela IA nem tratar alternativas como citações confirmadas. |
+| D26 | Feedback pessoal e opcional sobre referências | Aprovar ou indicar correspondência incorreta por vínculo/alvo, com revisão/desfazer; preservar dados pessoais offline sem alterar fonte ou revisão global. |
 
 ## 3. Núcleo de consulta de materiais
 
@@ -68,6 +75,8 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | F10 | Temas e princípios | Buscar assuntos como esperança e momentos difíceis; filtrar materiais e abrir seus trechos pertinentes. |
 | F14 | Professores | Hub por pessoa cadastrada, sem atribuição de falas por reconhecimento de voz. |
 | F15 | Player | Áudio/vídeo local, legendas, passagem atual e próximas citações; avançar/retornar recalcula o contexto. |
+| F16 | Contextos de aprendizagem | Consultar a fala contínua completa, passagens principais/de apoio e relatos/testemunhos com navegação interna e transcrição sincronizada. |
+| F17 | Conferência pessoal de referências | Ação discreta e opcional para registrar/rever feedback local por vínculo, sem interromper a leitura ou avaliar a teologia. |
 
 A pesquisa inicial dos materiais é textual indexada em metadados e textos/transcrições.
 Preparação por Codex e sugestões de vínculos são atividades separadas do aplicativo
@@ -99,6 +108,13 @@ citações indiretas na preparação, com revisão e evidência antes da disponi
   ou citação vinculada, com evidência original acessível.
 - Baixa confiança continua pendente. Fontes recuperadas reduzem erros, mas não garantem
   a correção de sugestões geradas por IA.
+- Candidatas podem aparecer em Relacionados, identificadas como possibilidades.
+  Preservar a referência pronunciada e o endereço inferido separadamente, sem exigir
+  conferência do áudio nem corrigir a transcrição silenciosamente.
+- Os contextos completos incluem relatos pessoais e referências internas pertinentes;
+  a consulta por uma passagem de apoio encontra o contexto sem duplicar a fala.
+- Nomes sem conteúdo bíblico relevante não criam vínculo, como uma brincadeira
+  com o nome Daniel. Relatos sem alvo bíblico continuam pesquisáveis por tema/material.
 
 Entidades, exemplos e regras estão no [contrato](relacoes-e-importacao.md). Sistemas
 de numeração e equivalência entre edições seguem [referências](referencias-e-versificacao.md).
@@ -109,6 +125,12 @@ de numeração e equivalência entre edições seguem [referências](referencias
   voltar à Bíblia, sem perder a proveniência ou inventar vínculos ausentes.
 - Navegar do mesmo material pelos hubs de dois professores sem duplicar sua contagem.
 - Preservar todas as citações de um trecho e as repetições durante a reprodução.
+- Ler e acompanhar a fala a partir da mesma faixa VTT, mantendo contexto contínuo,
+  marcações de relatos/testemunhos e acesso por passagens principais e de apoio.
+- Iniciar em Todos com explicações primeiro; agrupar resultados compartilhados e
+  distinguir referências inferidas, de apoio e candidatas sem duplicar conteúdo.
+- Preservar feedback pessoal por vínculo/alvo ao reimportar ou reprocessar, sem
+  transferir aprovação a uma evidência diferente nem alterar a fonte compartilhada.
 - Encerrar/reabrir sem rede e consultar os metadados, textos e mídias instalados.
 - Importar/reimportar pacotes, incluindo vídeos; rejeitar corrupção, conflito ou falta
   de espaço sem danificar a biblioteca anterior. Trabalho pesado deve ser cancelável.

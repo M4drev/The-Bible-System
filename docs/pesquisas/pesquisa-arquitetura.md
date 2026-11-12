@@ -182,24 +182,28 @@ dos hubs, da extração de referências bíblicas nem do player nesta fase.
 
 ## 4. Citações sem referência direta
 
-**Etapa futura.** A primeira implementação é o leitor bíblico; não implementar
-downloads nem processamento de materiais online agora.
+**Decisão refinada em 12/11/2026, implementação futura na T08.** O leitor já existe;
+o usuário escolheu analisar a transcrição inteira em uma solicitação à IA. Essa
+decisão substitui a proposta anterior de detectar candidatos por regras e enviar
+janelas à análise. Não implementar downloads ou processamento por esta revisão documental.
 
-Proposta de processamento em duas etapas: recuperação econômica de candidatos e
-verificação contextual. A IA não precisa receber a transcrição inteira em cada chamada.
+As regras detalhadas estão em [categorização dos materiais](../categorizacao-materiais.md).
 
-1. Ler/indexar o texto ao menos uma vez na preparação, preservando segmentos,
-   timestamps e idiomas. Não prometer detecção completa sem examinar/indexar o material.
-2. Reconhecer referências explícitas com regras de livros, abreviações e intervalos.
-3. Para citações sem número, comparar janelas de texto com diferentes edições por
-   termos, frases e similaridade aproximada; acrescentar busca semântica se a avaliação justificar.
-4. Enviar ao Codex os trechos candidatos, contexto próximo e passagens recuperadas.
-   Pedir classificação estruturada, evidência e alternativas, permitindo “sem correspondência”.
-5. Validar referências e limites contra o corpus. Separar sugestão de vínculo revisado;
-   não aceitar que o modelo invente IDs ou uma edição ausente.
-6. Avaliar também amostras que a recuperação não selecionou, para medir citações perdidas.
-7. Manter cada ocorrência; uma chave de origem/versão/posição e sua linhagem tornam
-   reprocessamentos idempotentes sem apagar citações em outros contextos.
+1. Usar a faixa VTT versionada como fonte da fala para leitura, sincronização e
+   análise, preservando segmentos, tempos, idioma e origem.
+2. Fornecer a transcrição inteira ao Codex, sem detectores de citações em Python
+   nem divisão da análise em blocos ou janelas fixas.
+3. Identificar contextos contínuos orientados à aprendizagem, ocorrências,
+   passagens principais/de apoio, relatos/testemunhos, assuntos e marcações internas.
+4. Produzir registros estruturados com seletores da fonte, sem copiar falas por
+   vínculo; preservar endereços pronunciados, inferências e alternativas.
+5. Validar estrutura, referências e localizadores. Referências candidatas permanecem
+   identificadas em Relacionados; não acrescentar passagens externas à transcrição,
+   inventar IDs, edição citada ou tempos. A preparação não exige conferência de áudio.
+6. Conferir cobertura e utilidade da categorização na transcrição completa, incluindo
+   partes sem citações, relatos e nomes de livros sem conteúdo bíblico relevante.
+7. Preservar ocorrências repetidas, revisões e feedback pessoal por vínculo/alvo,
+   com linhagem para reprocessamentos e sem modificar a fonte silenciosamente.
 
 No exemplo fornecido, o trecho de **2:25:19** sugere **Apocalipse 3:10** como candidato,
 por combinar perseverança e proteção diante da provação. Esta é uma inferência a
@@ -207,9 +211,10 @@ confirmar pelo contexto, não identificação certa da edição ou citação lit
 O versículo pode ser conferido na [Sociedade Bíblica de Portugal](https://www.biblia.pt/biblia/BPT/REV.3).
 O tempo inicial corresponde a 8.719 segundos; o fim só deve ser preenchido quando conhecido.
 
-Codex será usado na preparação conforme pedido. A escolha de modelo rápido fica para
-um conjunto de avaliação com citações explícitas, paráfrases, alusões, misturas,
-transcrições ruins e exemplos negativos. Formato JSON válido não garante vínculo correto.
+Codex será usado na preparação conforme pedido. Modelo, prompt definitivo e schema
+serão detalhados na T08, considerando citações explícitas, paráfrases, alusões,
+misturas, transcrições ruins e exemplos negativos. JSON válido não garante vínculo
+correto nem cobertura completa. A consulta offline não executa essa análise.
 
 ## 5. IA local e bateria
 

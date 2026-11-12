@@ -1,34 +1,51 @@
 # Plano de implementação — consulta de materiais
 
-Revisado em 11/11/2026 por decisão do usuário. Este é o checklist único do projeto.
+Revisado em 12/11/2026 por decisão do usuário. Este é o checklist único do projeto.
 A prioridade é encontrar conteúdos dos materiais, consultar suas fontes e navegar
 entre trechos e passagens. O leitor offline existente é a base já entregue na T03;
 o histórico de preparação continua nos documentos da entrega. A mudança de escopo
 está registrada em [decisões de escopo](decisoes-de-escopo.md).
 
 A ordem abaixo é a nova sequência. Os IDs existentes são preservados, mesmo fora
-da ordem numérica. T11 aparece uma única vez. A nova tarefa de versões bíblicas é
-T13. Incluir uma tarefa não autoriza sua implementação: começar cada incremento
+da ordem numérica. T14, para o script Python de obtenção, fica depois de T09.
+Incluir uma tarefa não autoriza sua implementação: começar cada incremento
 conforme [AGENTS.md](../AGENTS.md) e registrar evidências antes de marcar `[x]`.
 Os bullets são requisitos da tarefa, sem checkboxes próprios.
 
+Refinamento documental de 12/11/2026: a [categorização dos materiais](categorizacao-materiais.md)
+registra análise integral, VTT como fonte, contextos contínuos, relatos/testemunhos,
+referências relacionadas e feedback pessoal. O recorte abaixo substitui a preparação
+anterior de vários materiais na T08 por um teste único de transcrição. A skill será
+de processamento de transcrições, sem pesquisa e inclusão de materiais; o usuário
+fornecerá os links para o futuro script da T14. Nenhuma dessas tarefas está sendo
+executada nesta atualização do plano.
+
 - [ ] **E04 — Preparação, busca e consulta dos materiais**
 
-  - [ ] **T08** Preparar a ingestão e o piloto de materiais
-    - Escolher autores, fontes, condições de uso e formatos de aproximadamente cinco podcasts e alguns vídeos, com uma ou duas pessoas por material.
-    - Criar a skill de pesquisa e inclusão de materiais e seguir o [contrato](relacoes-e-importacao.md).
-    - Registrar materiais, versões, arquivos, trechos, professores e temas com IDs estáveis e proveniência, sem identificar falantes por áudio/vídeo.
-    - Preparar o acervo fora do leitor: áudio e legendas como opção econômica; permitir escolher também o vídeo completo, indicando seu tamanho e maior consumo de armazenamento antes da obtenção.
-    - Preparar busca textual local nos metadados e textos/transcrições, preservando posições verificáveis para abrir os resultados.
-    - Gerar e revisar citações explícitas e indiretas; preservar repetições, ambiguidades e revisões manuais antes de disponibilizar o piloto offline.
+  - [ ] **T08** Testar o processamento e a categorização de uma transcrição
+    - Usar somente uma palestra do Pastor Daniel como fonte de teste inicial, com vídeo, áudio e transcrição fornecidos pelo usuário na raiz do projeto posteriormente; aguardar a localização exata que ele informará ao iniciar a implementação.
+    - Criar a skill de processamento de transcrições conforme as [regras de categorização](categorizacao-materiais.md) e o [contrato](relacoes-e-importacao.md), sem pesquisa ou seleção de materiais.
+    - Processar a transcrição VTT inteira em uma solicitação à IA, sem detectores de citações em Python nem divisão em blocos; identificar contextos contínuos, citações explícitas e indiretas, passagens de apoio, relatos/testemunhos e assuntos sustentados pela fala.
+    - Definir e gerar o arquivo estruturado de categorização (JSON/JSONL versionado) que a aplicação consumirá na T09, com proveniência e seletores do VTT, sem copiar falas por contexto ou ocorrência.
+    - Conferir o arquivo gerado contra a transcrição e validar sua estrutura, referências e localizadores; preservar repetições, ambiguidades e revisões, distinguir passagens principais, de apoio e candidatas, sem exigir conferência do áudio.
 
   - [ ] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
-    - Buscar conteúdos por palavras, passagens, professor e assunto; exibir material, fonte e trecho que motivou cada resultado.
+    - Consumir na aplicação o arquivo de categorização validado na T08, resolvendo as falas e posições pela fonte VTT correspondente.
+    - Preparar busca textual local indexada nos metadados e transcrições e buscar por palavras, passagens, professor e assunto; exibir material, fonte e trecho que motivou cada resultado.
     - Abrir o material na posição citada a partir da Bíblia e retornar à passagem usando os mesmos vínculos.
     - Reproduzir áudio e vídeo local quando disponíveis, mostrando citações atuais/próximas e separando legendas publicadas e automáticas.
+    - Exibir a transcrição sincronizada e resolver a fala contínua completa do mesmo VTT, com navegação por citações internas, relatos/testemunhos e retomadas; manter referências de apoio acessíveis pelo contexto.
+    - Abrir Materiais relacionados em Todos, agrupado por material/contexto e com explicações primeiro; oferecer filtros de menções breves, relatos/testemunhos e relacionados, distinguindo candidatas sem duplicar resultados.
+    - Oferecer feedback pessoal discreto e opcional por vínculo/alvo, com aprovação, indicação de correspondência incorreta e revisão/desfazer; preservar esses dados offline na reimportação/reprocessamento sem alterar a fonte ou revisão global.
     - Oferecer hubs de professores e temas com filtros, escopo explícito e contagem de materiais distintos disponíveis localmente.
     - Permitir comparar versões e materiais sem classificar interpretações ou divergências teológicas.
     - Validar busca, navegação, repetições e avanço/retorno no Fedora, com reabertura sem rede; ampliar o piloto somente após essa conferência.
+
+  - [ ] **T14** Criar o script Python de obtenção de materiais após a T09
+    - Receber os links fornecidos pelo usuário, sem skill de pesquisa ou seleção de fontes.
+    - Obter transcrições VTT e áudio; permitir escolher também o vídeo completo, informando seu tamanho e maior uso de armazenamento antes da obtenção.
+    - Preservar origem, idioma, natureza da faixa e identificação dos arquivos para alimentar a skill de processamento de transcrições, mantendo a obtenção separada da categorização por IA e do aplicativo offline.
+    - Verificar obtenção, falhas e reexecução com os links de teste fornecidos pelo usuário, sem sobrescrever arquivos ou revisões silenciosamente.
 
 - [ ] **E05 — Entrada e compartilhamento de materiais**
 
@@ -51,7 +68,7 @@ Os bullets são requisitos da tarefa, sem checkboxes próprios.
 - [ ] **E07 — Edições bíblicas consolidadas**
 
   - [ ] **T13** Adicionar versões bíblicas consolidadas após a consulta de materiais
-    - Executar depois de T08–T11; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
+    - Executar depois da sequência T08 → T09 → T14 → T10 → T11; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
     - Manter somente edições publicadas e adequadamente conferidas no aplicativo; a base atual contém BLIVRE, e a edição em rascunho foi retirada.
     - Registrar fonte, créditos, condições de uso, cobertura dos cânones e identidade de versificação; não completar lacunas misturando textos.
     - Preparar e validar os pacotes bíblicos e a navegação dos materiais entre edições, sem presumir equivalência de referências por numeração igual.

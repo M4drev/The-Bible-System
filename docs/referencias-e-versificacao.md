@@ -87,10 +87,13 @@ edição. Adaptadores não podem sobrescrever textos silenciosamente nem esconde
 
 Uma transcrição pode conter referência explícita, frase aproximada ou paráfrase. Na
 etapa de materiais, a análise produzirá candidatos com evidência e situação de revisão.
-Referências explícitas podem começar por regras; frases sem número podem usar busca
-textual/semântica e IA. O resultado deve ser validado contra o acervo e sua versificação.
-Baixa confiança ou correspondência ambígua precisa continuar visível como pendência.
-Essa classificação não altera a numeração original da Bíblia importada.
+Conforme a decisão de 12/11/2026, o piloto usa a transcrição VTT inteira na IA, sem
+detectores de citações por regras nem divisão em blocos. O resultado deve ser validado
+contra o acervo e sua versificação. Endereço pronunciado e identificação inferida são
+distintos; candidatas podem aparecer em Relacionados com essa indicação. Não acrescentar
+passagens externas à transcrição nem exigir conferência do áudio. Essa classificação
+não altera a fonte da fala ou a numeração original da Bíblia importada.
 
 Ver [contrato de relações](relacoes-e-importacao.md) para entidades, ocorrências,
-proveniência, consulta inversa e importação idempotente.
+proveniência, consulta inversa e importação idempotente, e [categorização dos materiais](categorizacao-materiais.md)
+para contextos completos, alternativas e feedback pessoal de referências.

@@ -8,6 +8,7 @@ a reprodução, todos consultando os mesmos vínculos locais.
 - [Requisitos e decisões pendentes](docs/requisitos.md)
 - [Pesquisa inicial de stack e arquitetura](docs/pesquisas/pesquisa-arquitetura.md)
 - [Relações explícitas e importação futura](docs/relacoes-e-importacao.md)
+- [Categorização e consulta dos materiais](docs/categorizacao-materiais.md)
 - [Acervo atual e cobertura dos cânones](docs/acervo-inicial.md)
 - [Revisão de escopo e evidências](docs/decisoes-de-escopo.md)
 - [Instruções para agentes](AGENTS.md)

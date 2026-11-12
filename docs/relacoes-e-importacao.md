@@ -1,7 +1,9 @@
 # Relações explícitas e importação futura
 
-Contrato arquitetural de 10/11/2026. Nenhum importador ou pipeline de IA está sendo
-implementado nesta etapa. O objetivo é preservar as identidades e fronteiras necessárias.
+Contrato arquitetural de 10/11/2026, refinado em 12/11/2026 pelas decisões de
+[categorização e consulta dos materiais](categorizacao-materiais.md). Nenhum
+importador ou pipeline de IA está sendo implementado neste refinamento documental.
+O objetivo é preservar as identidades e fronteiras necessárias.
 
 ## Padrão comum de relações
 
@@ -20,7 +22,9 @@ precisar de outro registro: “trecho cita passagem” também responde “quais
 | --- | --- | --- |
 | Professor associado ao material | Materiais desse professor | Professores cadastrados para esse material |
 | Material contém arquivo/trecho | Arquivos e trechos da obra | Material ao qual pertencem |
+| Contexto contém marcação/trecho | Partes e retomadas do raciocínio completo | Contextos dos quais a parte participa, sem copiar a fala |
 | Trecho cita passagem, por uma ocorrência | Passagens citadas no trecho | Trechos e materiais que citam a passagem |
+| Contexto desenvolve passagem ou a usa como apoio | Passagens principais e de apoio, com evidência | Contextos completos e suas marcações pertinentes |
 | Material associado a tema/princípio | Assuntos do material | Materiais desse assunto |
 | Trecho associado a tema/princípio | Assuntos abordados nessa parte | Partes relevantes e respectivos materiais |
 | Passagem associada explicitamente a tema/princípio | Assuntos associados à passagem | Passagens relacionadas ao assunto |
@@ -30,8 +34,9 @@ a “esperança” e contendo uma citação não torna automaticamente essa pass
 referência sobre esperança. Navegação por vários vínculos mostra o caminho encontrado,
 sem transformar a conexão indireta em uma afirmação nova.
 
-As funcionalidades de hubs e player são futuras. O contrato fica definido agora;
-o primeiro incremento continua sendo a base de leitura bíblica.
+As funcionalidades de materiais, hubs e player são futuras; a base de leitura
+bíblica já foi entregue na T03. A próxima etapa segue a autorização e o
+[plano](plano-implementacao.md), sem implementação automática por este contrato.
 
 ## 1. O que uma relação afirma
 
@@ -50,16 +55,27 @@ Material → versão → arquivo → trecho/localizador → ocorrência → alvo
 | Material | ID estável, título, tipo (podcast, pregação, artigo etc.), idioma, origem e associações aos professores; receber de outro usuário não muda a autoria. |
 | Versão do material | Revisão identificável; uma edição/regravação não sobrescreve as posições da anterior. |
 | Arquivo | ID, versão de origem, tipo, idioma, hash e caminho local; admite texto, áudio e vídeo. |
-| Trecho | ID, arquivo e localizador; pode ter evidência textual associada a uma transcrição versionada. |
-| Ocorrência | ID, trecho, tipo de relação, responsável/processamento de origem e situação de revisão do vínculo. |
+| Contexto de aprendizagem | ID e intervalo contínuo da fonte que preserva o raciocínio; vínculos principais e de apoio, sem limite arbitrário de duração. |
+| Trecho/marcação | ID, arquivo e localizador; referencia a transcrição versionada. Marcações internas identificam citações, relatos/testemunhos e retomadas sem retirar falas do contexto. |
+| Ocorrência | ID, trecho, contexto quando aplicável, natureza da relação, responsável/processamento de origem e situação de revisão do vínculo. |
 | Alvo bíblico | Escopo, livro, capítulo/versículos quando aplicáveis e sistema de versificação; edição citada apenas quando identificada. |
+| Feedback pessoal | Usuário local, vínculo/alvo e versão, decisão e momento; separado da fonte e da revisão do pacote. |
 | Tema/princípio | ID estável, nome, descrição opcional e nomes alternativos para pesquisa; por exemplo esperança ou momentos difíceis. |
 | Associação temática | Tema e alvo explícito (material, trecho ou passagem), com origem do preenchimento e evidência quando disponível. |
 
 Um trecho pode ter várias ocorrências e cada ocorrência pode apontar para vários
-alvos, por exemplo uma fala que combina duas passagens. O tipo distingue referência
-explícita, paráfrase, alusão e relação temática. Isso descreve a ligação com o texto,
-sem classificar a teologia do autor ou identificar divergências de interpretação.
+alvos, por exemplo uma fala que combina duas passagens. Alvos efetivamente combinados
+e alternativas incertas são situações diferentes. Referência explícita/inferida,
+paráfrase e alusão descrevem a ligação com a fala; associações temáticas têm registros
+próprios. O papel no contexto (principal ou apoio), as categorias de consulta e a
+situação de revisão são informações distintas, sem classificar a teologia do autor.
+
+No piloto de pregações, o VTT versionado é a única fonte textual da fala para análise,
+leitura e acompanhamento da reprodução. Contextos, ocorrências e marcações guardam
+seletores dessa fonte; não guardam uma cópia da transcrição a cada vínculo. O texto
+do intervalo é resolvido para apresentação. Índices de pesquisa são reconstruíveis.
+Relatos pessoais e referências internas permanecem na sequência contínua e podem
+ser encontrados pelo contexto, sem transformar um caminho indireto em citação direta.
 
 Localizadores previstos:
 
@@ -74,7 +90,7 @@ Localizadores previstos:
 
 ## 2. Exemplo para preenchimento futuro pelo Codex
 
-JSON de intercâmbio ilustrativo, não esquema final nem vínculo já verificado.
+JSON de intercâmbio ilustrativo e reduzido, não esquema final nem vínculo já verificado.
 IDs com prefixo `exemplo:` são fictícios. A passagem é a candidata discutida no
 [exemplo do podcast](pesquisas/pesquisa-arquitetura.md#4-citações-sem-referência-direta).
 
@@ -84,6 +100,7 @@ IDs com prefixo `exemplo:` são fictícios. A passagem é a candidata discutida 
   "occurrence_id": "exemplo:citacao-001",
   "material_id": "exemplo:podcast-001",
   "material_version_id": "exemplo:podcast-001-v1",
+  "context_id": "exemplo:contexto-001",
   "excerpt": {
     "id": "exemplo:trecho-001",
     "asset_id": "exemplo:audio-001",
@@ -93,7 +110,11 @@ IDs com prefixo `exemplo:` são fictícios. A passagem é a candidata discutida 
       "end_ms": null
     },
     "transcript_version_id": "exemplo:transcricao-pt-v1",
-    "quote": "Vocês, por terem sido fiéis até o final, serão livres da grande provação"
+    "transcript_selector": {
+      "kind": "cue_range",
+      "start_cue_id": "exemplo:segmento-001",
+      "end_cue_id": null
+    }
   },
   "relation_kind": "paraphrase",
   "targets": [
@@ -115,8 +136,12 @@ IDs com prefixo `exemplo:` são fictícios. A passagem é a candidata discutida 
 }
 ```
 
-No SQLite, normalizar material, arquivos, trechos, ocorrências e alvos em tabelas,
-ligando-os por chaves. O JSON é uma representação transportável desses registros.
+O contexto e os segmentos deste exemplo são fictícios, não localizadores conferidos
+do podcast. Fim desconhecido continua nulo. A fala é resolvida da faixa referenciada,
+não de um campo de texto copiado dentro da ocorrência.
+
+No SQLite, normalizar material, arquivos, contextos, trechos, ocorrências e alvos em
+tabelas, ligando-os por chaves. O JSON transporta esses registros e as dependências.
 Os pacotes incluem também pessoas, associações professor/material, temas e vínculos
 temáticos referenciados pelos IDs; não repetem o cadastro completo em cada ocorrência.
 Para alvo de capítulo/livro, usar `scope` correspondente e omitir campos de versículo
@@ -133,14 +158,22 @@ O leitor terá acesso a **Materiais relacionados** na própria passagem. A consu
 | Capítulo | Citações de seus versículos, intervalos que o atravessam e vínculos do capítulo; contexto do livro. |
 | Livro | Vínculos do livro, capítulos e versículos contidos nele. |
 
-Exibir primeiro os vínculos mais específicos, com indicação simples de abrangência:
-“neste versículo”, “neste capítulo” ou “sobre este livro”. Uma citação de Apocalipse 3:11
-não aparece como citação direta de 3:10 só porque compartilha o capítulo.
+A lista abre em Todos, agrupada por material, com explicações/aplicações antes das
+menções breves. Dentro desses grupos, priorizar a pertinência à passagem e indicar
+a abrangência: “neste versículo”, “neste capítulo” ou “sobre este livro”. Uma citação
+de Apocalipse 3:11 não aparece como citação direta de 3:10 só por compartilhar o capítulo.
 
 Cada resultado deve permitir identificar material/autor, trecho, tempo/página e
-passagem citada. Ao selecionar, abrir o material na posição correspondente. Agrupar
-por material é permitido, mantendo cada ocorrência acessível e sua contagem correta.
-Ausência de vínculos resulta em estado vazio, sem fabricar sugestões por IA.
+passagem citada. Ao selecionar, oferecer o contexto contínuo completo e navegação
+pelas marcações internas. Agrupar os contextos compartilhados sem perder ocorrências.
+Outras referências ficam em uma área expansível. Os filtros e papéis seguem a
+[categorização](categorizacao-materiais.md#6-categorias-para-consulta); Leituras bíblicas
+não é um filtro próprio. Ausência de vínculos resulta em estado vazio.
+
+Relacionados admite referências de apoio e candidatas sustentadas pela transcrição,
+com indicação da diferença. Alternativas podem ser encontradas nas passagens
+candidatas sem afirmar que foram todas citadas. Não acrescentar sugestões externas
+da IA. Preservar o endereço pronunciado separadamente do inferido, sem reescrever a fala.
 
 A consulta inversa usa o mesmo registro: não gravar duas cópias da relação. Índices
 por livro/intervalo e por material/trecho evitam varrer todos os arquivos durante a leitura.
@@ -162,6 +195,12 @@ A escolha de cânon organiza os livros; não muda o conteúdo nem a identidade d
   posições textuais; manter linhagem e realinhar, sem sobrescrever localizadores antigos.
 - Traduções de legenda se ligam à mesma ocorrência original, sem multiplicar citações.
 - Revisão do vínculo significa conferir passagem/localizador, não julgar a interpretação.
+- Feedback do usuário é pessoal e por vínculo/alvo/versão: aprovar, indicar que não
+  corresponde e desfazer/rever. Não modifica o VTT, não aprova outros alvos e não
+  transforma uma avaliação pessoal em revisão global do pacote.
+- Reimportar/reprocessar preserva o feedback pessoal e sua linhagem; evidência
+  modificada não herda aprovação silenciosamente. A consulta e o feedback funcionam
+  offline e não exigem conta. A conferência de áudio não é requisito da preparação.
 
 ## 5. Fronteira de importação futura
 
@@ -196,6 +235,10 @@ da obtenção. Arquivos de vídeo também podem ser importados de outros usuári
 Compartilhar arquivos não exige servidor, conta ou sincronização remota na arquitetura.
 
 ## 6. Legendas
+
+No piloto, a faixa VTT versionada também fornece o texto para leitura dos contextos
+e análise integral por IA. Resolver os seletores para leitura e reprodução a partir
+da mesma fonte; não produzir um TXT obrigatório nem cópias de fala por resultado.
 
 Persistir ID da faixa, idioma, origem, tipo de geração e, em traduções, a faixa de
 origem quando conhecida. A seleção separa **Publicadas** e **Automáticas**; estas
@@ -261,6 +304,9 @@ opções a definir na etapa de UI, sem mudar os dados.
   citação alcançada, sem inventar que permanece ativa até a próxima.
 - Clicar na passagem abre a Bíblia; clicar no tempo permite ir à ocorrência no material.
   Avançar, retroceder e retomar devem recalcular a posição atual e a fila de próximas.
+- A transcrição acompanha o tempo reproduzido usando a mesma faixa VTT que fornece
+  a leitura do contexto. Permitir navegar pelas marcações de relatos/testemunhos,
+  citações internas e retomadas, preservando a sequência completa.
 - Citações repetidas permanecem na sequência; não deduplicar a lista por versículo.
 - Uma referência ao material inteiro ou a uma página sem alinhamento temporal pode
   aparecer como relacionada, mas não como próxima citação com tempo inventado.
