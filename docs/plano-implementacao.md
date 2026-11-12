@@ -7,7 +7,8 @@ o histórico de preparação continua nos documentos da entrega. A mudança de e
 está registrada em [decisões de escopo](decisoes-de-escopo.md).
 
 A ordem abaixo é a nova sequência. Os IDs existentes são preservados, mesmo fora
-da ordem numérica. T14, para o script Python de obtenção, fica depois de T09.
+da ordem numérica. Em 12/11/2026 o usuário autorizou antecipar a T14, ferramenta
+Python de obtenção, sem aguardar T08/T09; as demais tarefas mantêm seu escopo.
 Incluir uma tarefa não autoriza sua implementação: começar cada incremento
 conforme [AGENTS.md](../AGENTS.md) e registrar evidências antes de marcar `[x]`.
 Os bullets são requisitos da tarefa, sem checkboxes próprios.
@@ -17,8 +18,8 @@ registra análise integral, VTT como fonte, contextos contínuos, relatos/testem
 referências relacionadas e feedback pessoal. O recorte abaixo substitui a preparação
 anterior de vários materiais na T08 por um teste único de transcrição. A skill será
 de processamento de transcrições, sem pesquisa e inclusão de materiais; o usuário
-fornecerá os links para o futuro script da T14. Nenhuma dessas tarefas está sendo
-executada nesta atualização do plano.
+fornecerá os links para a ferramenta da T14. Aquele refinamento não executou as
+tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme registro abaixo.
 
 - [ ] **E04 — Preparação, busca e consulta dos materiais**
 
@@ -41,11 +42,13 @@ executada nesta atualização do plano.
     - Permitir comparar versões e materiais sem classificar interpretações ou divergências teológicas.
     - Validar busca, navegação, repetições e avanço/retorno no Fedora, com reabertura sem rede; ampliar o piloto somente após essa conferência.
 
-  - [ ] **T14** Criar o script Python de obtenção de materiais após a T09
+  - [x] **T14** Criar a ferramenta Python de obtenção de materiais do YouTube
     - Receber os links fornecidos pelo usuário, sem skill de pesquisa ou seleção de fontes.
     - Obter transcrições VTT e áudio; permitir escolher também o vídeo completo, informando seu tamanho e maior uso de armazenamento antes da obtenção.
     - Preservar origem, idioma, natureza da faixa e identificação dos arquivos para alimentar a skill de processamento de transcrições, mantendo a obtenção separada da categorização por IA e do aplicativo offline.
-    - Verificar obtenção, falhas e reexecução com os links de teste fornecidos pelo usuário, sem sobrescrever arquivos ou revisões silenciosamente.
+    - Verificar obtenção, falhas e reexecução sem sobrescrever arquivos ou revisões silenciosamente. O usuário autorizou fontes descartáveis para os testes em vez de fornecer links próprios; fará também a conferência manual.
+    - Entrega antecipada autorizada em 12/11/2026: áudio original/MP3 com qualidade, vídeo opcional, VTT separados por origem, múltiplos links e seleção de playlists, destino por vídeo e revisões preservadas. Após HTTP 429 no teste manual, o usuário restringiu as transcrições a português, espanhol e inglês; variantes incluídas, espera de 5 s por VTT e interrupção do lote no primeiro 429. Evidências, arquitetura e limites em [obtenção de materiais](obtencao-materiais.md). T08/T09 não foram iniciadas; commit/push da T14 autorizados pelo usuário em 12/11/2026.
+    - Ajuste do VTT após conferência visual: preservar a fonte bruta e gerar cópia legível com mapa de proveniência; incluir preparação local dos arquivos existentes sem rede. A conferência do vídeo indicado produziu 1.935 trechos a partir de 3.869 cues progressivos, com os mesmos textos da referência na mesma ordem; suíte ampliada para 31 testes.
 
 - [ ] **E05 — Entrada e compartilhamento de materiais**
 
@@ -68,7 +71,7 @@ executada nesta atualização do plano.
 - [ ] **E07 — Edições bíblicas consolidadas**
 
   - [ ] **T13** Adicionar versões bíblicas consolidadas após a consulta de materiais
-    - Executar depois da sequência T08 → T09 → T14 → T10 → T11; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
+    - Executar depois de T08 → T09 → T10 → T11, com a T14 já antecipada; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
     - Manter somente edições publicadas e adequadamente conferidas no aplicativo; a base atual contém BLIVRE, e a edição em rascunho foi retirada.
     - Registrar fonte, créditos, condições de uso, cobertura dos cânones e identidade de versificação; não completar lacunas misturando textos.
     - Preparar e validar os pacotes bíblicos e a navegação dos materiais entre edições, sem presumir equivalência de referências por numeração igual.

@@ -1,5 +1,34 @@
 # Revisão de escopo — 11/11/2026
 
+## Antecipação autorizada da T14 — 12/11/2026
+
+O usuário pediu executar agora a ferramenta Python de obtenção, adaptando seu
+script `yt_mp3_download`, antes de T08/T09. Este pedido substitui apenas a posição
+anterior da T14 na sequência. O recorte inicial é YouTube: múltiplos vídeos,
+seleção dos itens de playlists, áudio com qualidade selecionável, vídeo opcional,
+VTT em todos os idiomas disponíveis, separação de faixas publicadas/automáticas
+e destino escolhido com uma pasta por vídeo. A ferramenta fica separada do leitor
+e da categorização por IA. O usuário autorizou testes com materiais descartáveis,
+a apagar após a verificação, e fará sua própria conferência manual.
+
+A entrega e os testes estão em [obtenção de materiais](obtencao-materiais.md).
+Essa antecipação não autoriza iniciar as demais tarefas nem incluir um novo acervo.
+
+Depois do teste manual, o usuário relatou HTTP 429 nas legendas e restringiu a
+obtenção de transcrições a **português, espanhol e inglês**, incluindo variantes.
+Essa escolha substitui o pedido inicial de todos os idiomas. As faixas publicadas
+e automáticas continuam separadas. A ferramenta espera 5 s antes de cada VTT e
+interrompe o lote no primeiro 429, preservando os arquivos prontos e registrando
+os itens sem tentativa; reduzir solicitações não garante remover um bloqueio ativo.
+
+Na conferência seguinte, o usuário comparou a apresentação de dois VTT do mesmo
+vídeo. O obtido do YouTube inclui marcações válidas por palavra e exibição
+progressiva. O ajuste da T14 preserva esse original e acrescenta uma cópia legível
+com derivação rastreável, incluindo preparação local sem nova obtenção. Isso não
+executa a categorização nem decide qual versão a T08 usará como fonte canônica.
+
+## Retirada de recursos e nova sequência — 11/11/2026
+
 O usuário cancelou a T04 antes de commit/push. A implementação de **dicionários**,
 o acervo Strong e a instalação de pacotes dessa etapa foram removidos por Git.
 Não haverá consulta lexical, morfologia ou alinhamento de palavras no aplicativo.

@@ -33,7 +33,8 @@ no aplicativo. A migração retira as edições em rascunho de instalações exi
 A sequência atual prioriza preparação, busca e consulta de materiais, com áudio,
 legendas e vídeo opcional (maior uso de armazenamento). Em seguida entram novas
 edições bíblicas consolidadas e leitura palavra a palavra. Essas funcionalidades
-planejadas ainda não foram implementadas. Ver [plano](docs/plano-implementacao.md).
+de consulta ainda não foram implementadas. A ferramenta independente de obtenção
+da T14 foi antecipada; ver a seção abaixo e o [plano](docs/plano-implementacao.md).
 
 ## Preparação e comandos
 
@@ -94,3 +95,15 @@ cd "/home/matheus/Documents/Projects/The Bible System"
 
 A biblioteca deve mostrar somente BLIVRE. Se a retomada apontava à edição retirada,
 escolher um cânon e uma passagem disponível; o aplicativo informa a indisponibilidade.
+
+## Ferramenta de obtenção de materiais — T14
+
+A T14 foi antecipada por autorização do usuário. A ferramenta Python independente
+obtém áudio, vídeo opcional e VTT do YouTube, com seleção de playlists e revisões
+por vídeo. Consulte [a entrega e verificação](docs/obtencao-materiais.md) e
+[o guia da ferramenta](tools/material-extraction/README.md).
+
+```sh
+cd "/home/matheus/Documents/Projects/material-extraction"
+python3 -m material_extraction
+```

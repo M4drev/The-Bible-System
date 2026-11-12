@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "material-extraction"
+version = "0.1.0"
+description = "Obtenção de áudio, vídeo e transcrições do YouTube com proveniência"
+requires-python = ">=3.11"
+dependencies = ["yt-dlp[default]==2026.8.19"]
+
+[project.gui-scripts]
+material-extraction = "material_extraction.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["material_extraction*"]

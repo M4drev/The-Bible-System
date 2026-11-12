@@ -73,7 +73,8 @@ Não há conferência de áudio obrigatória nesta preparação: a análise usa 
 as transcrições. Reprodução e consulta posteriores continuam disponíveis ao usuário.
 Registrar método, processamento e versão da transcrição, sem declarar que a fala
 foi conferida no áudio. Modelo, prompt definitivo e schema final serão detalhados
-na T08; baixar materiais e criar o script Python de obtenção são trabalhos posteriores.
+na T08. A obtenção é independente dessa análise; a T14 foi antecipada posteriormente
+por autorização do usuário e está descrita em [obtenção de materiais](obtencao-materiais.md).
 
 ## 4. Contexto completo e marcações internas
 
