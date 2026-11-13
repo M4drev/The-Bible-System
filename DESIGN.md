@@ -1,237 +1,686 @@
-# The Bible System — UX e design
+# Zed — a ruled workbench
 
-## Estado e referências visuais
+## Overview
 
-Direção visual inicial definida com o usuário em 10/11/2026 a partir de duas imagens
-enviadas na conversa. Esta etapa registra o design; não altera a interface ou os tokens
-CSS do esqueleto. A composição das telas e os valores finais serão avaliados no primeiro
-teste visual, antes da implementação dependente de escolhas críticas de fluxo.
+An editorial, technical style that feels like a working instrument rather than a glossy software advertisement. Warm charcoal in dark mode or pale paper in white mode, cobalt blue, fine construction lines and lightly textured surfaces surround modest serif headings and typewriter-like body text. Product interfaces provide the visual weight, while compact controls and a saturated closing field give long pages a firm rhythm. It suits tools and infrastructure products with real workflows to explain.
 
-- **Referência 1 — aplicativo de saúde em fundo bege:** aproveitar a base quente,
-  os cards arredondados, os botões compactos, os ícones de contorno e o contraste com
-  elementos pretos. Nas áreas de destaque que usam rosa, usar azul no projeto.
-- **Referência 2 — menu lateral escuro:** aproveitar a organização em grupos, a
-  hierarquia entre títulos e itens, o alinhamento entre ícones e rótulos e a indicação
-  clara do item selecionado. O grafite inspira áreas de navegação e contraste.
+### Essentials
 
-As imagens orientam a linguagem dos elementos, sem determinar as funcionalidades ou
-exigir reprodução dos layouts. O gráfico circular, a pontuação de saúde e os ícones
-médicos não fazem parte da proposta do aplicativo bíblico.
+- Headlines behave like editorial titles, not billboards: regular plexSerif at 32px/1.2 for the opening and 25.6px/1.25 for sections, with normal tracking and cobalt reserved for the main promise.
+- The opening is a shallow technical stage: a 57px navigation bar above a 350px centered hero, a 550px support line, paired 36px actions and faint scattered numeric marks; the first product chapter is already visible in the first 900px.
+- The page is drawn like an engineering sheet: a 1120px visible content frame at desktop, 1px semantic rules (`#383838` dark / `#dadde2` light), dashed extensions and tiny outlined diamond nodes at intersections. Carry this construction-line device through every new landing page.
+- Controls feel pressed rather than inflated: 4px corners, 14px/20px type, 6px icon gaps and a 2px inset lower edge on the blue primary button; secondary actions use the active raised-surface color.
+- Color is concentrated, not spread evenly: reading sections use warm charcoal `#1c1c1c` in dark mode or pale paper `#f4f4f2` in white mode, with mode-appropriate ink, blue links and faint cool washes; the closing footer becomes a full-width cobalt field, 632px tall, with fine white rules and diagonal hatching.
+- Real work is the main illustration: dark interface panels sit within near-square-cornered, mode-appropriate frames, fine grids and muted cool or greenish edge light. Use a credible task-oriented interface illustration when no finished product interface exists.
+- Proof is formatted as working material: ruled quote matrices, a 6px hard-offset pale-blue highlight, compact uppercase mono labels at 11px with 0.05em tracking, and small inline statistics rather than giant vanity numerals.
 
-### Personalidade e equilíbrio
+## Colors
 
-Interface acolhedora pela base bege, mas sóbria, firme e organizada. O azul deve ter
-presença e o preto deve sustentar títulos, texto e controles. Evitar aparência suave
-demais: contraste fraco, excesso de tons pastel, sombras difusas, formas infladas,
-arredondamento em tudo ou grandes áreas decorativas sem função.
+### Appearance modes
 
-Usar poucos planos bem definidos, alinhamentos precisos e hierarquia tipográfica
-marcada. Cards arredondados convivem com listas e áreas de leitura mais discretas.
-A leitura bíblica deve ocupar o centro da atenção, com espaço confortável e controles
-fáceis de reconhecer.
+Dark mode is the primary presentation. White mode preserves the original pale-paper treatment. Components must consume semantic canvas, surface, ink and rule aliases instead of assuming a fixed light or dark value.
 
-### Paleta inicial para teste
+| Mode | Name | Value | Source token | Active semantic alias | Use |
+| --- | --- | --- | --- | --- | --- |
+| Dark mode — primary | Warm charcoal | `#1c1c1c` | `--color-canvas-dark` | `--color-canvas` | Main page, navigation and editorial surface. Use the subtle neutral grain described under Surfaces and depth; do not replace with pure black. |
+| White mode | Pale paper | `#f4f4f2` | `--color-canvas-light` | `--color-canvas` | Original light page, navigation and editorial surface. It should read as paper rather than digital white. |
 
-**Confirmado:** bege predominante no fundo, azul como destaque no lugar do rosa,
-preto para contraste e poucas cores complementares com função clara. Os códigos
-abaixo são propostas iniciais, não uma amostragem exata das imagens nem valores
-já aprovados ou aplicados ao código.
+Recommended semantic aliases:
 
-| Papel | Tom proposto | Uso |
-| --- | --- | --- |
-| Fundo predominante | Bege quente `#F8F2E3` | Fundo geral e área de leitura; deve dominar a composição. |
-| Superfície | Marfim `#FFFBF2` | Cards, campos e painéis que precisam se separar do fundo. |
-| Texto e controles fortes | Quase preto `#1D1D1B` | Texto principal, títulos, ícones e botões de contraste. |
-| Navegação escura | Grafite `#242426` | Possível menu lateral ou barra compacta de navegação. |
-| Destaque principal | Azul `#245BC7` | Ação principal, links e indicação de seleção. |
-| Destaque de superfície | Azul claro `#DCE7FA` | Cards de destaque e fundos de seleção, com texto escuro. |
-| Texto secundário | Cinza quente `#605D55` | Metadados e rótulos auxiliares. |
-| Divisórias | Bege acinzentado `#D8D0C0` | Bordas e separação discreta de áreas. |
+```css
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: var(--color-canvas-dark, #1c1c1c);
+  --color-surface: #252525;
+  --color-ink: #f2f4f8;
+  --color-muted: #a3a3a3;
+  --color-rule: #383838;
+}
 
-O azul claro entra pontualmente, acompanhado de azul mais firme e preto; não deve
-transformar toda a interface em uma composição pastel. Botões azuis podem usar texto
-marfim, e superfícies escuras usam texto claro, sempre com contraste verificado.
-Evitar competir com várias cores de destaque na mesma tela.
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: var(--color-canvas-light, #f4f4f2);
+  --color-surface: #fbfbfa;
+  --color-ink: #393d45;
+  --color-muted: #5c636f;
+  --color-rule: #dadde2;
+}
+```
 
-Cores adicionais ficam restritas a significados necessários: verde discreto para
-sucesso, âmbar para aviso e vermelho para erro, sempre acompanhados de texto ou ícone.
-Seus tons serão definidos quando esses estados forem desenhados. Professores, temas,
-versões e materiais não recebem automaticamente uma cor diferente para cada item.
+Use `#ffffff` for content text on saturated blue and for small highlights, not as the white-mode canvas.
 
-### Formas, ícones e tipografia
+### Brand
 
-- Cards com cantos arredondados moderados: proposta de 16–20 px. Campos e itens de
-  menu podem usar 8–12 px. Reservar formato de cápsula para botões curtos ou filtros
-  que se beneficiem dele; não aplicar a todas as superfícies.
-- Preferir superfícies planas, bordas finas e sombras leves apenas quando explicarem
-  sobreposição. Evitar gradientes decorativos, brilho e efeito de relevo macio.
-- Ícones de contorno simples, com espessura consistente e tamanho inicial de 20–24 px.
-  Usar símbolos reconhecíveis para Bíblia, biblioteca, busca e configurações, conforme
-  cada funcionalidade existir. Ícone pequeno não reduz a área de toque do controle.
-- Ícones normalmente em preto/grafite; em navegação escura, claros. Azul marca estados
-  ativos. Discos coloridos atrás de cada ícone não são um padrão obrigatório.
-- Interface com fonte sem serifa, títulos firmes e pesos médio/seminegrito. A família
-  da fonte de leitura será testada pela legibilidade de textos longos e dos idiomas
-  originais; não foi escolhida uma fonte definitiva.
-- Espaçamento regular e densidade moderada: respiro entre seções, proximidade entre
-  rótulo e conteúdo e metadados legíveis, sem grandes vazios decorativos.
+| Name | Value | Token | Roles | Use |
+| --- | --- | --- | --- | --- |
+| Instrument blue | `#1348dc` | `--color-blue` | action, link, text, background | Primary actions, opening and closing titles, fine accents and the full closing field. |
 
-### Composição em desktop e Android
+### Accent
 
-No desktop, testar navegação lateral grafite inspirada na referência 2, com grupos
-claros e itens contendo ícone e rótulo. O item ativo pode combinar uma superfície
-mais clara no menu com um indicador azul. O conteúdo principal permanece bege,
-preservando sua predominância. A lista real de destinos acompanha as etapas do produto.
+| Name | Value | Token | Roles | Use |
+| --- | --- | --- | --- | --- |
+| Cool paper wash | `#edf2f8` | `--color-blue-wash` | surface | Soft blue tint fading into paper around the opening; a low-opacity cool gradient, not a solid colored hero. |
+| Cool charcoal wash | `#252932` | `--color-blue-wash-dark` | surface | Dark-mode equivalent of the opening wash, fading softly into `#1c1c1c`. |
+| Control highlight | `#e6effe` | `--color-control-light` | border | Small outer light edge of the primary action. |
+| Control lower edge | `#053794` | `--color-control-dark` | border | Inset lower edge of the primary action. |
+| Pressed blue | `#0640ac` | `--color-hover-blue` | action | Primary action hover background. |
 
-No Android, adaptar a navegação ao espaço disponível, podendo testar barra inferior
-escura com poucos destinos e ícones acompanhados de rótulos. A quantidade de itens e
-as ações serão definidas ao desenhar o fluxo. Um botão central elevado como o da
-referência 1 só deve ser considerado se houver uma ação recorrente que o justifique.
+### Neutral
 
-Cards de materiais e áreas de destaque podem usar marfim ou azul claro. Botões pretos
-e azuis estabelecem hierarquia conforme o contexto; evitar várias ações com o mesmo
-peso visual. O texto bíblico fica em uma área contínua bege, sem encapsular cada
-versículo em um card. O acesso a materiais relacionados deve ser visível sem disputar
-atenção com a leitura.
+| Name | Value | Token | Roles | Use |
+| --- | --- | --- | --- | --- |
+| White | `#ffffff` | `--color-white` | text, highlight | Primary action text, footer headings and small highlights on saturated fields. |
+| Raised paper | `#fbfbfa` | `--color-panel-white` | surface | White-mode proof panels and raised controls over pale paper. |
+| Warm charcoal | `#1c1c1c` | `--color-canvas-dark` | background, surface | Primary dark-mode canvas and navigation background; warm and visibly lighter than pure black. |
+| Paper | `#f4f4f2` | `--color-canvas-light` | background, surface | White-mode canvas and navigation background; the original pale-paper appearance. |
+| Dark raised surface | `#252525` | `--color-surface-dark` | surface | Controls and subtly raised panels over the charcoal canvas. |
+| Footer silver | `#e1e3e7` | `--color-footer-text` | text | Links on the blue closing field. |
+| Dark construction rule | `#383838` | `--color-rule-dark` | border | Dark-mode section outlines, column dividers and fine technical grids. |
+| Light construction rule | `#dadde2` | `--color-rule-light` | border | White-mode section outlines, column dividers and fine technical grids. |
+| Control edge | `#bdc1c9` | `--color-edge` | border | Secondary controls at 50% opacity and outlined product objects. |
+| Dark secondary ink | `#a3a3a3` | `--color-muted-dark` | text | Dark-mode supporting copy, pricing units and utility information. |
+| Light secondary ink | `#5c636f` | `--color-muted-light` | text | White-mode supporting copy, pricing units and utility information. |
+| Dark body ink | `#f2f4f8` | `--color-ink-dark` | text | Dark-mode headings, paragraphs and interface-like labels. |
+| Light body ink | `#393d45` | `--color-ink-light` | text | White-mode paragraphs and interface-like labels. |
+| Dark heading ink | `#f2f4f8` | `--color-heading-dark` | text | Dark-mode interior section titles and secondary action labels. |
+| Light heading ink | `#000000` | `--color-heading-light` | text | White-mode interior section titles and secondary action labels. |
 
-### Critérios para avaliar o primeiro teste visual
+### Page-type variants
 
-- O bege predomina; o azul é o destaque reconhecível e o preto dá firmeza à composição.
-- Há poucos acentos cromáticos e nenhum uso decorativo recorrente do rosa da referência.
-- Cards arredondados e ícones consistentes mantêm o aspecto sóbrio solicitado.
-- A navegação apresenta grupos, rótulos e seleção claros, adaptados a cada dispositivo.
-- Leitura, contraste, foco e áreas de toque continuam claros em todos os estados.
+| Only for | Name | Value | Token | Roles | Use |
+| --- | --- | --- | --- | --- | --- |
+| compact multi-product directories | Rose paper | `#eee7e7` | `--color-portal-paper` | background | Warm pink-gray alternative to the core paper canvas. |
+| compact multi-product directories | Second-product red | `#bf3c27` | `--color-portal-red` | action, accent | A second product identity alongside blue, confined to its emblem and action. |
 
-A direção geral está registrada; tons, medidas e composições propostos ainda precisam
-de avaliação visual. Isso não representa aprovação de telas ou validação no Fedora/A20.
+## Typography
 
-## Aprovação da proposta T02 — 10/11/2026
+- **plexSerif** — Titles, small card headings, prices and footer headings. Literary serif with restrained contrast and slightly sturdy shapes, mostly regular rather than bold. If unavailable, use **IBM Plex Serif**. Use regular cuts around 400; retain the modest title scale. Font stack: "plexSerif", "IBM Plex Serif", Georgia, serif.
+- **writer** — Paragraphs, navigation, controls, quotations and supporting labels. Typewriter-like text face with open spacing, mechanical texture and a practical editorial tone. If unavailable, use **iA Writer Quattro**. Use regular and italic; preserve the compact sizes and slightly tightened lead copy. Font stack: "writer", "iA Writer Quattro", ui-monospace, monospace.
+- **zedMono** — Technical section labels. Compact technical monospace with spaced uppercase labels. If unavailable, use **IBM Plex Mono**. Font stack: "zedMono", "IBM Plex Mono", ui-monospace, monospace.
+- **ui-monospace** — Plan names and utility key hints. Small conventional system monospace. Font stack: "ui-monospace", SFMono-Regular, Menlo, Monaco, Consolas, monospace.
 
-O usuário aprovou os tons e a composição da [proposta visual](docs/design/leitor-proposta.png),
-cujo [SVG editável](docs/design/leitor-proposta.svg) fica junto à imagem. Usar a paleta
-bege/marfim/azul/grafite proposta acima, leitura central e painel de materiais à direita
-quando houver espaço. Em largura estreita, controles em duas linhas e materiais em
-área recolhível. A−/A+, busca textual offline e retomada integram o [primeiro leitor](docs/primeiro-leitor.md).
+| Recipe | Font | Weight | Size | Line height | Tracking | Scales with viewport | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| display | plexSerif | 390 | 32px | 1.2 | normal | size clamp(1.7rem, 1.5rem + 1.85vw, 2rem) | Centered main promise; also the primary title of editorial company pages. |
+| heading | plexSerif | 390 | 25.6px | 1.25 | normal | size clamp(1.4rem, 1.5rem + 1.55vw, 1.6rem) | Section headings and the closing conversion title. |
+| body | writer | 400 | 16px | 1.5 | -0.025em | fixed | Opening support and feature section introductions. |
+| footer-heading | plexSerif | 400 | 15.2px | 1.1 | normal | size clamp(0.875rem, 0.8rem + 0.35vw, 0.95rem) | Column titles and company identification on the closing field. |
+| card-title | plexSerif | 400 | 15px | 1.5 | normal | fixed | Small capability and resource cell headings. |
+| control | writer | 400 | 14px | 20px | -0.025em | fixed | Buttons, navigation and compact quotations. |
+| link | writer | 400 | 14px | 20px | normal | fixed | Text links, resource lines and collapsed capability labels. |
+| inline-stat | writer | 400 | 14px | 20px | normal, uppercase | fixed | Small numbers paired with activity labels in ruled cells. |
+| small-body | writer | 400 | 13px | 1.5 | normal | fixed | Capability cell explanations and resource summaries. |
+| eyebrow | zedMono | 400 | 11px | 1.5 | 0.05em, uppercase | fixed | Technical category labels above section titles. |
+| caption | writer | 400 | 11px | 1.5 | normal | fixed | Quote author credentials and small metadata. |
 
-Essa aprovação atualiza as pendências de tons/composição descritas nas seções anteriores.
-A quantidade de edições na imagem é ilustrativa; o recorte aprovado agora é BLIVRE/BPM.
-A imagem é uma proposta estática; não demonstra funcionalidades, corpus instalado ou
-execução em dispositivo. A amostra textual é BLIVRE, Gênesis 1:1, conforme
-[eBible](https://ebible.org/Scriptures/details.php?id=porbr2018), com crédito a Diego
-Santos, Mario Sérgio e Marco Teles, edição Textus Receptus de 2018, CC BY 4.0.
-Linhas cinza são espaços de diagramação. Fontes usadas no desenho são locais e não
-foram adicionadas ao aplicativo. Tamanhos finais, foco, estados e contraste serão
-verificados na implementação. A adaptação estreita não substitui teste do APK/A20.
+### Page-type variants
 
-## Princípios de experiência
+| Only for | Recipe | Font | Weight | Size | Line height | Tracking | Scales with viewport | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pricing pages | price | plexSerif | 400 | 30px | 1.2 | -0.025em | fixed | Plan price, blue and aligned with a much smaller billing unit. |
+| pricing pages | pricing-display | plexSerif | 390 | 28px | 1.2 | normal | size clamp(1.5rem, 1.5rem + 1.65vw, 1.75rem) | Short centered pricing introduction. |
+| pricing pages | question | plexSerif | 380 | 21.6px | 1.3 | 0.005em | fixed | Question headings and a compact business conversion banner. |
+| compact multi-product directories | directory-title | plexSerif | 410 | 18.4px | 1.2 | normal | size clamp(1.125rem, 0.9rem + 0.75vw, 1.15rem) | Product names next to square product emblems. |
+| editorial and pricing pages | reading-body | writer | 400 | 16px | 26px | normal | fixed | Long-form explanatory paragraphs and answers. |
+| pricing pages | plan-label | ui-monospace | 400 | 13px | 1.5 | 0.025em, uppercase | fixed | Plan names and trial indicator. |
+| compact multi-product directories | directory-summary | writer | 400 italic | 13px | 1.5 | normal | fixed | Short product descriptions beneath directory titles. |
 
-- Priorizar a leitura e a compreensão. Ações comuns devem ter rótulos familiares:
-  Bíblia, edição, livro, capítulo e materiais relacionados. Evitar terminologia técnica.
-- Permitir retomar o contexto ao abrir/fechar materiais ou trocar de edição. O
-  comportamento de persistência será definido na implementação, sem prometer salvamento inexistente.
-- Diferenciar conteúdo instalado, ausente e indisponível naquela edição. Explicar
-  erros e oferecer recuperação quando houver ação real disponível.
-- Manter acesso aos materiais relacionados à passagem aberta. Em desktop, painel
-  lateral é uma possibilidade; no celular, uma seção/painel acessível sem perder a leitura.
-  A composição final seguirá a direção acima e os testes de uso.
-- Exibir fonte, professor, localização do trecho e disponibilidade quando relevante.
-  Rótulos de confiança indicam a situação do vínculo, sem classificar interpretações teológicas.
-- Não exigir conta ou conexão durante leitura do acervo instalado. Ações que abrem
-  links externos devem ser reconhecíveis; preparação online ocorre em fluxo próprio.
-- Não colocar funcionalidades futuras como botões que aparentam funcionar.
+Sizes are for a 1440px-wide desktop window. Recipes with a viewport formula grow and shrink with the window; use the formula (for example in `clamp()`), not the fixed pixel value.
 
-## Tokens
+**Notes:**
 
-O arquivo `src/shared/styles/tokens.css` define a paleta aplicada ao primeiro leitor.
-Usar propriedades CSS semânticas nos componentes e concentrar alterações de tema nesse arquivo.
+- Keep the serif/small mechanical-text contrast: do not turn the title system into bold sans-serif display type.
+- The default title is only twice the body size. Headings use normal tracking; tighter tracking belongs to lead copy, controls and prices.
+- Small statistics remain 14px and sit alongside uppercase labels. Their contrast comes from ruled layout rather than numerical scale.
 
-| Grupo | Tokens existentes / regra |
+## Layout
+
+**Density:** Comfortable section framing around compact working content; the typography and controls stay small even when the media panels are broad.
+
+### Spacing
+
+| Value | Use |
 | --- | --- |
-| Cores | `--color-background`, `--color-surface`, `--color-text-primary`, `--color-text-secondary`, `--color-border`, `--color-link`, `--color-focus` |
-| Tipografia | `--font-family-ui`, `--font-family-reading`, `--font-size-body`, `--font-size-heading`, `--font-size-reading`, `--font-weight-semibold` |
-| Entrelinhas | `--line-height-ui`, `--line-height-heading`, `--line-height-reading` |
-| Espaçamento | `--space-1` a `--space-6`: 0,25; 0,5; 0,75; 1; 1,5; 2 rem, provisórios |
-| Forma e largura | `--radius-surface`, `--content-max-width`, `--reading-max-width` |
-| Interação | `--control-min-height`, `--focus-ring-width`, `--focus-ring-offset` |
+| 6px | Icon-to-label gap in controls and hard-offset proof shadows. |
+| 8px | Heading-to-support gap and distance between paired actions. |
+| 12px | Footer link list gaps and spacing below FAQ headings. |
+| 16px | Small cell padding and stacked content gaps. |
+| 24px | Plan card padding and footer vertical padding. |
+| 28px | Opening copy group to action group. |
+| 32px | Quote matrix separation from its heading and spacing between questions. |
+| 40px | Capability cell vertical padding. |
+| 48px | Default desktop section and chapter header inset. |
+| 72px | Opening stage vertical padding. |
 
-A T03 aplica a base bege e a navegação grafite também sob preferência de sistema
-escura. Tema escuro completo e controle manual de tema ficam para depois.
-Adicionar tokens de estado (erro, aviso, sucesso) e camadas somente
-quando necessários; não reutilizar uma cor por acaso quando o significado é diferente.
-Evitar cores e medidas arbitrárias repetidas. Breakpoints devem responder ao conteúdo
-e ao espaço disponível; não associar cada breakpoint a uma marca de aparelho.
+### Containers and grids
 
-## Componentes e separação
+- **Technical frame**: max width 1120px · side padding 48px. Visible desktop content span, centered with 160px outer margins at a 1440px window. Thin vertical rails align all major sections; the CSS container uses a 1080px max-width token with box-model context.
+- **Opening copy**: max width 550px · side padding 32px. Centered support copy, usually two lines beneath a single-line title.
+- **Capability grid**: 3 columns · gap 0px. Contiguous cells separated by rules, not floating cards.
+- **Quote matrix**: max width 1024px · 3 columns · gap 0px. Two rows of compact quotations within the inset content frame.
+- **Plan grid** (only for pricing pages): max width 1100px · 3 columns · gap 32px. Three equal-width plan panels; 320px wide at desktop.
+- **Reading column** (only for pricing pages): max width 768px · side padding 48px. 672px readable text area centered inside the technical frame.
+- **Editorial split** (only for editorial company pages): max width 1120px · 2 columns · gap 0px. 224px left navigation rail with a right reading area containing a 720px text column.
+- **Directory frame** (only for compact multi-product directories): max width 1024px · side padding 16px. Compact ruled page without the full marketing navigation.
 
-- `shared/ui`: primitivas acessíveis e reutilizáveis, sem conhecimento da Bíblia,
-  banco ou plataforma. `EmptyState` é a primeira; botões/campos/painéis virão conforme uso real.
-- `features/*/ui`: composição específica do domínio. Seletores bíblicos e itens de
-  citação pertencem às funcionalidades; não transformar tudo em componente genérico.
-- `app`: layout global, entrada e composição. Estilos globais não devem conter regras
-  específicas de todos os módulos.
-- Contratos de componentes devem ter props claras, estados explícitos e eventos
-  sem efeitos ocultos. Preferir HTML nativo antes de recriar controles com ARIA.
-- Implementar estados pertinentes: carregando, vazio, erro, sucesso, foco e desabilitado.
-  Mensagens de falha devem dizer o ocorrido e o próximo passo disponível.
+## Corner radius
 
-## Leitura, acessibilidade e adaptação
+| Only for | Element | Radius |
+| --- | --- | --- |
+|  | Controls and proof panels | 4px |
+|  | Media frames | 2px |
+|  | Product emblem face | 32px |
+|  | Product emblem rim | 40px |
+| compact multi-product directories | Directory interface | 6px |
 
-- Navegação completa por teclado, ordem de foco coerente, foco visível e link de salto
-  ao conteúdo. Diálogos futuros devem gerenciar foco e permitir fechamento previsível.
-- Usar hierarquia de títulos, labels visíveis e nomes acessíveis nos ícones de ação.
-  Não depender apenas de cor, hover, gestos escondidos ou tooltip para explicar ações.
-- Como objetivo, atender WCAG 2.2 AA: contraste mínimo de texto comum 4,5:1 e texto
-  grande 3:1. Verificar os estados e temas efetivamente implementados.
-- Meta do projeto para alvos de toque principais: pelo menos 44 × 44 CSS px com
-  espaçamento adequado. É uma escolha de conforto; o critério AA de tamanho mínimo
-  da WCAG 2.2 usa 24 CSS px e prevê exceções.
-- Usar unidades relativas e permitir ampliação do texto/refluxo. A largura de leitura
-  provisória é 65ch; não fixar alturas que cortem versos ou conteúdo traduzido.
-- Preservar acentos e sinais dos idiomas originais. Preparar `lang`, `dir` e propriedades
-  CSS lógicas para hebraico/aramaico RTL; referências e números podem exigir isolamento bidi.
-  Fontes necessárias devem funcionar offline e ter licença de distribuição verificada.
-- Leitura palavra a palavra apresentará palavras inteiras do texto bíblico; controles
-  e retorno ao contexto serão definidos na T07. Não implementar avanço letra a letra.
-- Respeitar `prefers-reduced-motion`; evitar movimento contínuo e reprodução automática.
-  Carregamento e processamento não devem bloquear seleção ou navegação do texto.
+## Surfaces and depth
 
-## Componentes futuros de conteúdo
+### Shadows
 
-Quando essas funcionalidades entrarem em desenvolvimento:
+| Name | Value | Use |
+| --- | --- | --- |
+| Primary lower edge | `inset 0px -2px 0px 0px #053794, 0px 1px 3px 0px #e6effe` | Blue conversion controls. |
+| Secondary lower edge | `inset 0px -2px 0px 0px rgba(111,123,144,0.1)` | Pale secondary controls. |
+| Proof offset | `6px 6px 0px 0px rgba(7,77,207,0.04)` | Metrics panel; emphasized quotations reverse the offset to -6px -6px with alpha 0.06. |
 
-- Materiais relacionados mostram passagem, trecho/tempo e origem. Repetições legítimas
-  continuam acessíveis; agrupamento visual não pode apagar ocorrências.
-- Conforme a [categorização confirmada em 12/11/2026](docs/categorizacao-materiais.md),
-  abrir em Todos, agrupar por material/contexto e apresentar explicações antes de
-  menções breves. Oferecer filtros de Explicações e aplicações, Menções breves,
-  Relatos e testemunhos e Relacionados; Leituras bíblicas não é um filtro próprio.
-- Abrir a fala contínua completa resolvida da faixa VTT, com marcações para relatos,
-  referências internas e retomadas. A mesma faixa fornece a transcrição sincronizada.
-  Destacar a passagem consultada e recolher as demais em uma área expansível.
-- Relacionados distingue referências de apoio de correspondências candidatas,
-  somente quando sustentadas pela transcrição. Inferência não aparece como endereço
-  pronunciado ou citação confirmada. Relatos permanecem no contexto de aprendizagem.
-- Conferência de referência é uma ação discreta, acessível e opcional; permitir
-  aprovar, indicar que não corresponde e rever/desfazer. Mostrar “Aprovado por você”
-  como feedback pessoal do vínculo, sem avaliar a interpretação ou alterar a fonte.
-- O player mostra citações atuais e próximas com base em dados registrados. Associação
-  do professor ao material não atribui automaticamente uma fala a ele.
-- Hubs de professor/tema usam os mesmos vínculos e contagens de materiais distintos.
-- Seleção de legendas informa idioma e origem: publicada, automática e, quando houver,
-  tradução automática identificada separadamente.
-- Comparação apresenta versões/fontes de forma legível e deixa a avaliação ao usuário.
-- Impressão futura deve ter estilos próprios: texto legível, referências e créditos,
-  quebras de página cuidadosas e controles de navegação removidos da saída impressa.
+### Surfaces
 
-## Desempenho e revisão
+#### Editorial canvas · level 0
 
-Carregar conteúdo conforme necessário; listas grandes serão paginadas ou virtualizadas
-quando medições justificarem. Evitar animações ociosas, polling, filtros pesados por
-tecla e renderização integral do acervo. Tema escuro sozinho não garante economia de bateria.
+**Use:** Default marketing background in both appearance modes.
 
-Em cada incremento visual, revisar teclado, foco, contraste, ampliação e estados;
-testar no Fedora 44 por incremento; a validação do APK no Galaxy A20 fica na etapa final do plano.
-Essas diretrizes não significam certificação de acessibilidade ou medição já realizada.
+**CSS:** `background: var(--color-canvas)` — resolves to `#1c1c1c` in dark mode and `#f4f4f2` in white mode.
 
-Referências: [contraste WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
-e [tamanho de alvo WCAG](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html).
+**Observed:** Dark mode uses a warm charcoal, never pure black. White mode uses the original pale paper, never pure white. A subtle neutral grain keeps either canvas from feeling digitally flat.
+
+**Transfer:** Add a seamless neutral noise overlay at opacity 0.03, repeating at 180px, below all content. Preserve the same editorial texture when switching modes.
+
+#### Cool opening wash · level 0
+
+**Use:** A gentle atmosphere within the opening frame.
+
+**CSS:** White mode: `linear-gradient(to bottom, rgba(219,234,254,0.3) 0%, transparent 100%)`. Dark mode: `linear-gradient(to bottom, rgba(37,41,50,0.85) 0%, transparent 100%)`.
+
+**Observed:** The pale cool tint dissolves into the paper, leaving the centered copy crisp.
+
+**Transfer:** Use a faint cool wash rather than a vivid gradient background.
+
+#### Ruled cell · level 0
+
+**Use:** Chapter headers, features, resource rows and proof matrices.
+
+**CSS:** `border-bottom: 1px solid var(--color-rule)`
+
+**Observed:** Adjacent cells share borders; some columns add a right rule. No raised-card silhouette is needed.
+
+**Transfer:** Treat sections as subdivisions of one continuous document.
+
+#### Proof paper · level 1
+
+**Use:** A quantitative proof panel.
+
+**CSS:** `background: var(--color-surface); border: 1px solid var(--color-rule); border-radius: 4px; box-shadow: 6px 6px 0px 0px rgba(7,77,207,0.04)`
+
+**Observed:** A lightly raised sheet—`#252525` on charcoal or `#fbfbfa` on pale paper—with a hard, almost printed offset edge.
+
+**Transfer:** Use for one important chart or similarly concrete proof artifact.
+
+#### Cobalt closing field · level 0
+
+**Use:** The full-width ending of the default marketing page.
+
+**CSS:** `background: #1348dc; color: #e1e3e7`
+
+**Observed:** Column rules become white at 10% opacity; lower hatching and grain retain the drafting-sheet character.
+
+**Transfer:** Concentrate the strongest color here rather than tinting every preceding section.
+
+#### Directory paper · level 0
+
+**Only for:** compact multi-product directories
+
+**Use:** Alternative condensed directory treatment.
+
+**CSS:** `background: #eee7e7`
+
+**Observed:** Rose-gray paper, a continuous thin frame and tightly stacked product strips.
+
+**Transfer:** Use for a small product family or organization index, not the default full landing page.
+
+## Components
+
+### Sticky navigation
+
+**Use:** Compact global orientation and conversion.
+
+**CSS:** `height: 57px; position: sticky; top: 0px; background: var(--color-canvas); color: var(--color-ink); border-bottom: 1px solid var(--color-rule); z-index: 100`
+
+**Text style:** `control` — writer 400 · 14px/20px · tracking -0.025em
+
+**Observed:** Small wordmark at left, text destinations and two dropdown labels, then utility search, sign-up and a blue action at right. Key hints are tiny bordered squares; navigation actions are 32px tall.
+
+**States:** Declared: hover pale neutral fill on navigation actions; focus-visible 3px rgba(9,78,206,0.5) outline with 2px offset; active scale 0.99.
+
+**Transfer:** Keep the navigation compact enough to preserve the shallow opening stage.
+
+### Primary button
+
+**Use:** Main conversion action.
+
+**CSS:** `display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0px 6px 0px 10px; border: 1px solid transparent; border-radius: 4px; background: #1348dc; color: #ffffff; box-shadow: inset 0px -2px 0px 0px #053794, 0px 1px 3px 0px #e6effe`
+
+**Text style:** `control` — writer 400 · 14px/20px · tracking -0.025em
+
+**Observed:** A small leading action icon and a trailing boxed single-letter hint bracket the label. Header variant is 32px high; plan actions stretch to the inner card width.
+
+**States:** Declared: hover background #0640ac and box-shadow none; focus-visible 3px rgba(9,78,206,0.5) outline with 2px offset; active scale 0.99 and box-shadow none.
+
+### Secondary button
+
+**Use:** Alternate conversion or deeper capability action.
+
+**CSS:** `display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0px 6px 0px 10px; border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0px -2px 0px 0px rgba(111,123,144,0.1)`
+
+**Text style:** `control` — writer 400 · 14px/20px · tracking -0.025em
+
+**Observed:** Pairs horizontally with the Primary button at an 8px gap. Alternate chapter links use a trailing chevron instead of a boxed shortcut.
+
+**States:** Declared: hover pale neutral fill and box-shadow none; focus-visible 3px rgba(9,78,206,0.5) outline with 2px offset; active scale 0.99.
+
+### Editorial text link
+
+**Use:** Read-more links and light inline calls to action.
+
+**CSS:** `color: #1348dc; text-decoration-line: underline; text-decoration-color: rgba(19,72,220,0.2)`
+
+**Text style:** `link` — writer 400 · 14px/20px
+
+**Observed:** Usually a short action phrase ending in a text arrow, with no filled surface.
+
+**States:** Declared: hover underline color at 80% blue; focus-visible 3px rgba(9,78,206,0.5) outline with 2px offset.
+
+### Capability selector row
+
+**Use:** Switch between related product demonstrations.
+
+**CSS:** `display: flex; flex-direction: column; padding: 12px 48px; gap: 12px; border-bottom: 1px solid var(--color-rule); text-align: left`
+
+**Text style:** `link` — writer 400 · 14px/20px
+
+**Observed:** Collapsed rows are about 45px tall with a small plus. The expanded row replaces the compact label with a serif title, a paragraph and an Editorial text link, opposite a large demonstration.
+
+**Transfer:** Keep the active explanation visible and substantial; inactive choices remain slim ruled rows.
+
+### Highlighted quotation
+
+**Use:** Make one authentic proof statement stand out within a matrix.
+
+**CSS:** `display: flex; flex-direction: column; padding: 16px; gap: 32px; border: 1px solid rgba(190,219,255,0.8); border-radius: 2px 2px 0px 2px; background: linear-gradient(to bottom, rgba(190,219,255,0.05), rgba(239,246,255,0.1)); box-shadow: -6px -6px 0px 0px rgba(7,77,207,0.06)`
+
+**Text style:** `control` — writer 400 · 14px/20px · tracking -0.025em
+
+**Observed:** A compact quote above a bottom-aligned 32px portrait, serif author name and small credential. Other quotes are plain cells sharing hairline separators; selected phrases can have a pale blue text highlight.
+
+**Transfer:** Use the offset treatment on one cell rather than converting the entire matrix into elevated cards.
+
+### Metrics sheet
+
+**Use:** Quantitative product proof.
+
+**CSS:** `padding: 10px 10px 0px; margin: 48px; background: var(--color-surface); border: 1px solid var(--color-rule); border-radius: 4px; box-shadow: 6px 6px 0px 0px rgba(7,77,207,0.04)`
+
+**Observed:** A broad 1024px sheet contains small range selectors at the upper right, fine chart gridlines, restrained colored lines and a tiny centered legend. It is a working chart, not an infographic poster.
+
+**Transfer:** Substitute meaningful evidence with clearly labelled axes and similarly restrained visual weight.
+
+### Footer column
+
+**Use:** Dense yet orderly destination lists on the closing field.
+
+**CSS:** `display: flex; flex-direction: column; gap: 16px; padding: 24px 16px; border-right: 1px solid rgba(255,255,255,0.1)`
+
+**Text style:** `footer-heading` — plexSerif 400 · 15.2px/1.1
+
+**Observed:** Four destination columns follow a company/legal area spanning two grid tracks. Lists use 14px links with 12px gaps, silver text and faint underlines. The full grid has six tracks and 24px gutters.
+
+**States:** Declared: hover link underline becomes white; focus-visible 3px rgba(255,255,255,0.5) outline with 2px offset.
+
+### Plan card
+
+**Only for:** pricing pages
+
+**Use:** Comparable purchase options.
+
+**CSS:** `display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--color-rule); border-radius: 4px`
+
+**Text style:** `plan-label` — ui-monospace 400 · 13px/1.5 · tracking 0.025em · uppercase
+
+**Observed:** Plan label, serif blue price and small baseline-aligned billing unit, brief summary, checkmarked benefits, then a bottom-aligned full-width action. Three 320px by 465px cards sit 32px apart. The recommended middle panel receives a pale blue gradient, blue-tinted edge and a 6px lower-right offset; its action is solid blue, the entry plan uses Secondary button and the business plan a pale blue action.
+
+**Transfer:** Use genuine comparable features and anchor all actions on one horizontal line.
+
+### Editorial sidebar item
+
+**Only for:** editorial company pages
+
+**Use:** Persistent local orientation next to long-form content.
+
+**CSS:** `padding: 4px 16px; border-left: 1px solid rgba(19,72,220,0.5); background: rgba(19,72,220,0.05); color: #1348dc`
+
+**Text style:** `link` — writer 400 · 14px/20px
+
+**Observed:** Selected item is a shallow 28px strip in a 224px rail under a tiny uppercase organization label. Other items lose the blue wash and left rule.
+
+**States:** Declared: focus-visible 3px rgba(9,78,206,0.5) outline with -4px offset.
+
+## Imagery and graphics
+
+### Generated technical foreground art
+
+**Use:** Primary narrative illustration in editorial slides and carousels.
+
+**Format:** Transparent PNG with a clean alpha channel. Keep each generated subject in its own project asset; do not flatten it together with the slide background.
+
+**Style:** Premium technical-editorial illustration built from bold cobalt geometric planes, deep navy internal shadows, precise pale blueprint contours and sparse diagonal hatching. Shapes should feel solid, engineered and archival rather than cartoonish, painterly or photorealistic.
+
+**Palette:** Instrument blue `#1348dc`, electric blue accents around `#4d7cff`, deep navy-charcoal facets and restrained pale blue-white contour lines. On a saturated cobalt field, reverse the hierarchy toward pale blue-white planes with navy facets.
+
+**Layering:** Build the composition in three independent layers:
+
+1. Code-native background: dotted field or square technical grid, construction circles and a subtle blue radial wash over the active canvas.
+2. Generated transparent PNG: subject only, with no background, frame, labels, grid, letters or numbers.
+3. Code-native foreground: callout lines, nodes, measurements, captions and scripture references.
+
+**Atmosphere:** Add blue depth with a restrained CSS radial gradient behind the PNG, usually a low-opacity blue wash dissolving into the canvas. The wash may support the silhouette but must not become a bright halo or obscure the grid.
+
+**Transfer:** Preserve the same solid geometry, contour weight and internal hatching across people, natural forms, environments and abstract symbols. Generate one isolated subject per asset so its scale and position remain adjustable in the layout.
+
+### Drafting-sheet framework
+
+**Use:** Signature structure across the whole landing page.
+
+**Observed:** Thin solid and dashed vertical rails continue through section boundaries. Small outlined canvas-colored diamonds mark their intersections. Fine square grids appear around key conversion areas; neutral grain softens every plane.
+
+**Transfer:** Preserve the rails, nodes and textured canvas even when the product has no visual assets.
+
+**Build:** Draw a `1px solid var(--color-rule)` border around the centered content span. Extend rails into the margins with 1px lines; use `repeating-linear-gradient(var(--color-rule) 0 4px, transparent 4px 8px)` for dashed portions. Place 6px squares filled with `var(--color-canvas)` and outlined with `var(--color-rule)`, rotated 45deg, over intersections. Add a separate low-opacity neutral SVG turbulence layer at 0.03 opacity, tiled at 180px. For graph paper, overlay two perpendicular repeating 1px blue-gray lines at roughly 10px intervals and fade them toward the text.
+
+### Numeric opening atmosphere
+
+**Use:** Signature background detail behind the centered promise.
+
+**Observed:** Tiny low-contrast blue-gray numerals are scattered in loose vertical runs, concentrated below and around the copy; some are softly blurred. They never compete with the serif title.
+
+**Transfer:** Use sparse numeric or short data-like markings related to the new product, remaining decorative rather than conveying essential information.
+
+**Build:** Place a noninteractive SVG behind the text with small 8px–11px mono numerals. Distribute them in irregular columns, sparse at the top and denser near the lower edge. Vary blue opacity around 0.03–0.12 and apply a light blur to some groups. Keep the central text area largely clear over the Cool opening wash.
+
+### Interface demonstrations
+
+**Use:** Primary visual proof inside capability chapters.
+
+**Observed:** Dark code/editor interfaces with muted syntax color occupy more area than the adjacent explanation. A large split demonstration is about 618px by 348px inside a 652px-wide stage; the broad demonstration is 1070px by 602px. Cool translucent blocks, faint dotted material and occasional greenish top-edge light frame the interfaces. Corners remain 2px rather than pill-like.
+
+**Transfer:** Show a real task, selected state and enough detail to communicate work. If no interface exists, make a coherent static workflow illustration with a dark slate working area and restrained colored annotations; do not substitute unrelated abstract 3D art.
+
+### Product emblem object
+
+**Use:** A tactile anchor in the closing conversion stage.
+
+**Observed:** A 144px dark rounded-square face sits in a 160px white rim, with 32px inner and 40px outer corners, faint grain, a fine edge and soft downward shadow. A white line emblem sits centrally.
+
+**Transfer:** Use the new product's simple symbol, or create an original geometric monogram. This object supplies the conversion stage's visual anchor even without product photography.
+
+**Build:** Make a 160px square with an 8px translucent-white border, 40px outer radius and a soft low-opacity gray shadow below. Inset a dark face with 32px radius and a thin gray edge. Add subtle noise and a tiny cool radial sheen toward the lower-right edge; center a white outlined geometric symbol.
+
+### Hatched closing foundation
+
+**Use:** Signature lower region of the blue closing field.
+
+**Observed:** A broad rectangular diagonal hatch texture lies under the navigation columns, stretching across the central frame. The construction rails continue through the blue.
+
+**Transfer:** Finish the closing field with texture and structure rather than adding another oversized marketing headline.
+
+**Build:** Below the columns, add a 1px rgba(255,255,255,0.1) top border and a repeating-linear-gradient at 135deg with 1px rgba(255,255,255,0.1) strokes alternating with 3px transparent gaps. Fade the hatch slightly toward the bottom; continue vertical rails in white at 0.14 opacity.
+
+### Directory product medallions
+
+**Only for:** compact multi-product directories
+
+**Use:** Distinguish a small family of products.
+
+**Observed:** 144px square blue and red tiles show pale dimensional line emblems on fine gridded or diagonally hatched backgrounds. They sit flush beside ruled text-and-action strips above one broad light product interface.
+
+**Transfer:** Give each product one restrained accent identity and a related geometric emblem, retaining the small square tile and tight alignment.
+
+### Icons
+
+**Observed:** Most marketing action icons are 14px outline SVGs with 2px rounded strokes; small chevrons and utility icons are 10px–12px. Icons sit before action labels, while chevrons, plus signs and boxed key hints sit after them.
+
+**Transfer:** Choose simple technical outline icons that inherit the text color. Avoid oversized decorative icon badges; retain the 6px action gap.
+
+## Section recipes
+
+How recurring sections are built.
+
+### First screen: Shallow promise stage
+
+**Observed:** The first screen starts with Sticky navigation, then a 350px-high framed opening. Paper grain, Cool opening wash and Numeric opening atmosphere sit behind the centered display title; the title is a single modest blue line, not a giant word sculpture. A two-line support paragraph stays within 550px, followed after 28px by Primary button and Secondary button at an 8px gap, with a text link 20px below. Opening vertical padding is 72px. Within the first 900px, the entire opening and the next chapter's 48px-inset heading pair are visible, followed by the active Capability selector row and much of a dark product demonstration. The demonstration's lower edge and later proof chapters continue below the fold.
+
+**Transfer:** Give a different product a specific short promise, one supporting sentence and two genuinely different actions. Use Numeric opening atmosphere and a convincing static Interface demonstration if no finished media exists. Pricing opens with a shorter 198px title band and proceeds into plan comparison; editorial pages open with a left rail and a 32px title over prose; compact directories use the warm paper variant and a short organization masthead.
+
+**Avoid:** Do not make a viewport-height hero, a 72px sans-serif slogan, or a giant floating product mockup above the first chapter.
+
+**Text style:** `display` — plexSerif 390 · 32px/1.2
+
+### Chapter heading pair
+
+**Observed:** A Ruled cell header uses 48px padding, a 25.6px serif heading and an 8px gap to 16px lead copy, generally constrained to 512px. An optional 11px uppercase mono eyebrow precedes it; a Secondary button aligns on the right. Centered variants introduce broad demonstrations.
+
+**Transfer:** Organize capability chapters by user outcome, with a short explanation and a single route deeper.
+
+**Text style:** `heading` — plexSerif 390 · 25.6px/1.25
+
+### Split demonstration chapter
+
+**Observed:** Below Chapter heading pair, a twelve-track layout gives five tracks to the Capability selector row stack and seven to Interface demonstrations. The expanded description has a serif subhead and text link; the large dark working scene supplies the contrast.
+
+**Transfer:** Group related workflows in one chapter; align the active explanation with the matching work scene.
+
+### Ruled proof matrix
+
+**Observed:** A centered serif heading introduces a 1024px-wide three-column, two-row quotation matrix. Shared hairlines replace gutters; one Highlighted quotation has a cool offset border and selective blue text marking. Portrait and author details sit low in each cell.
+
+**Transfer:** Use fewer cells when fewer authentic quotations are available, retaining a contiguous ruled layout and one emphasized voice.
+
+### Measured proof chapter
+
+**Observed:** Chapter heading pair sits above Metrics sheet with 48px external insets. The chart's range controls occupy its upper right; fine axes and modest labels keep the graphic utilitarian.
+
+**Transfer:** Show a verifiable performance, usage or outcome measure rather than decorative rising curves.
+
+### Capability ledger
+
+**Observed:** Three flush columns of Ruled cells use serif card-title labels and 13px explanatory text. The first row includes small dark interface details in dashed outer frames; a second row is text and blue links. Borders tie the whole grid together.
+
+**Transfer:** Mix illustrated capabilities with concise supporting principles without giving every cell its own raised card.
+
+### Working activity and resources
+
+**Observed:** A section introduction is paired with four small inline-stat cells in a two-by-two block. Below it, compact 53px ruled activity rows show a small avatar, update title, author and date metadata. Resource chapters combine three summary cells with full-width 49px title-description-link rows.
+
+**Transfer:** Use a real release history, customer outcomes or a comparable living proof stream. Keep counts at 14px instead of turning them into display typography.
+
+### Conversion object and blue ending
+
+**Observed:** A 450px-high graph-paper stage centers Product emblem object above a blue 25.6px title, a short support line and paired actions. It meets Cobalt closing field directly. Footer column lists occupy the upper part of the 632px field, with Hatched closing foundation below. Editorial company pages enter the same blue ending directly after their final proof table.
+
+**Transfer:** Preserve the tactile symbol, paired action and strong blue ending on a default product landing page. The object and hatch are the memorable punctuation; adapt their placement to the story rather than repeating a fixed section count.
+
+### Plan comparison and open answers
+
+**Only for:** pricing pages
+
+**Observed:** A short centered introduction is followed by a muted partner-logo strip and three Plan cards. Answers remain expanded in a centered 672px reading column: 21.6px serif questions, 12px gap to 16px/26px paragraphs and 32px before the next question. A compact business banner precedes the standard conversion object and blue ending.
+
+**Transfer:** Explain the purchasing model honestly and leave substantial answers readable without interaction.
+
+**Text style:** `question` — plexSerif 380 · 21.6px/1.3 · tracking 0.005em
+
+### Editorial rail and proof table
+
+**Only for:** editorial company pages
+
+**Observed:** A 224px local navigation rail stands to the left of a 720px reading column. A blue display title leads into 16px/26px prose, separated from a sequence of black serif principles by a rule. The ending includes a bordered partner table with tiny uppercase group bars and logo cells, then the blue footer without an extra conversion stage.
+
+**Transfer:** Use for mission, philosophy or technical position essays. Close with an appropriately grouped evidence table rather than forcing a sales pitch.
+
+### Condensed directory ending
+
+**Only for:** compact multi-product directories
+
+**Observed:** A 1024px rose-paper frame contains a 138px masthead, two product strips, a large light interface, a 77px three-cell related-tools strip and a 57px centered footer of tiny text links with dot separators.
+
+**Transfer:** Use this smaller, denser variant for an organization or multi-product index; retain the three-cell cross-link strip and simple final text row rather than importing the large blue ending.
+
+## Page flow
+
+**Storyline:** specific promise → working demonstration → credible proof → capability detail → deeper resources → conversion punctuation and structured closing
+
+### Flagship product landing page
+
+1. **Promise** — Shallow centered title stage with paired actions and a faint technical atmosphere.
+2. **Product demonstration** — A split active-capability explanation and dark working scene.
+3. **Social and quantitative proof** — Ruled quotations followed by a chart sheet.
+4. **Capability chapters** — A wide demonstration and a contiguous three-column capability ledger.
+5. **Living proof and deeper resources** — Small activity counts, release rows, reading cells and resource links.
+6. **Closing call** — Tactile product emblem, short promise, paired controls and the blue destination field.
+
+**Transfer:** Let real product work lead the story, and use structured proof to earn the final conversion.
+
+### Purchase decision page
+
+1. **Promise** — Short centered introduction followed by understated partner marks.
+2. **Pricing** — Three equal-height plan cards, with the middle one lightly offset and blue-accented.
+3. **Objection handling** — Long expanded answers in a narrow reading column.
+4. **Segment-specific conversion** — A compact ruled business banner.
+5. **Closing call** — Standard emblem conversion stage and blue footer.
+
+**Transfer:** Keep comparisons compact, but allow the explanation below to be as long as the purchasing model needs.
+
+### Company philosophy or editorial page
+
+1. **Position** — A local navigation rail beside a blue title and introductory prose.
+2. **Principles** — Black serif statements followed by practical explanatory paragraphs.
+3. **Credibility** — A grouped partner table with ruled logo cells.
+4. **Closing orientation** — Direct transition into the blue footer.
+
+**Transfer:** Use a reading-led structure and concrete beliefs; reserve the final section for relevant credibility.
+
+### Compact organization and product directory
+
+1. **Identity** — A modest serif organization masthead with an italic support sentence.
+2. **Product choice** — Two compact emblem-and-description strips with paired actions.
+3. **Product demonstration** — One broad detailed light interface.
+4. **Related ecosystem** — Three flush ruled cross-link cells.
+5. **Closing orientation** — Centered tiny company and utility links on the same warm paper.
+
+**Transfer:** Offer quick orientation between a small number of products rather than stretching this pattern into a long campaign.
+
+## Writing
+
+Direct, literate and technically credible, with confidence grounded in how the product works. Warmth comes through practical benefits and candid explanations rather than inflated enthusiasm.
+
+**Do not copy:** Do not reuse the brand name, logos, proprietary product names, customer names or quotations, partner marks, pricing, performance claims, dates or activity counts. The source phrases illustrate cadence only; write original claims supported by the new product.
+
+- **Addressing the reader:** Use you and your for the reader's work, we for a team explaining its choices, and the product name for factual capability statements.
+- **Rhythm:** Headlines are usually short sentence-case phrases. Support is one concrete sentence, often split into two balanced lines. Longer answers use plain paragraphs and occasional candid qualifications rather than bullet-heavy sales copy.
+
+| Role | Pattern | Typical length | Examples of the pattern |
+| --- | --- | --- | --- |
+| Opening promise | Name the activity and a distinctive quality of the experience. | 4–7 words | “AI coding at native speed”<br>“Build better with [Brand]” |
+| Capability title | Use active verbs or an outcome followed by a concrete mechanism. | 4–8 words | “Delegate, review, and extend your flow”<br>“Code faster with edit predictions” |
+| Support | Explain what happens in the user's workflow, with concrete actions. | 15–28 words | “Hand off tasks to your favorite agent, follow it along in real-time, and easily review its changes.” |
+| Action | A literal verb and destination; use arrows for reading links. | 2–5 words | “Download now”<br>“View Full Metrics”<br>“Read Post →” |
+| Principle | State a clear belief and explain the daily consequences. | 4–8 words for the title | “Your editor should disappear”<br>“Conversations should happen close to code” |
+| Answer heading | Ask the actual buyer's question, without disguising the trade-off. | 7–12 words | “Is there a minimum seat count for Business?” |
+
+**Words and phrasing to use:** native speed; real-time; full control; your flow; bring your own; open; review; connect; learn; built in public
+
+**Avoid:** revolutionary; game-changing; unlock limitless potential; magic; superlatives without a mechanism
+
+**Rules:**
+
+- Pair each benefit with an observable operation or implementation detail.
+- Prefer a simple imperative in actions over a clever branded verb.
+- State restrictions and alternatives plainly in purchase explanations.
+- Keep headings in sentence case; uppercase belongs to tiny category and plan labels.
+
+## Do's and Don'ts
+
+### Do
+
+- Keep the default opening title at 32px/1.2 and interior titles at 25.6px/1.25.
+- Carry 1px construction rules and intersection nodes across section boundaries.
+- Use 48px desktop chapter insets around compact text, not oversized typography.
+- Pair 36px blue and translucent controls with 4px corners and an 8px gap.
+- Frame real working interfaces with 2px edges and low-intensity cool light.
+- Use 6px hard-offset proof shadows instead of a blurred elevation stack.
+- Maintain the pale reading canvas and concentrate full saturation in the closing field.
+- Set technical eyebrows at 11px/1.5 with 0.05em tracking.
+
+### Don't
+
+- Do not turn 4px control corners into 24px pills; the controls should feel like instrument keys.
+- Do not replace the serif title face with bold geometric sans-serif.
+- Do not style every feature as a separate floating white tile with a deep shadow.
+- Do not enlarge 14px activity counts into 80px statistic posters.
+- Do not use the red directory accent as a second full-page marketing theme.
+- Do not apply the directory's italic summaries to ordinary landing-page lead copy.
+- Do not make the blue footer a flat unstructured rectangle; retain column rules and the hatch foundation.
+- Do not introduce large lifestyle portraits where the working interface should carry the visual proof.
+
+## Motion and responsive
+
+### Motion
+
+**Observed:**
+
+- Declared control interactions include scale 0.99 on active and removal of inset shadows on hover or active for raised actions.
+- Declared transitions include all 70ms ease and transform-related changes over 0.1s or 0.15s with cubic-bezier(.4,0,.2,1). No active animation was matched to the marketing elements.
+
+**Transfer:**
+
+- Keep pressed-control feedback small and immediate; maintain the instrument-like edge removal rather than introducing springy button motion.
+- Keep decorative numeric atmosphere behind content and independent of reading order.
+
+**Unknown:**
+
+- The numeric canvas animation behavior and timing are not established.
+- Scroll reveal timing and runtime use of the available keyframes are unknown.
+
+### Responsive
+
+**Observed:**
+
+- Declared width breakpoints include 639px, 640px, 768px, 820px, 1024px, 1280px and 1536px.
+- Layout classes declare stacked actions before the large breakpoint, one-column quote and plan grids before their desktop expansion, and 16px padding before 48px desktop insets.
+- Footer declares one column, then four columns at the medium breakpoint, then six tracks at the large breakpoint.
+
+**Transfer:**
+
+- On narrow screens preserve the shallow title hierarchy, compact controls and ruled-document logic while stacking text and demonstrations.
+- Move the editorial local navigation above the prose; keep its selected strip rather than shrinking the reading column beside a fixed rail.
+- Let the emblem remain the closing stage's anchor while the paired actions stack.
+
+**Unknown:**
+
+- Exact rendered narrow-screen navigation behavior, rail visibility and media cropping are not established.
+
+## How to use this guide
+
+1. Start from the Essentials and the first-screen recipe; where the guide offers variants, use the default named for a new marketing page.
+2. Plan the page before building: map your content onto the section recipes and page flow, then check the plan against the Do's and Don'ts.
+3. Build with the tokens and component specs; recreate signature graphics with their build recipes instead of generic decoration, and use the named font substitutes if a font is unavailable.
+4. Render the page at desktop and mobile widths, compare it with the Essentials and the Don'ts, and fix the differences before you finish.

@@ -174,12 +174,22 @@ pub fn migrate(conn: &mut Connection) -> PackageResult<()> {
             tx.execute_batch(include_str!("../migrations/0001_reader.sql"))?;
             tx.pragma_update(None, "user_version", 1)?;
         }
-        1..=3 => {}
+        1..=5 => {}
         _ => return Err("A versão do banco local é incompatível".into()),
     }
     if version < 3 {
         tx.execute_batch(include_str!("../migrations/0003_published_editions.sql"))?;
         tx.pragma_update(None, "user_version", 3)?;
+    }
+    if version < 4 {
+        tx.execute_batch(include_str!("../migrations/0004_material_consultation.sql"))?;
+        tx.pragma_update(None, "user_version", 4)?;
+    }
+    if version < 5 {
+        tx.execute_batch(include_str!(
+            "../migrations/0005_remove_material_topics.sql"
+        ))?;
+        tx.pragma_update(None, "user_version", 5)?;
     }
     tx.commit()?;
     Ok(())

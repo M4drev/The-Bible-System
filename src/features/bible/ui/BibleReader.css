@@ -40,6 +40,29 @@
   margin-inline: auto;
   padding: var(--space-5);
 }
+.bible-panel { min-inline-size: 0; block-size: 100%; }
+.bible-panel .app-main { max-inline-size: none; padding: 1rem 1.25rem; block-size: 100%; }
+.bible-panel .reader-pane-content { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; overflow: auto; }
+.bible-panel .reader-pane-content > :is(header, fieldset, form, nav) { flex-shrink: 0; }
+.bible-panel .reader-layout, .bible-panel .reader-search-results { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; margin-block-start: .5rem; scrollbar-width: thin; }
+.bible-panel .reader-layout { display: block; overflow: hidden; min-block-size: 12rem; }
+.bible-panel .reader-search-results { min-block-size: 12rem; }
+.bible-panel .reader-layout > .reading { padding-inline-end: 24px; }
+.bible-panel .reader-layout > :is(.reading, .materials) { block-size: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.bible-content-tabs { display: flex; gap: .5rem; border-block-end: 1px solid var(--color-rule); }
+.bible-content-tabs button { border: 0 !important; border-block-end: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important; font-size: .75rem !important; }
+.bible-content-tabs [aria-pressed=true] { border-block-end-color: var(--color-blue) !important; color: var(--color-link) !important; }
+.bible-panel .reader-header { align-items: center; margin-block-end: .75rem; padding-block-end: .65rem; }
+.bible-panel .reader-header h1 { font-family: var(--font-family-heading); font-weight: 400; }
+.bible-panel .offline-status { font-size: .625rem; border: 1px solid var(--color-rule); background: transparent; color: var(--color-muted); padding: .15rem .4rem; border-radius: 2px; }
+.bible-panel .reading-header h2 { font-weight: 400; }
+.bible-panel .reader-layout { grid-template-columns: minmax(0, 1fr); }
+.bible-panel .materials { margin: 0; padding: .75rem 1rem; border-radius: 2px; }
+.bible-panel .reader-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bible-panel .app-main :is(button, input, select) { font-size: .8125rem; }
+.bible-panel .app-main button.primary { background: var(--color-blue); color: #fff; border-color: var(--color-blue); }
+@container study-panel (min-width: 1000px) { .bible-panel .reader-layout { grid-template-columns: minmax(0, 1fr) minmax(14rem, .42fr); }.bible-panel .reader-selectors { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(5rem, .6fr); } }
+@container study-panel (max-width: 390px) { .bible-panel .app-main { padding: .75rem; }.bible-panel .reader-header h1 { font-size: 1.1rem; }.bible-panel .reading-header h2 { font-size: 1.5rem; } }
 
 .reader-header, .reading-header, .reader-pagination {
   display: flex;
@@ -166,7 +189,7 @@
 @media (max-width: 56rem) {
   .app-shell, .reader-layout { grid-template-columns: minmax(0, 1fr); }
   .app-sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-4); gap: var(--space-2); }
-  .app-sidebar nav { display: flex; }
+  .app-sidebar nav { display: flex; flex-wrap: wrap; min-inline-size: 0; }
   .library-count { display: none; }
   .reader-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

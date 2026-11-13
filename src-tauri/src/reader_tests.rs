@@ -16,12 +16,12 @@ fn migrates_once_and_rejects_newer_schemas() {
         .pragma_query_value(None, "foreign_keys", |row| row.get(0))
         .unwrap();
     assert!(enabled);
-    db.pragma_update(None, "user_version", 4).unwrap();
+    db.pragma_update(None, "user_version", 6).unwrap();
     assert!(migrate(&mut db).is_err());
     let version: u32 = db
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 4);
+    assert_eq!(version, 6);
 }
 
 #[test]

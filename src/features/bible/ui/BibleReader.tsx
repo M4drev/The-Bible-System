@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import type { BibleRepository } from '../application/ports/BibleRepository';
-import type { PassageReference } from '../domain/passage';
+import type { DescriptiveAddress, PassageReference } from '../domain/passage';
+import type { ChapterRequest } from '../domain/edition';
 import { BibleLibraryEmpty } from './BibleLibraryEmpty';
 import { ReadingText } from './ReadingText';
 import { useBibleReader } from './useBibleReader';
@@ -17,43 +18,69 @@ function mappedLabel(reference: PassageReference): string {
   }
 }
 
-export function BibleReader({ repository }: { repository: BibleRepository }) {
-  const reader = useBibleReader(repository);
+export function BibleReader({ repository, address, materialView, materialsVisible = false, onMaterials, onBible, related, embedded = false, panelId = '', initialReading, onReadingChange }: {
+  repository: BibleRepository;
+  address?: DescriptiveAddress;
+  materialView?: ReactNode;
+  materialsVisible?: boolean;
+  onMaterials?(): void;
+  onBible?(): void;
+  related?(book: string, chapter: number, verse: string | null, returnToReading: () => void): ReactNode;
+  embedded?: boolean; panelId?: string;
+  initialReading?: ChapterRequest & { verse: string | null };
+  onReadingChange?(location: ChapterRequest & { verse: string | null }, title: string): void;
+}) {
+  const reader = useBibleReader(repository, address, initialReading);
   const { selection, reading, searchPage, busy } = reader;
   const [query, setQuery] = useState('');
+  const [paneView, setPaneView] = useState<{ address: DescriptiveAddress | undefined; mode: 'reading' | 'materials' }>({ address, mode: 'reading' });
+  const paneMode = paneView.address === address ? paneView.mode : 'reading';
+  const setPaneMode = (mode: 'reading' | 'materials') => setPaneView({ address, mode });
   const [materialsOpen, setMaterialsOpen] = useState(() => matchMedia('(min-width: 56rem)').matches);
   const searchField = useRef<HTMLInputElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const chapterHeading = useRef<HTMLHeadingElement>(null);
+  const readingArea = useRef<HTMLElement>(null);
   useEffect(() => {
+    if (reading && !reading.target && readingArea.current) readingArea.current.scrollTop = 0;
     if (reading?.focusHeading) chapterHeading.current?.focus();
   }, [reading]);
+  useEffect(() => {
+    if (reading) onReadingChange?.({ ...reading.location, verse: reading.target }, reading.content.bookTitle + ' ' + reading.content.sourceLabel + ' · ' + reading.edition.abbreviation);
+  }, [reading, onReadingChange]);
   const chapter = reading && selection?.edition.snapshot === reading.location.snapshot &&
     selection.canon === reading.location.canon && selection.bookId === reading.location.bookId ?
     reading.location.chapter : '';
   const reference = reading ? reading.content.bookTitle + ' ' + reading.content.sourceLabel : '';
   const result = searchPage?.result;
+  const linked = reading && related ? related(reading.content.sourceCode, reading.location.chapter, reading.target, () => {
+    setPaneMode('reading');
+  }) : <p>Nenhum material local relacionado a esta passagem.</p>;
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    setPaneMode('reading');
     reader.search(query);
   }
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main-content">Ir para o conteúdo</a>
-      <aside className="app-sidebar">
+    <div className={embedded ? 'bible-panel' : 'app-shell'}>
+      {!embedded && <a className="skip-link" href="#main-content">Ir para o conteúdo</a>}
+      {!embedded && <aside className="app-sidebar">
         <p className="app-name">The Bible System</p>
         <nav aria-label="Estudo">
-          <a href="#main-content" aria-current={!reader.showResults ? 'page' : undefined}
-            onClick={() => reader.setShowResults(false)}>Bíblia</a>
-          <button type="button" disabled={!selection?.canon} onClick={() => searchField.current?.focus()}>Buscar</button>
+          <a href="#main-content" aria-current={!materialsVisible && !reader.showResults ? 'page' : undefined}
+            onClick={() => { reader.setShowResults(false); onBible?.(); }}>Bíblia</a>
+          <button type="button" disabled={!selection?.canon} onClick={() => { onBible?.(); requestAnimationFrame(() => searchField.current?.focus()); }}>Buscar</button>
+          {onMaterials && <button type="button" aria-current={materialsVisible ? 'page' : undefined} onClick={onMaterials}>Materiais</button>}
         </nav>
         {reader.editions.length > 0 && (
           <p className="library-count">{reader.editions.length} {reader.editions.length === 1 ? 'edição local' : 'edições locais'}</p>
         )}
-      </aside>
-      <main id="main-content" className="app-main" tabIndex={-1}>
+      </aside>}
+      <div id={panelId + 'main-content'} className="app-main" tabIndex={-1}>
+        <div hidden={!materialsVisible}>{materialView}</div>
+        <div hidden={materialsVisible} className="reader-pane-content">
         <header className="reader-header">
           <h1>Bíblia</h1>
           {selection && <span className="offline-status">Disponível offline</span>}
@@ -115,8 +142,8 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
               </ul>
             )}
             <form className="reader-search" onSubmit={submit}>
-              <label className="visually-hidden" htmlFor="reader-search-query">Palavras para buscar</label>
-              <input id="reader-search-query" type="search" ref={searchField}
+              <label className="visually-hidden" htmlFor={panelId + 'reader-search-query'}>Palavras para buscar</label>
+              <input id={panelId + 'reader-search-query'} type="search" ref={searchField}
                 placeholder={'Buscar palavras na ' + selection.edition.abbreviation}
                 value={query} maxLength={200} disabled={!selection.canon}
                 onChange={(event) => setQuery(event.target.value)} />
@@ -130,8 +157,8 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
               }}>Voltar aos resultados da busca</button>
             )}
             {reader.showResults && (
-              <section aria-labelledby="search-results-title">
-                <h2 id="search-results-title" tabIndex={-1} ref={resultsHeading}>Resultados da busca</h2>
+              <section aria-labelledby={panelId + 'search-results-title'} className="reader-search-results">
+                <h2 id={panelId + 'search-results-title'} tabIndex={-1} ref={resultsHeading}>Resultados da busca</h2>
                 {reading && <button type="button" onClick={() => reader.setShowResults(false)}>Voltar à leitura</button>}
                 {result?.status === 'no_terms' && <p role="status">Digite ao menos uma palavra para buscar.</p>}
                 {result?.status === 'results' && (
@@ -166,12 +193,13 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
                 )}
               </section>
             )}
+            {!reader.showResults && reading && embedded && <nav className="bible-content-tabs" aria-label="Consultar passagem"><button type="button" aria-pressed={paneMode === 'reading'} onClick={() => setPaneMode('reading')}>Leitura</button><button type="button" aria-pressed={paneMode === 'materials'} onClick={() => setPaneMode('materials')}>Materiais relacionados ↗</button></nav>}
             {!reader.showResults && reading && (
               <div className="reader-layout">
-                <article aria-labelledby="chapter-title" className="reading">
+                <article ref={readingArea} aria-labelledby={panelId + 'chapter-title'} className="reading" hidden={embedded && paneMode !== 'reading'}>
                   <header className="reading-header">
                     <div>
-                      <h2 id="chapter-title" tabIndex={-1} ref={chapterHeading}>{reference}</h2>
+                      <h2 id={panelId + 'chapter-title'} tabIndex={-1} ref={chapterHeading}>{reference}</h2>
                       <p className="reading-edition">{reading.edition.title} · {reading.edition.abbreviation}</p>
                     </div>
                     <div role="group" aria-label="Tamanho do texto" className="font-controls">
@@ -196,13 +224,13 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
                     {reading.edition.sourceNotice && <pre>{reading.edition.sourceNotice}</pre>}
                   </details>
                 </article>
-                <aside className="materials" aria-label="Materiais relacionados à passagem">
-                  <details className="reader-details" open={materialsOpen}
+                <aside className="materials" aria-label="Materiais relacionados à passagem" hidden={embedded && paneMode !== 'materials'}>
+                  {embedded ? <><p className="material-reference">{reference}{reading.target ? ':' + reading.target : ''}</p>{linked}</> : <details className="reader-details" open={materialsOpen}
                     onToggle={(event) => setMaterialsOpen(event.currentTarget.open)}>
                     <summary>Materiais relacionados</summary>
                     <p className="material-reference">{reference}{reading.target ? ':' + reading.target : ''}</p>
-                    <p>Nenhum material local relacionado a esta passagem.</p>
-                  </details>
+                    {linked}
+                  </details>}
                 </aside>
               </div>
             )}
@@ -211,7 +239,8 @@ export function BibleReader({ repository }: { repository: BibleRepository }) {
             )}
           </>
         )}
-      </main>
+        </div>
+      </div>
     </div>
   );
 }

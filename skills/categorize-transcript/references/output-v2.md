@@ -1,7 +1,8 @@
-# Contrato de categorização v1
+# Contrato de categorização v2
 
-Formato `tbs.transcript-categorization`, `schema_version: 1`, JSON UTF-8. Escopo:
+Formato `tbs.transcript-categorization`, `schema_version: 2`, JSON UTF-8. Escopo:
 um material, uma versão e uma faixa. Não é ainda pacote de importação T10.
+A versão 2 remove a classificação de Assuntos (`themes` e `theme_links`).
 Objetos não admitem campos extras. Todos os campos abaixo são obrigatórios.
 Seletores são `[primeiro_cue, ultimo_cue]`, inteiros inclusivos a partir de 1.
 Não guardar tempos redundantes: resolver início/fim nos cues da fonte exata.
@@ -19,15 +20,13 @@ A saída tem exatamente:
 ```json
 {
   "format": "tbs.transcript-categorization",
-  "schema_version": 1,
+  "schema_version": 2,
   "source": {},
   "processing": {},
   "coverage": {"first_cue": 1, "last_cue": 1935, "complete": true, "source_ending": "complete", "notes": []},
   "contexts": [],
   "marks": [],
   "occurrences": [],
-  "themes": [],
-  "theme_links": [],
   "people": [],
   "person_material_links": [],
   "issues": []
@@ -42,11 +41,11 @@ ou discurso estejam completos. Não pode ser true se faltar parte da análise.
 ## Registros
 
 IDs de contextos/marcações/ocorrências/vínculos usam o namespace `source.material_id`
-mais sufixos estáveis (`:ctx:001`, `:mark:001`, `:occ:001`, `:theme-link:001`).
+mais sufixos estáveis (`:ctx:001`, `:mark:001`, `:occ:001`).
 Não renumerar IDs publicados; mudanças futuras usam revisão/linhagem explícita.
-Temas/pessoas usam namespace do cadastro de origem. Uma execução inicial pode criar
-IDs locais como `tbs:theme:coragem`, `tbs:person:daniel-lopez`, sem afirmar equivalência
-com cadastros de outros usuários.
+Pessoas usam namespace do cadastro de origem. Uma execução inicial pode criar
+IDs locais como `tbs:person:daniel-lopez`, sem afirmar equivalência com cadastros
+de outros usuários.
 
 Contexto:
 `{"id":"…", "selector":[1,10], "title":"…", "summary":"…", "categories":["explanation"], "resumes_context_id":null}`.
@@ -100,14 +99,6 @@ e registrar a sugestão como candidate/inferred. Descrever a divergência em rat
 e issues. Review suggested não substitui certainty candidate.
 Null em versificação significa endereço descritivo ainda NÃO mapeado a uma edição;
 T09 deve expor essa pendência, sem vínculo normalizado falso.
-
-Tema: `{"id":"…", "name":"…", "aliases":[]}`.
-Vínculo temático:
-`{"id":"…", "theme_id":"…", "scope":"context", "entity_id":"…", "evidence_selector":[1,4], "rationale":"…", "review_status":"suggested"}`.
-Scope: `material|context|mark`; entity_id aponta para o ID correspondente. Evidência
-precisa estar no escopo. Não classificar toda a obra com tema restrito a um relato.
-Conferir assuntos próprios dos relatos relevantes; não presumir herança temática
-entre contextos nem usar tema para fabricar citação bíblica.
 
 Pessoa: `{"id":"…", "name":"…", "aliases":[], "links":[]}`.
 Link de pessoa: `{"kind":"profile", "url":"https://…"}` (lista vazia quando desconhecido).

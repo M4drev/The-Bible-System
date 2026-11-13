@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { resolvePassage } from '../application/resolvePassage';
 import type { BibleRepository, Catalog, SearchResult } from '../application/ports/BibleRepository';
 import type { BibleEdition, ChapterContent, ChapterOption, ChapterRequest } from '../domain/edition';
-import type { PassageReference } from '../domain/passage';
+import type { DescriptiveAddress, PassageReference } from '../domain/passage';
 
 interface Selection {
   edition: BibleEdition;
@@ -62,9 +62,10 @@ async function loadReading(
   return { edition, location, content: result.content, target, focusHeading };
 }
 
-async function initialize(repository: BibleRepository) {
+type ReadingRestore = ChapterRequest & { verse: string | null };
+async function initialize(repository: BibleRepository, address?: DescriptiveAddress, restored?: ReadingRestore) {
   const { editions, preferences } = await repository.openLibrary();
-  const saved = preferences.status === 'ready' ? preferences.value.location : null;
+  const saved = restored ?? (preferences.status === 'ready' ? preferences.value.location : null);
   const savedEdition = editions.find((edition) => edition.snapshot === saved?.snapshot);
   const edition = savedEdition ?? editions[0];
   const fontSize = preferences.status === 'ready' || preferences.status === 'unavailable' ?
@@ -73,11 +74,25 @@ async function initialize(repository: BibleRepository) {
   if (preferences.status === 'invalid') notice = 'As preferências salvas estão inválidas. Escolha uma passagem para começar.';
   if (preferences.status === 'unavailable') notice = 'A edição ou passagem salva está indisponível. Escolha uma edição e uma passagem.';
   if (!edition) return { editions, selection: null, reading: null, fontSize, notice };
+  if (address) {
+    const available = await repository.listCatalog(edition.snapshot, null);
+    const canon = available.canons[0]?.id;
+    if (!canon) throw new Error(messages.book_missing);
+    const next = await selectionFor(repository, edition, canon);
+    const book = next.catalog.books.find(item => item.sourceCode === address.bookId && item.title);
+    if (!book) throw new Error(messages.book_missing);
+    const selected = await selectionFor(repository, edition, canon, book.id);
+    const location = { snapshot: edition.snapshot, canon, bookId: book.id, chapter: address.chapter ?? selected.chapters[0]?.number ?? 1 };
+    const reading = await loadReading(repository, edition, location, address.verse, true);
+    await repository.savePreferences({ location, fontSize });
+    return { editions, selection: selected, reading, fontSize, notice: 'Consulta por endereço sugerido. Correspondência com a BLIVRE não verificada; edição citada e versificação desconhecidas.' };
+  }
   if (saved && savedEdition) {
     try {
+      const location: ChapterRequest = { snapshot: saved.snapshot, canon: saved.canon, bookId: saved.bookId, chapter: saved.chapter };
       const [selection, reading] = await Promise.all([
         selectionFor(repository, savedEdition, saved.canon, saved.bookId),
-        loadReading(repository, savedEdition, saved),
+        loadReading(repository, savedEdition, location, restored?.verse ?? null),
       ]);
       return { editions, selection, reading, fontSize, notice };
     } catch (error) {
@@ -85,10 +100,28 @@ async function initialize(repository: BibleRepository) {
     }
   }
   const selection = await selectionFor(repository, edition, null);
+  if (preferences.status === 'absent' && !restored) {
+    const canon = selection.catalog.canons.find(c => c.id === 'protestant')?.id ?? selection.catalog.canons[0]?.id;
+    if (canon) {
+      const catalog = await selectionFor(repository, edition, canon);
+      const first = catalog.catalog.books.find(book => book.title !== null);
+      if (first) {
+        const next = await selectionFor(repository, edition, canon, first.id);
+        const chapter = next.chapters[0];
+        if (chapter) {
+          const location = { snapshot: edition.snapshot, canon, bookId: first.id, chapter: chapter.number };
+          const reading = await loadReading(repository, edition, location);
+          await repository.savePreferences({ location, fontSize });
+          return { editions, selection: next, reading, fontSize, notice };
+        }
+      }
+    }
+  }
   return { editions, selection, reading: null, fontSize, notice };
 }
 
-export function useBibleReader(repository: BibleRepository) {
+export function useBibleReader(repository: BibleRepository, address?: DescriptiveAddress, initialReading?: ReadingRestore) {
+  const [restored] = useState(initialReading);
   const [editions, setEditions] = useState<readonly BibleEdition[]>([]);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [reading, setReading] = useState<Reading | null>(null);
@@ -96,6 +129,7 @@ export function useBibleReader(repository: BibleRepository) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [resolvedAddress, setResolvedAddress] = useState<DescriptiveAddress | undefined>();
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [searchPage, setSearchPage] = useState<SearchPage | null>(null);
@@ -105,7 +139,7 @@ export function useBibleReader(repository: BibleRepository) {
 
   useEffect(() => {
     let active = true;
-    void initialize(repository).then((data) => {
+    void initialize(repository, address, restored).then((data) => {
       if (!active) return;
       setEditions(data.editions);
       setSelection(data.selection);
@@ -115,10 +149,10 @@ export function useBibleReader(repository: BibleRepository) {
     }, (failure: unknown) => {
       if (active) setError(errorMessage(failure));
     }).finally(() => {
-      if (active) setLoading(false);
+      if (active) { setLoading(false); setResolvedAddress(address); }
     });
     return () => { active = false; };
-  }, [repository, attempt]);
+  }, [repository, attempt, address, restored]);
 
   async function run(operation: () => Promise<void>, clearNotice = true) {
     if (operationActive.current) return;
@@ -258,7 +292,9 @@ export function useBibleReader(repository: BibleRepository) {
   }
 
   return {
-    editions, selection, reading, fontSize, notice, error, loading, busy, showResults, mappedTargets,
+    editions, selection, reading, fontSize, notice, error,
+    loading: loading || address!==resolvedAddress, busy: busy || address!==resolvedAddress,
+    showResults, mappedTargets,
     searchPage: searchPage?.snapshot === selection?.edition.snapshot && searchPage?.canon === selection?.canon ?
       searchPage : null,
     retry() { setError(''); setLoading(true); setAttempt(attempt + 1); },

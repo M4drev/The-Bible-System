@@ -1,7 +1,7 @@
 # Requisitos — The Bible System
 
-Atualizado em 12/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
-e consultar suas fontes a partir de passagens, palavras, professores e assuntos.
+Atualizado em 13/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
+e consultar suas fontes a partir de passagens, palavras e professores.
 A revisão substitui as prioridades anteriores; o [plano](plano-implementacao.md)
 registra a sequência e [decisões de escopo](decisoes-de-escopo.md) registra o motivo.
 Uma tarefa planejada não autoriza sua execução automaticamente.
@@ -13,8 +13,9 @@ conteúdos consultáveis, com autoria, origem e trecho verificáveis. O aplicati
 funciona offline depois da preparação inicial do acervo.
 
 O leitor existente tem BLIVRE, navegação por edição/cânon/livro/capítulo, pesquisa
-textual, ajuste de fonte e retomada. “Materiais relacionados” mostra estado vazio
-enquanto os vínculos não forem preparados. Os perfis protestante e católico são
+textual, ajuste de fonte e retomada. A área de estudo permite organizar Bíblias,
+materiais e contextos em abas e painéis redimensionáveis. “Materiais relacionados”
+consulta os vínculos instalados e mostra estado vazio quando eles não existem. Os perfis protestante e católico são
 admitidos pelo modelo; BLIVRE não oferece os sete livros adicionais do perfil
 católico. Não completar um perfil misturando traduções. Uma edição consolidada com
 essa cobertura será avaliada na T13, após o fluxo de consulta dos materiais.
@@ -45,7 +46,7 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | D15 | Legendas publicadas e automáticas separadas | Preservar idioma, origem e natureza da faixa. |
 | D16 | Preparação dos materiais como próxima prioridade | T08 pesquisa e prepara um piloto, sem antecipar implementação das demais tarefas nesta revisão. |
 | D17 | Hub por professor | Perfil, links e materiais disponíveis localmente, com contagens derivadas. |
-| D18 | Pesquisa e hub por temas/princípios | Buscar por assunto, combinar filtros e mostrar o trecho ou vínculo que justificou o resultado. |
+| D18 | Assuntos retirados em 13/11/2026 | Não gerar classificação temática, aliases ou vínculos de Assuntos. Preservar busca textual, professores e referências bíblicas. |
 | D19 | Passagens acompanhando a reprodução | Citações atuais/próximas já registradas, com navegação bidirecional. |
 | D20 | Sem identificar participantes por voz nesta fase | Associar professores por cadastro/metadados; vínculo com o material não atribui falas. |
 | D21 | VTT como fonte textual principal das pregações | Resolver leitura, transcrição sincronizada e evidências a partir da mesma faixa versionada, sem copiar falas por resultado. |
@@ -54,6 +55,7 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | D24 | Todos como filtro inicial, explicações primeiro | Agrupar por material e contexto; oferecer filtros de menções breves, relatos/testemunhos e relacionados, sem filtro próprio de leituras bíblicas. |
 | D25 | Relacionados sustentados pela transcrição | Admitir apoios, endereços inferidos e candidatas identificadas; não adicionar passagens externas sugeridas pela IA nem tratar alternativas como citações confirmadas. |
 | D26 | Feedback pessoal e opcional sobre referências | Aprovar ou indicar correspondência incorreta por vínculo/alvo, com revisão/desfazer; preservar dados pessoais offline sem alterar fonte ou revisão global. |
+| D27 | Área de estudo organizável | Adicionar, mover, fechar, dividir e redimensionar painéis/abas; manter a mídia visível durante a consulta, com fala dentro do player e disposição persistida. |
 
 ## 3. Núcleo de consulta de materiais
 
@@ -72,7 +74,7 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | F06 | Conteúdos contextuais | Incluir contexto e testemunhos como materiais pesquisáveis quando selecionados para o acervo. |
 | F07 | Entrada e compartilhamento | Importar/exportar arquivos e pacotes, incluindo vídeo, com detecção, validação e transação. |
 | F09 | Navegação pelas relações | Consultar vínculos existentes; eventual grafo apresenta as mesmas relações, sem inventar transitividade. |
-| F10 | Temas e princípios | Buscar assuntos como esperança e momentos difíceis; filtrar materiais e abrir seus trechos pertinentes. |
+| F10 | Retirado do escopo em 13/11/2026 | A categorização e o hub de Assuntos foram removidos por solicitação do usuário. |
 | F14 | Professores | Hub por pessoa cadastrada, sem atribuição de falas por reconhecimento de voz. |
 | F15 | Player | Áudio/vídeo local, legendas, passagem atual e próximas citações; avançar/retornar recalcula o contexto. |
 | F16 | Contextos de aprendizagem | Consultar a fala contínua completa, passagens principais/de apoio e relatos/testemunhos com navegação interna e transcrição sincronizada. |
@@ -97,14 +99,13 @@ citações indiretas na preparação, com revisão e evidência antes da disponi
 - Cada ocorrência identifica versão, arquivo, trecho e alvo bíblico com versificação.
 - Repetições legítimas são ocorrências distintas; reimportar o mesmo registro é idempotente.
 - Um trecho pode citar várias passagens. Distinguir citação explícita, paráfrase,
-  alusão e associação temática, sem classificações teológicas.
+  alusão, sem classificações teológicas.
 - Preservar alternativas, ambiguidades, método de processamento e revisões manuais.
 - A consulta inversa usa os mesmos registros, sem duplicar relações.
-- Associação temática pode ser do material ou do trecho; mostrar esse escopo.
-- Professor associado ao material não significa autor de cada fala ou tema citado.
+- Professor associado ao material não significa autor de cada fala.
 - Contagens são de materiais distintos disponíveis localmente; arquivos, versões,
   papéis e ocorrências não multiplicam a obra.
-- Um resultado deve revelar por que foi encontrado: palavra no texto, tema atribuído
+- Um resultado deve revelar por que foi encontrado: palavra no texto, professor
   ou citação vinculada, com evidência original acessível.
 - Baixa confiança continua pendente. Fontes recuperadas reduzem erros, mas não garantem
   a correção de sugestões geradas por IA.
@@ -114,14 +115,14 @@ citações indiretas na preparação, com revisão e evidência antes da disponi
 - Os contextos completos incluem relatos pessoais e referências internas pertinentes;
   a consulta por uma passagem de apoio encontra o contexto sem duplicar a fala.
 - Nomes sem conteúdo bíblico relevante não criam vínculo, como uma brincadeira
-  com o nome Daniel. Relatos sem alvo bíblico continuam pesquisáveis por tema/material.
+  com o nome Daniel. Relatos sem alvo bíblico continuam pesquisáveis por palavras e material.
 
 Entidades, exemplos e regras estão no [contrato](relacoes-e-importacao.md). Sistemas
 de numeração e equivalência entre edições seguem [referências](referencias-e-versificacao.md).
 
 ## 5. Critérios de aceitação e sequência
 
-- Buscar por palavra, passagem, professor e assunto; abrir o trecho no arquivo e
+- Buscar por palavra, passagem e professor; abrir o trecho no arquivo e
   voltar à Bíblia, sem perder a proveniência ou inventar vínculos ausentes.
 - Navegar do mesmo material pelos hubs de dois professores sem duplicar sua contagem.
 - Preservar todas as citações de um trecho e as repetições durante a reprodução.

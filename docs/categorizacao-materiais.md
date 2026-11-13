@@ -1,5 +1,8 @@
 # Categorização e consulta dos materiais
 
+Atualização de 13/11/2026: a classificação de Assuntos foi retirada por solicitação
+do usuário. A skill e o contrato v2 preservam os demais critérios abaixo.
+
 Decisões confirmadas em 12/11/2026 a partir da discussão da pregação identificada
 por `3RCNEcRH89o`. Este documento define o comportamento desejado para T08 e T09;
 não registra por si a conclusão dessas tarefas. A implementação da preparação T08
@@ -31,7 +34,7 @@ A mesma faixa atende a três usos:
 - Reprodução: acompanhar o áudio/vídeo com a transcrição sincronizada e destacar
   a fala correspondente ao momento atual; selecionar um tempo permite navegar.
 - Preparação: oferecer a transcrição inteira à IA para identificar contextos,
-  citações, referências de apoio, relatos, testemunhos e assuntos.
+  citações, referências de apoio, relatos e testemunhos.
 
 Não manter uma cópia da fala em cada citação, contexto, página bíblica ou hub.
 Os registros guardam referências à faixa/versão e seletores de seus segmentos.
@@ -62,7 +65,7 @@ dividir a análise em blocos ou janelas fixas. Os segmentos existentes no VTT s�
 localizadores, não cortes de contexto impostos à compreensão da IA.
 
 A análise deve apontar a evidência na faixa e produzir registros estruturados
-com contextos, marcações internas, alvos, tipos de vínculo, temas e proveniência.
+com contextos, marcações internas, alvos, tipos de vínculo e proveniência.
 O JSON/JSONL referencia a fonte em vez de repetir a fala. Uma saída incompleta
 ou inválida exige resolução explícita, sem omitir silenciosamente parte do material.
 
@@ -110,7 +113,7 @@ material, não uma hierarquia entre textos bíblicos:
 - Uma passagem de apoio permite encontrar o contexto completo a partir dela,
   indicando seu papel e destacando a posição em que aparece.
 - Um relato pessoal permanece no contexto e permite encontrá-lo pelos vínculos
-  bíblicos desse raciocínio e pelos seus próprios temas. Não é preciso que o
+  bíblicos desse raciocínio e por palavras da própria transcrição. Não é preciso que o
   relato repita o endereço bíblico para continuar associado ao contexto.
 
 O mesmo contexto pode desenvolver mais de uma passagem; não forçar uma única
@@ -232,7 +235,7 @@ os seletores operacionais deverão apontar para o VTT versionado.
 | 00:43, Gênesis e expulsão do Éden | Preservar a menção ao livro e identificar a passagem correspondente, como candidata em Gênesis 3:23–24, com endereço inferido. Recuperar o mesmo contexto por livro e passagem, sem duplicá-lo. |
 | 01:00, cada um fazia o que queria | Juízes 17:6 e 21:25 são correspondências candidatas para conferir. Apresentá-las em Relacionados como alternativas da ocorrência, sem declarar duas citações certas. |
 | 01:40 e retomadas de Josué 1:9 | Preservar leitura, explicações e retornos conforme seus papéis; a leitura não precisa de um filtro próprio. |
-| 23:30–25:05, relato pessoal do fugitivo | Manter dentro da sequência contínua sobre Moisés, marcar o relato para navegação e categorizar seus assuntos. Ele participa do contexto e pode ser encontrado por esse caminho. |
+| 23:30–25:05, relato pessoal do fugitivo | Manter dentro da sequência contínua sobre Moisés, marcar o relato para navegação com sua posição verificável. Ele participa do contexto e pode ser encontrado por esse caminho. |
 | 24:15, brincadeira com o nome Daniel | Não criar vínculo bíblico com Daniel só pela menção do nome do livro. |
 | 27:39, referência a Números e frase sobre Jesurum | Preservar a transcrição; apresentar Deuteronômio 33:5 como correspondência candidata em Relacionados, sem exigir conferência do áudio e sem correção silenciosa. O candidato é 33:5, não 33:50. |
 | 35:28–39:24, João 21 e citação intermediária | Preservar o contexto inteiro sobre Pedro, incluindo as referências internas e retomadas; a citação intermediária tem marcação e papel próprios dentro desse contexto. |

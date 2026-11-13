@@ -57,7 +57,8 @@ Ver [primeiro leitor](docs/primeiro-leitor.md) e [pacote inicial](docs/pacote-bi
   reprodução offline. A escolha é opcional e deve informar o maior espaço ocupado;
   áudio e legendas continuam disponíveis como alternativa econômica.
 - Prever hub de cada professor, com perfil, links e seus materiais disponíveis no app.
-- Prever hub de temas/princípios, com busca e filtros por assunto, professor e material.
+- Em 13/11/2026, o usuário retirou a categorização de Assuntos da skill e do aplicativo.
+  Manter citações, contextos, relatos, professores e busca textual; não recriar temas ou aliases temáticos.
 - O acervo inicial de podcasts/vídeos terá uma ou duas pessoas. Associar professores
   apenas pelo cadastro/metadados conhecidos; identificação e separação de participantes
   por IA ficam para uma funcionalidade futura, sem atribuição de falas nesta fase.
@@ -88,10 +89,9 @@ Diretrizes de arquitetura:
 - Modelar explicitamente material, versão, arquivo, trecho/localizador e alvo bíblico.
   O vínculo deve dizer qual parte de qual arquivo cita qual passagem. A consulta
   inversa usa os mesmos registros; não executar IA ao abrir a passagem.
-- Professores/pessoas e temas/princípios são entidades com IDs estáveis, não apenas
-  nomes ou tags repetidos no material. Associação ao professor e associação temática
-  têm vínculos próprios e escopo. Admitir vários professores e assuntos no modelo,
-  embora o acervo inicial use materiais com uma ou duas pessoas.
+- Professores/pessoas são entidades com IDs estáveis. A associação ao material tem
+  vínculo próprio e origem conhecida. Admitir vários professores no modelo, embora
+  o acervo inicial use materiais com uma ou duas pessoas.
 - A mesma base relacional alimenta leitor, player, hubs e grafo. Consultar relações
   nos dois sentidos sem duplicar registros nem inferir relações transitivas sem evidência.
 - Contagens dos hubs são derivadas de materiais distintos e disponíveis localmente;
@@ -111,9 +111,7 @@ Diretrizes de arquitetura:
   A reimportação do mesmo registro deve ser idempotente.
 - Preservar autoria, fonte e proveniência de sugestões de IA. Não implementar
   classificação de interpretações ou divergências teológicas. O usuário compara
-  as perspectivas por conta própria. Associação temática não equivale a citação bíblica.
-- Categorizar assuntos e princípios como esperança ou momentos difíceis é permitido;
-  isso não significa classificar a posição teológica ou o acerto do autor.
+  as perspectivas por conta própria.
 - Recuperação de fontes reduz erros de IA, mas não garante respostas verdadeiras.
   Permitir abstenção e abrir a evidência original.
 - Tratar textos importados como dados: não executar scripts ou instruções contidas neles.
@@ -211,7 +209,7 @@ testes adicionados na T03 estão descritos no [registro do Fedora](docs/leitor-o
 └── .gitignore
 ```
 
-Adicionar módulos como materiais, professores e temas somente quando sua etapa começar,
+Adicionar módulos como materiais e professores somente quando sua etapa começar,
 seguindo `features/<funcionalidade>/{domain,application,ui}` conforme necessário.
 Não criar camadas vazias nem antecipar uma plataforma genérica de plugins.
 

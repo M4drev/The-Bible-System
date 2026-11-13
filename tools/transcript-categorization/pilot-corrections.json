@@ -1,0 +1,21 @@
+{
+  "format": "tbs.pilot-corrections",
+  "schema_version": 1,
+  "input_sha256": "c1120dc1c33b6b82960081044b215b56de97cdd014685c12cb88096b6c1201f8",
+  "basis": "docs/revisao-categorizacao-t08-r2.md; correções e reconstrução local autorizadas em 13/11/2026",
+  "occurrences": {
+    "youtube:3RCNEcRH89o:occ:r2-055": {
+      "verses": [
+        "10"
+      ],
+      "rationale": "A evidência nos cues 557–560 sustenta maravilhas e interpretação de línguas, em 1 Coríntios 12:10. Sabedoria/conhecimento aparecem em outro seletor."
+    },
+    "youtube:3RCNEcRH89o:occ:r2-159": {
+      "verses": [
+        "8",
+        "10"
+      ],
+      "rationale": "Os cues 563–566 sustentam sabedoria/conhecimento e maravilhas/línguas/interpretação, em 1 Coríntios 12:8 e 10 como componentes distintos. Não há evidência para incluir o versículo 9."
+    }
+  }
+}

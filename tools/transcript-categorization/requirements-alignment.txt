@@ -1,0 +1,2 @@
+# Opcional: somente o auxiliar de correlação de mídias; não é dependência do app.
+numpy==2.4.6

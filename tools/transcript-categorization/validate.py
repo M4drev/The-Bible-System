@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = ROOT / 'skills/categorize-transcript/references/output-v1.schema.json'
+SCHEMA = ROOT / 'skills/categorize-transcript/references/output-v2.schema.json'
 
 
 def require(condition, message):
@@ -16,7 +16,7 @@ def require(condition, message):
 
 
 def validate_shape(value, schema, path='$'):
-    """Subconjunto usado pelo schema v1 fechado, sem dependências externas."""
+    """Subconjunto usado pelo schema v2 fechado, sem dependências externas."""
     types = {'object': dict, 'array': list, 'string': str, 'integer': int,
              'boolean': bool, 'null': type(None)}
     if 'type' in schema:
@@ -86,7 +86,7 @@ def read_cues(path):
 def validate_relations(data, cues):
     ids = set()
     tables = {}
-    for name in ('contexts', 'marks', 'occurrences', 'themes', 'theme_links', 'people', 'person_material_links'):
+    for name in ('contexts', 'marks', 'occurrences', 'people', 'person_material_links'):
         tables[name] = {}
         for item in data[name]:
             require(item['id'] not in ids, f'ID duplicado: {item["id"]}')
@@ -137,16 +137,6 @@ def validate_relations(data, cues):
                         require(int(a['verse']) <= int(b['verse']), 'Versículos invertidos')
     used_marks = {o['mark_id'] for o in data['occurrences']}
     require(all(m['kind'] != 'citation' or m['id'] in used_marks for m in data['marks']), 'Citação sem ocorrência')
-    for link in data['theme_links']:
-        require(link['theme_id'] in tables['themes'], 'Tema ausente')
-        scope = link['scope']
-        if scope == 'material':
-            require(link['entity_id'] == data['source']['material_id'], 'Material temático ausente')
-            selector(link['evidence_selector'])
-        else:
-            table = tables['contexts' if scope == 'context' else 'marks']
-            require(link['entity_id'] in table, 'Escopo temático ausente')
-            selector(link['evidence_selector'], table[link['entity_id']]['selector'])
     for link in data['person_material_links']:
         require(link['person_id'] in tables['people'], 'Pessoa ausente')
         require(link['material_id'] == data['source']['material_id'], 'Material da pessoa ausente')
@@ -176,7 +166,7 @@ def validate_source(data, base):
     for i, (cue, mapped) in enumerate(zip(cues, mapping['cues']), 1):
         require(mapped['index'] == i and mapped['start_ms'] == cue['start_ms'] and mapped['end_ms'] == cue['end_ms'], 'Mapa de cues divergente')
         require(mapped['source_cues'] and all(type(n) is int and 1 <= n <= len(raw) for n in mapped['source_cues']), 'Cue bruto inexistente')
-    for name, path in [('prompt', ROOT / 'skills/categorize-transcript/SKILL.md'), ('contract', ROOT / 'skills/categorize-transcript/references/output-v1.md')]:
+    for name, path in [('prompt', ROOT / 'skills/categorize-transcript/SKILL.md'), ('contract', ROOT / 'skills/categorize-transcript/references/output-v2.md')]:
         require(sha256(path) == data['processing'][f'{name}_sha256'], f'{name}: versão de processamento divergente')
     return cues
 

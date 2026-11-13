@@ -122,3 +122,13 @@ cd "/home/matheus/Documents/Projects/The Bible System"
 
 Conferir BLIVRE no seletor, escolher cânon/livro/capítulo e buscar uma palavra.
 Se a retomada apontava à edição retirada, o aviso de indisponibilidade é esperado.
+
+
+## Simplificação de Assuntos — 13/11/2026
+
+O usuário solicitou retirar somente a categorização de Assuntos da skill e da
+aplicação, e apagar o conteúdo da pasta privada do piloto para fornecer novos
+arquivos. A mudança remove cadastros, aliases, vínculos, filtros e hub temáticos;
+contextos, citações, relatos, professores, auditoria e busca textual permanecem.
+Não implementar outras propostas discutidas na reflexão. Registro técnico e
+verificações em [simplificação](simplificacao-assuntos.md).

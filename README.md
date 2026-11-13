@@ -2,13 +2,14 @@
 
 Estudo bíblico offline com busca de conteúdos e relações entre passagens,
 materiais de estudo e contexto histórico. O leitor atual usa BLIVRE no Fedora 44.
-O modelo prevê hubs por professor e por tema/princípio, além de citações acompanhando
+O modelo prevê hubs por professor, além de citações acompanhando
 a reprodução, todos consultando os mesmos vínculos locais.
 
 - [Requisitos e decisões pendentes](docs/requisitos.md)
 - [Pesquisa inicial de stack e arquitetura](docs/pesquisas/pesquisa-arquitetura.md)
 - [Relações explícitas e importação futura](docs/relacoes-e-importacao.md)
 - [Categorização e consulta dos materiais](docs/categorizacao-materiais.md)
+- [Consulta do piloto local — T09](docs/consulta-materiais-t09.md)
 - [Acervo atual e cobertura dos cânones](docs/acervo-inicial.md)
 - [Revisão de escopo e evidências](docs/decisoes-de-escopo.md)
 - [Instruções para agentes](AGENTS.md)
@@ -32,9 +33,19 @@ no aplicativo. A migração retira as edições em rascunho de instalações exi
 
 A sequência atual prioriza preparação, busca e consulta de materiais, com áudio,
 legendas e vídeo opcional (maior uso de armazenamento). Em seguida entram novas
-edições bíblicas consolidadas e leitura palavra a palavra. Essas funcionalidades
-de consulta ainda não foram implementadas. A ferramenta independente de obtenção
+edições bíblicas consolidadas e leitura palavra a palavra. A T09 integra o piloto
+local com busca, contextos, hubs, comparação e feedback, além de áudio/vídeo.
+Após confirmar a sincronização observada entre texto e áudio, o usuário solicitou
+a nova área de estudo: abas e painéis móveis, redimensionáveis e persistentes,
+com mídia visível durante a consulta. Veja os comandos e os resultados no
+[registro da UX](docs/operacao-intuitividade-t09.md) e a proveniência no
+[registro da T09](docs/consulta-materiais-t09.md).
+A ferramenta independente de obtenção
 da T14 foi antecipada; ver a seção abaixo e o [plano](docs/plano-implementacao.md).
+
+A classificação de **Assuntos** foi removida da skill e da aplicação em 13/11/2026.
+O contrato atual é v2. A pasta privada do piloto foi esvaziada a pedido do usuário;
+novos arquivos serão fornecidos por ele. Ver [simplificação](docs/simplificacao-assuntos.md).
 
 ## Preparação e comandos
 
@@ -111,7 +122,7 @@ python3 -m material_extraction
 ## Processamento de transcrições — T08
 
 A [skill de categorização](skills/categorize-transcript/SKILL.md) prepara uma faixa VTT
-integral em JSON versionado com contextos, citações, relatos e temas. O
+integral em JSON versionado com contextos, citações e relatos. O
 [registro da T08](docs/processamento-transcricoes.md) contém comandos, evidências e
 limitações. O piloto do Pastor Daniel permanece local; a integração no aplicativo
 será feita na T09.

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:tbs:transcript-categorization:1",
+  "$id": "urn:tbs:transcript-categorization:2",
   "type": "object",
   "properties": {
     "format": {
       "const": "tbs.transcript-categorization"
     },
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "source": {
       "type": "object",
@@ -472,93 +472,6 @@
       },
       "minItems": 0
     },
-    "themes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "aliases": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "minItems": 0
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "aliases"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 0
-    },
-    "theme_links": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "theme_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "scope": {
-            "enum": [
-              "material",
-              "context",
-              "mark"
-            ]
-          },
-          "entity_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "evidence_selector": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "minItems": 2,
-            "maxItems": 2
-          },
-          "rationale": {
-            "type": "string",
-            "minLength": 1
-          },
-          "review_status": {
-            "enum": [
-              "suggested"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "theme_id",
-          "scope",
-          "entity_id",
-          "evidence_selector",
-          "rationale",
-          "review_status"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 0
-    },
     "people": {
       "type": "array",
       "items": {
@@ -677,8 +590,6 @@
     "contexts",
     "marks",
     "occurrences",
-    "themes",
-    "theme_links",
     "people",
     "person_material_links",
     "issues"

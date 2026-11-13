@@ -1,0 +1,5 @@
+{
+  "app": {
+    "windows": [{ "label": "main", "title": "The Bible System — teste de refluxo", "width": 380, "height": 720 }]
+  }
+}

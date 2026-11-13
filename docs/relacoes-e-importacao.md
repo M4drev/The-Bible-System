@@ -8,9 +8,12 @@ da T08 e seu contrato operacional estão em
 [processamento de transcrições](processamento-transcricoes.md); o JSON ilustrativo
 abaixo continua sendo apenas exemplo conceitual.
 
+A simplificação de 13/11/2026 remove Assuntos do contrato de categorização v2
+e da consulta; as demais relações e regras de integridade permanecem.
+
 ## Padrão comum de relações
 
-**Professores/pessoas, materiais, arquivos, trechos, passagens e temas/princípios
+**Professores/pessoas, materiais, arquivos, trechos, e passagens
 têm IDs estáveis e relações explícitas.** SQLite guarda entidades e associações;
 JSON/JSONL transporta esses mesmos registros por ID. Leitor, player, hubs e grafo
 consultam uma única base, sem manter cópias próprias dos vínculos.
@@ -28,14 +31,6 @@ precisar de outro registro: “trecho cita passagem” também responde “quais
 | Contexto contém marcação/trecho | Partes e retomadas do raciocínio completo | Contextos dos quais a parte participa, sem copiar a fala |
 | Trecho cita passagem, por uma ocorrência | Passagens citadas no trecho | Trechos e materiais que citam a passagem |
 | Contexto desenvolve passagem ou a usa como apoio | Passagens principais e de apoio, com evidência | Contextos completos e suas marcações pertinentes |
-| Material associado a tema/princípio | Assuntos do material | Materiais desse assunto |
-| Trecho associado a tema/princípio | Assuntos abordados nessa parte | Partes relevantes e respectivos materiais |
-| Passagem associada explicitamente a tema/princípio | Assuntos associados à passagem | Passagens relacionadas ao assunto |
-
-Os vínculos temáticos com passagens exigem registro próprio. Um podcast associado
-a “esperança” e contendo uma citação não torna automaticamente essa passagem uma
-referência sobre esperança. Navegação por vários vínculos mostra o caminho encontrado,
-sem transformar a conexão indireta em uma afirmação nova.
 
 As funcionalidades de materiais, hubs e player são futuras; a base de leitura
 bíblica já foi entregue na T03. A próxima etapa segue a autorização e o
@@ -63,14 +58,11 @@ Material → versão → arquivo → trecho/localizador → ocorrência → alvo
 | Ocorrência | ID, trecho, contexto quando aplicável, natureza da relação, responsável/processamento de origem e situação de revisão do vínculo. |
 | Alvo bíblico | Escopo, livro, capítulo/versículos quando aplicáveis e sistema de versificação; edição citada apenas quando identificada. |
 | Feedback pessoal | Usuário local, vínculo/alvo e versão, decisão e momento; separado da fonte e da revisão do pacote. |
-| Tema/princípio | ID estável, nome, descrição opcional e nomes alternativos para pesquisa; por exemplo esperança ou momentos difíceis. |
-| Associação temática | Tema e alvo explícito (material, trecho ou passagem), com origem do preenchimento e evidência quando disponível. |
 
 Um trecho pode ter várias ocorrências e cada ocorrência pode apontar para vários
 alvos, por exemplo uma fala que combina duas passagens. Alvos efetivamente combinados
 e alternativas incertas são situações diferentes. Referência explícita/inferida,
-paráfrase e alusão descrevem a ligação com a fala; associações temáticas têm registros
-próprios. O papel no contexto (principal ou apoio), as categorias de consulta e a
+paráfrase e alusão descrevem a ligação com a fala. O papel no contexto (principal ou apoio), as categorias de consulta e a
 situação de revisão são informações distintas, sem classificar a teologia do autor.
 
 No piloto de pregações, o VTT versionado é a única fonte textual da fala para análise,
@@ -145,8 +137,8 @@ não de um campo de texto copiado dentro da ocorrência.
 
 No SQLite, normalizar material, arquivos, contextos, trechos, ocorrências e alvos em
 tabelas, ligando-os por chaves. O JSON transporta esses registros e as dependências.
-Os pacotes incluem também pessoas, associações professor/material, temas e vínculos
-temáticos referenciados pelos IDs; não repetem o cadastro completo em cada ocorrência.
+Os pacotes incluem também pessoas e associações professor/material
+referenciadas pelos IDs; não repetem o cadastro completo em cada ocorrência.
 Para alvo de capítulo/livro, usar `scope` correspondente e omitir campos de versículo
 ou capítulo que não se aplicam. Intervalos podem abranger mais de um capítulo.
 
@@ -222,8 +214,8 @@ Validações a implementar junto ao importador:
 - Manifesto/schema versionado, campos obrigatórios, idiomas, hashes e dependências.
 - IDs/referências existentes, intervalos válidos e posições dentro do conteúdo quando
   verificável. Dado ausente fica pendente; não corrigir por suposição silenciosa.
-- Referências a professores e temas presentes no pacote ou já resolvidas na biblioteca.
-  Não fundir pessoas por nome igual, nem temas apenas por semelhança de rótulo; preservar
+- Referências a professores presentes no pacote ou já resolvidas na biblioteca.
+  Não fundir pessoas por nome igual; preservar
   namespaces de origem e registrar equivalências explicitamente quando confirmadas.
 - Pacotes compactados sem caminhos que escapem do destino, arquivos executáveis ou
   expansão desproporcional. Conteúdo importado não executa scripts/instruções.
@@ -250,7 +242,7 @@ de uma faixa publicada continua sendo automática, preservando a proveniência d
 Faixas de origem desconhecida são indicadas como tal. Não presumir revisão humana
 apenas porque o canal publicou uma faixa.
 
-## 7. Hubs de professores e temas/princípios
+## 7. Hubs de professores
 
 **Professor:** perfil com nome, links e materiais associados disponíveis no app.
 Um material pode pertencer ao hub de mais de um professor sem duplicar a obra ou os
@@ -260,24 +252,10 @@ autora/participante cadastrada do material. Canal publicador e professor não s�
 automaticamente a mesma entidade.
 
 **Limite desta fase:** não identificar participantes, separar vozes ou atribuir
-trechos a falantes, nem mesmo quando houver duas pessoas. Os vínculos bíblicos e
-temáticos são do trecho/material. Atribuição de fala poderá ser acrescentada depois
+trechos a falantes, nem mesmo quando houver duas pessoas. Os vínculos bíblicos são do trecho/material. Atribuição de fala poderá ser acrescentada depois
 por outras ferramentas de IA, sem mudar IDs de materiais, trechos e ocorrências.
 A associação professor/material já admite vários registros; não fixar limite de duas
 pessoas no esquema para representar o recorte temporário do acervo.
-
-**Tema/princípio:** hub com materiais, trechos e passagens explicitamente associados,
-pesquisa por palavras e filtros combináveis por assunto, professor e tipo de material.
-Uma busca por “esperança” pode usar nomes/aliases de temas e texto indexado de títulos,
-descrições e transcrições. Distinguir o resultado por classificação temática daquele
-encontrado por palavra no texto, exibindo o trecho ou motivo correspondente.
-
-Classificar assuntos/princípios é descritivo; não envolve julgar a teologia dos
-professores. Uma associação restrita a um trecho permite encontrar o material no
-hub, mas não classifica automaticamente todos os seus trechos. Não ter tema atribuído
-significa “ainda não classificado”, não “certamente não aborda esse assunto”.
-Nomes alternativos facilitam a busca; assuntos relacionados, como esperança e
-momentos difíceis, mantêm identidades distintas em vez de serem fundidos como sinônimos.
 
 Regras dos hubs:
 
@@ -291,7 +269,7 @@ Regras dos hubs:
 - Importação/remoção de arquivos e atualização dos vínculos devem refletir nos totais.
   Contagens são consultas derivadas; se houver cache ou resumo exportado, ele é
   reconstruível e nunca substitui as relações como fonte da verdade.
-- Um professor não recebe todos os temas/passagens como atributos pessoais por estar
+- Um professor não recebe todas as passagens como atributos pessoais por estar
   associado ao material. O hub pode mostrar conexões através dos materiais, com esse contexto.
 
 ## 8. Passagens durante a reprodução

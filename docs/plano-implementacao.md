@@ -21,12 +21,12 @@ de processamento de transcrições, sem pesquisa e inclusão de materiais; o usu
 fornecerá os links para a ferramenta da T14. Aquele refinamento não executou as
 tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme registro abaixo.
 
-- [ ] **E04 — Preparação, busca e consulta dos materiais**
+- [x] **E04 — Preparação, busca e consulta dos materiais**
 
   - [x] **T08** Testar o processamento e a categorização de uma transcrição
     - Usar somente uma palestra do Pastor Daniel como fonte de teste inicial. O usuário forneceu `tests/pastor-daniel-arquivos` e escolheu `transcripts/automatic/0001/content.pt.readable.vtt`; áudio e vídeo permanecem disponíveis localmente, sem conferência obrigatória de áudio.
     - Criar a skill de processamento de transcrições conforme as [regras de categorização](categorizacao-materiais.md) e o [contrato](relacoes-e-importacao.md), sem pesquisa ou seleção de materiais.
-    - Processar a transcrição VTT inteira em uma solicitação à IA, sem detectores de citações em Python nem divisão em blocos; identificar contextos contínuos, citações explícitas e indiretas, passagens de apoio, relatos/testemunhos e assuntos sustentados pela fala.
+    - Processar a transcrição VTT inteira em uma solicitação à IA, sem detectores de citações em Python nem divisão em blocos; identificar contextos contínuos, citações explícitas e indiretas, passagens de apoio, relatos/testemunhos sustentados pela fala.
     - Definir e gerar o arquivo estruturado de categorização (JSON/JSONL versionado) que a aplicação consumirá na T09, com proveniência e seletores do VTT, sem copiar falas por contexto ou ocorrência.
     - Conferir o arquivo gerado contra a transcrição e validar sua estrutura, referências e localizadores; preservar repetições, ambiguidades e revisões, distinguir passagens principais, de apoio e candidatas, sem exigir conferência do áudio.
     - Piloto revisado em 13/11/2026: JSON estruturalmente válido (67 ocorrências, 92 alvos), mas pendente de correções semânticas em candidatas, contextos contínuos e repetições. Evidências em [revisão da categorização](revisao-categorizacao-t08.md); T08 permanece aberta.
@@ -36,17 +36,20 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
 
     - Encerramento do piloto autorizado pelo usuário em 13/11/2026, incluindo commit e push, com aceitação explícita das limitações apontadas na revisão r2. A conclusão é da preparação/teste da skill, não aprovação integral do pacote: manifesto divergente, aliases temáticos e precisão dos dois intervalos permanecem registrados para correção antes do consumo definitivo. T09 não iniciada.
 
-  - [ ] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
+  - [x] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
     - Consumir na aplicação o arquivo de categorização validado na T08, resolvendo as falas e posições pela fonte VTT correspondente.
-    - Preparar busca textual local indexada nos metadados e transcrições e buscar por palavras, passagens, professor e assunto; exibir material, fonte e trecho que motivou cada resultado.
+    - Preparar busca textual local indexada nos metadados e transcrições e buscar por palavras, passagens e professor; exibir material, fonte e trecho que motivou cada resultado.
     - Abrir o material na posição citada a partir da Bíblia e retornar à passagem usando os mesmos vínculos.
     - Reproduzir áudio e vídeo local quando disponíveis, mostrando citações atuais/próximas e separando legendas publicadas e automáticas.
     - Exibir a transcrição sincronizada e resolver a fala contínua completa do mesmo VTT, com navegação por citações internas, relatos/testemunhos e retomadas; manter referências de apoio acessíveis pelo contexto.
     - Abrir Materiais relacionados em Todos, agrupado por material/contexto e com explicações primeiro; oferecer filtros de menções breves, relatos/testemunhos e relacionados, distinguindo candidatas sem duplicar resultados.
     - Oferecer feedback pessoal discreto e opcional por vínculo/alvo, com aprovação, indicação de correspondência incorreta e revisão/desfazer; preservar esses dados offline na reimportação/reprocessamento sem alterar a fonte ou revisão global.
-    - Oferecer hubs de professores e temas com filtros, escopo explícito e contagem de materiais distintos disponíveis localmente.
+    - Oferecer hubs de professores com filtros, origem explícita e contagem de materiais distintos disponíveis localmente.
     - Permitir comparar versões e materiais sem classificar interpretações ou divergências teológicas.
     - Validar busca, navegação, repetições e avanço/retorno no Fedora, com reabertura sem rede; ampliar o piloto somente após essa conferência.
+    - Concluída no Fedora em 13/11/2026. Usuário autorizou revisão local rastreável e consulta na BLIVRE com correspondência não verificada visível; confirmou a sincronização observada entre texto e áudio. A operação de intuitividade aplica o novo DESIGN.md com abas/painéis móveis, redimensionáveis e persistentes, Bíblias independentes e contexto dedicado com mídia fixa. Tipagem, lint, builds, 12 testes nativos, suítes Node/Python e as três automações Tauri offline passaram, incluindo 380 px e texto a 200%. Sem commit/push; Windows e Android não validados. Ver [consulta e proveniência](consulta-materiais-t09.md), [UX e verificações](operacao-intuitividade-t09.md) e [pesquisa](pesquisas/pesquisa-consulta-materiais.md).
+
+    - Simplificação autorizada em 13/11/2026: retirada somente a categorização de Assuntos da skill, contrato v2 e aplicação, com migração SQLite 5 preservando os demais dados. Conteúdo da pasta privada do piloto apagado a pedido do usuário. Skill validada, 21 testes Python, 13 testes Rust, suítes Node, tipagem/lint/build e três automações Tauri offline aprovados com fixture sintética, incluindo 380 px e texto a 200%. Sem nova análise por IA. Depois da limpeza do material no banco, o usuário autorizou commit e push da entrega acumulada. Ver [registro da simplificação](simplificacao-assuntos.md).
 
   - [x] **T14** Criar a ferramenta Python de obtenção de materiais do YouTube
     - Receber os links fornecidos pelo usuário, sem skill de pesquisa ou seleção de fontes.
@@ -70,7 +73,7 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
   - [ ] **T11** Ampliar a consulta e as relações entre materiais
     - Usar os resultados do piloto para priorizar melhorias da busca, dos filtros e da abertura de evidências.
     - Integrar conteúdos contextuais e testemunhos como materiais com autoria, fonte e trechos consultáveis, quando selecionados para o acervo.
-    - Oferecer navegação por relações existentes entre passagens, materiais, professores e temas; um grafo pode apresentar esses vínculos, sem inferir relações transitivas como fatos.
+    - Oferecer navegação por relações existentes entre passagens, materiais e professores; um grafo pode apresentar esses vínculos, sem inferir relações transitivas como fatos.
     - Preservar a origem de sugestões produzidas na preparação por IA e permitir pendências quando não houver evidência suficiente.
     - Verificar no Fedora os critérios de relevância, integridade e operação offline antes de ampliar o acervo.
 

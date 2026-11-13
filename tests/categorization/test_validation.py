@@ -16,15 +16,13 @@ spec.loader.exec_module(v)
 
 def analysis():
     return {
-        'format': 'tbs.transcript-categorization', 'schema_version': 1,
+        'format': 'tbs.transcript-categorization', 'schema_version': 2,
         'source': {**{k: 'synthetic' for k in ('material_id', 'material_version_id', 'title', 'url', 'transcript_path', 'transcript_sha256', 'track_id', 'language', 'generation', 'representation', 'raw_path', 'raw_sha256', 'map_path', 'map_sha256', 'manifest_sha256')}, 'distribution_permission': 'not_verified', 'media_alignment': 'unverified'},
         'processing': {'id': 'run:1', 'method': 'codex-whole-transcript', 'model': None, 'prompt_sha256': 'synthetic', 'contract_sha256': 'synthetic', 'created_at': '2026-11-12', 'previous_revision': None, 'audio_reviewed': False},
         'coverage': {'first_cue': 1, 'last_cue': 3, 'complete': True, 'source_ending': 'uncertain', 'notes': []},
         'contexts': [{'id': 'ctx:1', 'selector': [1, 3], 'title': 'Contexto sintético', 'summary': 'Demonstra seletores.', 'categories': ['explanation'], 'resumes_context_id': None}],
         'marks': [{'id': 'mark:1', 'context_id': 'ctx:1', 'selector': [1, 1], 'kind': 'citation', 'title': 'Referência sintética'}, {'id': 'mark:2', 'context_id': 'ctx:1', 'selector': [3, 3], 'kind': 'resumption', 'title': 'Retomada'}],
         'occurrences': [{'id': 'occ:1', 'mark_id': 'mark:1', 'relation_kind': 'explicit', 'role': 'main', 'spoken_reference': 'Josué 1:9', 'target_mode': 'single', 'targets': [{'id': 'occ:1:target:1', 'scope': 'verse_range', 'book_id': 'JOS', 'start': {'chapter': 1, 'verse': '9'}, 'end': {'chapter': 1, 'verse': '9'}, 'address_origin': 'spoken', 'certainty': 'identified', 'versification_id': None, 'quoted_edition_id': None}], 'rationale': 'Endereço do exemplo.', 'review_status': 'suggested'}],
-        'themes': [{'id': 'theme:1', 'name': 'Coragem', 'aliases': []}],
-        'theme_links': [{'id': 'tl:1', 'theme_id': 'theme:1', 'scope': 'context', 'entity_id': 'ctx:1', 'evidence_selector': [1, 2], 'rationale': 'Assunto sintético.', 'review_status': 'suggested'}],
         'people': [], 'person_material_links': [], 'issues': []}
 
 
@@ -105,6 +103,16 @@ class ValidationTests(unittest.TestCase):
             self.validate()
         self.data['coverage']['complete'] = True
         self.data['occurrences'][0]['review_status'] = 'approved'
+        with self.assertRaises(ValueError):
+            self.validate()
+
+    def test_rejects_topic_classification_and_old_format(self):
+        for key in ('themes', 'theme_links'):
+            self.data[key] = []
+            with self.assertRaisesRegex(ValueError, 'desconhecidos'):
+                self.validate()
+            del self.data[key]
+        self.data['schema_version'] = 1
         with self.assertRaises(ValueError):
             self.validate()
 

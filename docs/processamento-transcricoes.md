@@ -1,5 +1,10 @@
 # T08 — Processamento de uma transcrição
 
+Atualização de 13/11/2026: Assuntos foi removido da skill e do aplicativo, e o
+conteúdo de `tests/pastor-daniel-arquivos` foi apagado a pedido do usuário.
+As execuções, contagens e referências ao piloto abaixo são registros históricos.
+O contrato ativo é v2; ver [simplificação e verificações](simplificacao-assuntos.md).
+
 Incremento autorizado em 12/11/2026. O usuário indicou a pasta
 `tests/pastor-daniel-arquivos` e escolheu explicitamente a faixa
 `transcripts/automatic/0001/content.pt.readable.vtt`. A preparação usa somente
@@ -8,8 +13,8 @@ essa pregação, sem obtenção de novos materiais ou implementação da T09.
 ## Entrega e contrato
 
 A [skill categorize-transcript](../skills/categorize-transcript/SKILL.md) é a fonte
-versionada das instruções de processamento. O [contrato v1](../skills/categorize-transcript/references/output-v1.md)
-e o [JSON Schema](../skills/categorize-transcript/references/output-v1.schema.json)
+versionada das instruções de processamento. O [contrato v2](../skills/categorize-transcript/references/output-v2.md)
+e o [JSON Schema](../skills/categorize-transcript/references/output-v2.schema.json)
 definem o arquivo que será consumido na T09. A skill está no repositório para revisão
 e invocação por caminho; não foi instalada globalmente nem alterou diretórios de
 configuração do Codex. Metadados de descoberta estão em `agents/openai.yaml`.
@@ -17,8 +22,8 @@ configuração do Codex. Metadados de descoberta estão em `agents/openai.yaml`.
 Cada saída identifica um material, uma versão de obtenção e uma faixa textual por
 hash. Os contextos cobrem a fonte inteira e têm seletores inclusivos de cues, base 1.
 Marcações internas e ocorrências preservam posições e repetições; alvos possuem IDs
-próprios para futura revisão por vínculo/alvo. Associações de temas e professores
-são registros separados. Não há falas copiadas nos contextos, temas ou ocorrências.
+próprios para futura revisão por vínculo/alvo. Associações de professores ao material
+são registros separados. Não há falas copiadas nos contextos ou ocorrências.
 Início/fim temporal e texto são resolvidos dos cues da faixa; não se pressupõe
 alinhamento palavra a palavra nem equivalência temporal entre áudio e vídeo.
 
@@ -266,3 +271,9 @@ de links/consistência. Check e build executados com Node 24.18.0 disponível ne
 terminal, abaixo do mínimo 24.22.1 declarado; essa diferença de ambiente fica registrada.
 Nenhuma alteração nativa; não houve nova validação Tauri, Windows ou Android.
 O validador integral do pacote continua reprovando o manifesto, conforme revisão r2.
+
+Continuidade em 13/11/2026: a T09 preparou uma revisão local com correções e
+manifesto explicitamente reconstruído, preservando este original. O validador
+completo passou na nova revisão; isso não altera a reprovação histórica acima.
+Ver [consulta do piloto](consulta-materiais-t09.md), incluindo as pendências de
+alinhamento que mantêm a T09 aberta.

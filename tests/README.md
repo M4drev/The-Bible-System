@@ -23,3 +23,31 @@ python3 -m unittest discover -s tests/categorization -v
 
 O teste independente da skill e a validação do piloto real estão no
 [registro da T08](../docs/processamento-transcricoes.md).
+
+A T09 acrescenta testes sintéticos de revisão local, índices, agrupamento,
+contagens, timeline, transações e feedback. O transporte HTTP tem testes de
+intervalos, tamanho explícito e recusa de caminhos; exige sockets locais.
+A [automação de materiais](materials-fedora.mjs) usa uma fixture sintética por
+padrão, com dados temporários, e exercita o executável Tauri. `TBS_MATERIAL_PILOT`
+permite indicar um artefato de consulta v2 externo quando apropriado.
+O [registro da T09](../docs/consulta-materiais-t09.md) distingue os resultados
+efetivamente conferidos das verificações pendentes.
+
+
+A [suíte da área de estudo](workspace.test.mjs) verifica organização das abas,
+colapso de painéis vazios, limites, geometria e rejeição de preferências inválidas.
+A [automação da UX no Fedora](workspace-fedora.mjs) cobre mídia, consulta e painéis
+no Tauri real. `materials-fedora.mjs` é uma entrada compatível para essa mesma suíte.
+O modo `TBS_WORKSPACE_NARROW=1`, junto de `TBS_BINARY` com janela nativa de 380 px,
+verifica mídia fixa e navegação entre painéis em espaço reduzido. Dados e aprovação
+pessoal usados pelos testes ficam em bases temporárias, removidas ao final.
+Comandos e evidências no [registro da operação de intuitividade](../docs/operacao-intuitividade-t09.md).
+
+
+A simplificação de Assuntos remove a classificação do contrato v2 e migra o SQLite
+para o schema 5, preservando os demais dados. Os testes da migração conferem que
+um alias temático antigo deixa de produzir resultados. A pasta privada anterior
+foi esvaziada; a [fixture autoral](fixtures/create_material_pilot.py) gera os dados
+e sinais de mídia apenas em diretório temporário, sem chamadas de IA ou rede.
+A reprodução de tom e vídeo sólido verifica o player, não o alinhamento de fala.
+Resultados em [simplificação](../docs/simplificacao-assuntos.md).

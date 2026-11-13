@@ -33,7 +33,7 @@ def prepare(base, transcript, run_id, previous_revision=None):
     processing = {
         'id': run_id, 'method': 'codex-whole-transcript', 'model': None,
         'prompt_sha256': sha256(ROOT / 'skills/categorize-transcript/SKILL.md'),
-        'contract_sha256': sha256(ROOT / 'skills/categorize-transcript/references/output-v1.md'),
+        'contract_sha256': sha256(ROOT / 'skills/categorize-transcript/references/output-v2.md'),
         'created_at': datetime.now(timezone.utc).isoformat(),
         'previous_revision': previous_revision, 'audio_reviewed': False,
     }

@@ -1,4 +1,4 @@
 interface:
   display_name: "Categorizar transcrição"
-  short_description: "Contextos, citações e temas com fonte verificável"
+  short_description: "Contextos, citações e relatos com fonte verificável"
   default_prompt: "Use $categorize-transcript para analisar integralmente este VTT e gerar a categorização versionada."

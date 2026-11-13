@@ -101,3 +101,41 @@ no `SHASUMS256.txt` oficial. Cargo e tauri-driver vieram de `$HOME/.cargo/bin`,
 e o WebKitWebDriver manteve o caminho local documentado na T03. A automação offline
 precisou executar fora do sandbox da sessão para criar o namespace de rede.
 Não houve alteração de dependências do aplicativo nem preparação do ambiente Android.
+
+## Preparação da T09 — 13/11/2026
+
+O terminal iniciou com Node 24.18.0. Foi obtido Node 24.22.1 de nodejs.org,
+conferido o SHA-256 de `SHASUMS256.txt` e extraído em
+`/tmp/tbs-node24/node-v24.22.1-linux-x64`. As verificações finais usam esse PATH;
+nenhuma configuração global de Node foi alterada. O diretório é temporário.
+
+O transporte de mídia exige `tiny_http = 0.12.0`, `http-range = 0.1.6` e
+`getrandom = 0.4.3`, fixados no manifesto Rust e lockfile. A obtenção inicial
+precisou de rede; a reprodução usa somente o loopback local. O experimento
+`asset://` falhou no WebKitGTK e foi substituído; ver o
+[registro da T09](consulta-materiais-t09.md) e a
+[pesquisa de integração](pesquisas/pesquisa-consulta-materiais.md).
+
+ffmpeg/ffprobe e NumPy 2.4.6 já estavam disponíveis e foram usados para a
+conferência separada de mídias. Nenhum modelo de reconhecimento de fala foi
+instalado. A conferência de palavras versus VTT permanece distinta da correlação
+de áudio/vídeo. Os recursos de preparação não são dependências do leitor offline.
+
+
+## Área de estudo da T09 — 13/11/2026
+
+A operação de intuitividade não adiciona dependências npm. A persistência da
+disposição usa preferências locais validadas; conteúdos continuam no SQLite e
+as mídias nos arquivos conferidos. O transporte admite até oito sessões de
+mídia para os painéis, mantendo os limites de requisições por sessão.
+O build de teste estreito usa `tests/tauri-narrow.conf.json` e é copiado para
+`/tmp/tbs-t09-narrow`; o executável padrão é recompilado com a janela normal.
+Resultados, comandos e limites em [operação de intuitividade](operacao-intuitividade-t09.md).
+
+
+## Remoção de Assuntos — 13/11/2026
+
+Nenhuma dependência nova foi instalada. O contrato de categorização e consulta
+passa a v2; o schema SQLite a 5. A automação agora pode criar dados autorais em
+`/tmp`, com os codecs ffmpeg já disponíveis, sem depender do piloto apagado.
+Ver [simplificação e verificações](simplificacao-assuntos.md).

@@ -11,6 +11,9 @@ export interface VersePosition {
   readonly verseLabel: string;
 }
 
+/** Endereço descritivo para consulta explícita; não afirma equivalência de versificação. */
+export interface DescriptiveAddress { bookId: string; chapter: number | null; verse: string | null }
+
 export type PassageReference = ReferenceBase & (
   | { readonly scope: 'book' }
   | { readonly scope: 'chapter'; readonly chapter: number }
