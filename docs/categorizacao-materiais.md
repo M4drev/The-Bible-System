@@ -2,7 +2,9 @@
 
 Decisões confirmadas em 12/11/2026 a partir da discussão da pregação identificada
 por `3RCNEcRH89o`. Este documento define o comportamento desejado para T08 e T09;
-não registra funcionalidades implementadas nem a conclusão dessas tarefas.
+não registra por si a conclusão dessas tarefas. A implementação da preparação T08
+está documentada em [processamento de transcrições](processamento-transcricoes.md);
+a consulta no aplicativo permanece na T09.
 O [contrato de relações](relacoes-e-importacao.md) define as entidades, identidades,
 localizadores e regras de intercâmbio. O [plano](plano-implementacao.md) continua
 sendo o único checklist de progresso.
@@ -236,12 +238,13 @@ os seletores operacionais deverão apontar para o VTT versionado.
 | 35:28–39:24, João 21 e citação intermediária | Preservar o contexto inteiro sobre Pedro, incluindo as referências internas e retomadas; a citação intermediária tem marcação e papel próprios dentro desse contexto. |
 | Final fornecido interrompido no meio da frase | Respeitar o limite da fonte e registrar a incompletude, sem fabricar a continuação ou um encerramento sem evidência. |
 
-## 11. Preparação da futura skill e verificação da entrega
+## 11. Skill de preparação e verificação da entrega
 
-A futura skill de categorização da T08 deverá traduzir estas regras em instruções
+A skill de categorização da T08 traduz estas regras em instruções
 e exemplos: análise integral, contexto contínuo, vínculos principais/de apoio,
 relatos/testemunhos, exclusão de nomes sem conteúdo relevante, inferências,
-alternativas, localizadores e preservação da fonte. A skill ainda não foi criada.
+alternativas, localizadores e preservação da fonte. A implementação e suas
+evidências estão no [registro da T08](processamento-transcricoes.md).
 
 Na implementação, verificar os casos acima, a resolução da fala a partir de uma
 única faixa, a sincronização na reprodução, a recuperação por passagens principais

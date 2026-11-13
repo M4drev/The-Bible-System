@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tbs:transcript-categorization:1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tbs.transcript-categorization"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "material_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transcript_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transcript_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "track_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "representation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "map_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "map_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "distribution_permission": {
+          "enum": [
+            "not_verified"
+          ]
+        },
+        "media_alignment": {
+          "enum": [
+            "unverified"
+          ]
+        }
+      },
+      "required": [
+        "material_id",
+        "material_version_id",
+        "title",
+        "url",
+        "transcript_path",
+        "transcript_sha256",
+        "track_id",
+        "language",
+        "generation",
+        "representation",
+        "raw_path",
+        "raw_sha256",
+        "map_path",
+        "map_sha256",
+        "manifest_sha256",
+        "distribution_permission",
+        "media_alignment"
+      ],
+      "additionalProperties": false
+    },
+    "processing": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "enum": [
+            "codex-whole-transcript"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_sha256": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previous_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audio_reviewed": {
+          "const": false
+        }
+      },
+      "required": [
+        "id",
+        "method",
+        "model",
+        "prompt_sha256",
+        "contract_sha256",
+        "created_at",
+        "previous_revision",
+        "audio_reviewed"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "first_cue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_cue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "complete": {
+          "const": true
+        },
+        "source_ending": {
+          "enum": [
+            "complete",
+            "interrupted",
+            "uncertain"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "first_cue",
+        "last_cue",
+        "complete",
+        "source_ending",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "contexts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selector": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "explanation",
+                "brief_mention",
+                "testimony",
+                "related",
+                "other"
+              ]
+            },
+            "minItems": 1
+          },
+          "resumes_context_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "selector",
+          "title",
+          "summary",
+          "categories",
+          "resumes_context_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selector": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "kind": {
+            "enum": [
+              "citation",
+              "testimony",
+              "resumption",
+              "application"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "context_id",
+          "selector",
+          "kind",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mark_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation_kind": {
+            "enum": [
+              "explicit",
+              "paraphrase",
+              "allusion"
+            ]
+          },
+          "role": {
+            "enum": [
+              "main",
+              "support",
+              "brief"
+            ]
+          },
+          "spoken_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_mode": {
+            "enum": [
+              "single",
+              "alternatives",
+              "components"
+            ]
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scope": {
+                  "enum": [
+                    "book",
+                    "chapter",
+                    "verse_range"
+                  ]
+                },
+                "book_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9]{3}$"
+                },
+                "start": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "chapter": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "verse": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "chapter",
+                    "verse"
+                  ],
+                  "additionalProperties": false
+                },
+                "end": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "chapter": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "verse": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "chapter",
+                    "verse"
+                  ],
+                  "additionalProperties": false
+                },
+                "address_origin": {
+                  "enum": [
+                    "spoken",
+                    "inferred"
+                  ]
+                },
+                "certainty": {
+                  "enum": [
+                    "identified",
+                    "candidate"
+                  ]
+                },
+                "versification_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quoted_edition_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "scope",
+                "book_id",
+                "start",
+                "end",
+                "address_origin",
+                "certainty",
+                "versification_id",
+                "quoted_edition_id"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_status": {
+            "enum": [
+              "suggested"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mark_id",
+          "relation_kind",
+          "role",
+          "spoken_reference",
+          "target_mode",
+          "targets",
+          "rationale",
+          "review_status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "theme_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "theme_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "enum": [
+              "material",
+              "context",
+              "mark"
+            ]
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_selector": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review_status": {
+            "enum": [
+              "suggested"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "theme_id",
+          "scope",
+          "entity_id",
+          "evidence_selector",
+          "rationale",
+          "review_status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "aliases",
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "person_material_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "person_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "material_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "teacher",
+              "unknown"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "user_metadata",
+              "source_metadata"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "person_id",
+          "material_id",
+          "role",
+          "basis",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "format",
+    "schema_version",
+    "source",
+    "processing",
+    "coverage",
+    "contexts",
+    "marks",
+    "occurrences",
+    "themes",
+    "theme_links",
+    "people",
+    "person_material_links",
+    "issues"
+  ],
+  "additionalProperties": false
+}

@@ -3,7 +3,10 @@
 Contrato arquitetural de 10/11/2026, refinado em 12/11/2026 pelas decisões de
 [categorização e consulta dos materiais](categorizacao-materiais.md). Nenhum
 importador ou pipeline de IA está sendo implementado neste refinamento documental.
-O objetivo é preservar as identidades e fronteiras necessárias.
+O objetivo é preservar as identidades e fronteiras necessárias. A preparação local
+da T08 e seu contrato operacional estão em
+[processamento de transcrições](processamento-transcricoes.md); o JSON ilustrativo
+abaixo continua sendo apenas exemplo conceitual.
 
 ## Padrão comum de relações
 

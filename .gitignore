@@ -15,3 +15,6 @@ src-tauri/gen/
 *.db-wal
 *.sqlite
 *.sqlite3
+# Piloto T08 fornecido pelo usuário; permissão de redistribuição não confirmada.
+/tests/pastor-daniel-arquivos/
+__pycache__/

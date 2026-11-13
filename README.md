@@ -107,3 +107,11 @@ por vídeo. Consulte [a entrega e verificação](docs/obtencao-materiais.md) e
 cd "/home/matheus/Documents/Projects/material-extraction"
 python3 -m material_extraction
 ```
+
+## Processamento de transcrições — T08
+
+A [skill de categorização](skills/categorize-transcript/SKILL.md) prepara uma faixa VTT
+integral em JSON versionado com contextos, citações, relatos e temas. O
+[registro da T08](docs/processamento-transcricoes.md) contém comandos, evidências e
+limitações. O piloto do Pastor Daniel permanece local; a integração no aplicativo
+será feita na T09.

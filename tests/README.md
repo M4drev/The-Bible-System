@@ -13,3 +13,13 @@ Na revisão de 11/11/2026, a suíte Fedora passa a usar somente BLIVRE. O teste 
 confere migração dos schemas 1/2 para 3, remoção da edição em rascunho e de seu FTS,
 e preservação das preferências. O pacote histórico da BPM é fixture arquivada,
 sem inclusão no build de produção. A validação mobile ficou por último no plano.
+
+A [suíte da T08](categorization/test_validation.py) valida categorização, seletores e
+integridade com dados sintéticos autorais, sem exigir o acervo privado:
+
+```bash
+python3 -m unittest discover -s tests/categorization -v
+```
+
+O teste independente da skill e a validação do piloto real estão no
+[registro da T08](../docs/processamento-transcricoes.md).

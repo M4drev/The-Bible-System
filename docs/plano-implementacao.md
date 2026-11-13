@@ -23,12 +23,18 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
 
 - [ ] **E04 — Preparação, busca e consulta dos materiais**
 
-  - [ ] **T08** Testar o processamento e a categorização de uma transcrição
-    - Usar somente uma palestra do Pastor Daniel como fonte de teste inicial, com vídeo, áudio e transcrição fornecidos pelo usuário na raiz do projeto posteriormente; aguardar a localização exata que ele informará ao iniciar a implementação.
+  - [x] **T08** Testar o processamento e a categorização de uma transcrição
+    - Usar somente uma palestra do Pastor Daniel como fonte de teste inicial. O usuário forneceu `tests/pastor-daniel-arquivos` e escolheu `transcripts/automatic/0001/content.pt.readable.vtt`; áudio e vídeo permanecem disponíveis localmente, sem conferência obrigatória de áudio.
     - Criar a skill de processamento de transcrições conforme as [regras de categorização](categorizacao-materiais.md) e o [contrato](relacoes-e-importacao.md), sem pesquisa ou seleção de materiais.
     - Processar a transcrição VTT inteira em uma solicitação à IA, sem detectores de citações em Python nem divisão em blocos; identificar contextos contínuos, citações explícitas e indiretas, passagens de apoio, relatos/testemunhos e assuntos sustentados pela fala.
     - Definir e gerar o arquivo estruturado de categorização (JSON/JSONL versionado) que a aplicação consumirá na T09, com proveniência e seletores do VTT, sem copiar falas por contexto ou ocorrência.
     - Conferir o arquivo gerado contra a transcrição e validar sua estrutura, referências e localizadores; preservar repetições, ambiguidades e revisões, distinguir passagens principais, de apoio e candidatas, sem exigir conferência do áudio.
+    - Piloto revisado em 13/11/2026: JSON estruturalmente válido (67 ocorrências, 92 alvos), mas pendente de correções semânticas em candidatas, contextos contínuos e repetições. Evidências em [revisão da categorização](revisao-categorizacao-t08.md); T08 permanece aberta.
+    - Skill e contrato textual esclarecidos em 13/11/2026, com os seis critérios e auditoria semântica explícitos, sem arquivar o prompt anterior por decisão do usuário. Nova categorização e conferência ainda pendentes; ver [processamento de transcrições](processamento-transcricoes.md).
+    - Nova execução em 13/11/2026: faixa integral categorizada em `tests/pastor-daniel-arquivos/categorization.t08.json` (8 contextos, 164 ocorrências, 226 alvos). Usuário autorizou concluir sem o manifesto correto; estrutura, seletores, vínculos, hashes disponíveis, mapa e disponibilidade dos endereços conferidos separadamente. Validador completo acusa divergência do manifesto; T08 permanece aberta. Evidências e limites no registro de processamento.
+    - Revisão independente da nova saída: correções anteriores confirmadas; pendentes aliases que confundem temas opostos, precisão de dois intervalos de 1 Coríntios 12 e a proveniência do manifesto. Ver [revisão r2](revisao-categorizacao-t08-r2.md).
+
+    - Encerramento do piloto autorizado pelo usuário em 13/11/2026, incluindo commit e push, com aceitação explícita das limitações apontadas na revisão r2. A conclusão é da preparação/teste da skill, não aprovação integral do pacote: manifesto divergente, aliases temáticos e precisão dos dois intervalos permanecem registrados para correção antes do consumo definitivo. T09 não iniciada.
 
   - [ ] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
     - Consumir na aplicação o arquivo de categorização validado na T08, resolvendo as falas e posições pela fonte VTT correspondente.
