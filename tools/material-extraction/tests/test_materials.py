@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from PIL import Image
 
 from material_extraction.domain import Options, format_size, parse_links, video_source
 from material_extraction.process import Cancelled, ExtractionError, ProcessRunner, RateLimited
@@ -28,7 +28,7 @@ def plan():
     return {"info": {"id": VIDEO, "title": "Teste sintético", "duration": 1},
             "options": asdict(Options()), "media": {"audio": {"format_id": "a", "size": 1024,
                 "approximate": False}},
-            "tracks": [{"kind": kind, "language": "pt", "generation": kind, "variants": []}
+            "tracks": [{"kind": kind, "language": "pt-BR", "generation": kind, "variants": []}
                        for kind in ("published", "automatic")]}
 
 
@@ -52,7 +52,7 @@ class FixtureRunner:
         if self.fail == request["kind"]:
             raise ExtractionError("Falha simulada")
         if request["kind"] == "transcript":
-            (destination / "content.pt.vtt").write_text(VTT)
+            (destination / f"content.{request['track']['language']}.vtt").write_text(VTT)
         else:
             (destination / "content.mp3").write_bytes(b"synthetic-fixture")
         return {"ok": True}
@@ -86,41 +86,94 @@ class DomainTests(unittest.TestCase):
         self.assertEqual(format_size({}), (None, True))
         self.assertIn("VTT (tamanho desconhecido)", estimate([plan()]))
 
-    def test_published_and_automatic_same_language_and_translation(self):
-        info = {"subtitles": {"pt": [{"ext": "vtt", "url": "https://example.test/?lang=pt"}]},
-                "automatic_captions": {"pt": [{"ext": "vtt", "url": "https://example.test/?lang=pt&kind=asr"}],
-                    "en": [{"ext": "vtt", "url": "https://example.test/?lang=pt&tlang=en"}],
-                    "live_chat": [{"ext": "json"}]}}
+    def test_published_and_automatic_same_language_keep_provenance(self):
+        info = {"subtitles": {"pt-BR": [{"ext": "vtt", "url": "https://example.test/?lang=pt-BR"}]},
+                "automatic_captions": {"pt-BR": [{"ext": "vtt", "url": "https://example.test/?lang=pt&kind=asr"}],
+                    "en": [{"ext": "vtt", "url": "https://example.test/?lang=pt&tlang=en"}]}}
         tracks = tracks_from(info)
-        self.assertEqual(len(tracks), 3)
-        self.assertEqual([t["generation"] for t in tracks], ["published", "automatic_transcription", "automatic_translation"])
-        self.assertEqual(tracks[2]["source_language"], "pt")
+        self.assertEqual(len(tracks), 2)
+        self.assertEqual([t["generation"] for t in tracks], ["published", "automatic_transcription"])
+        self.assertEqual(tracks[1]["source_language"], "pt")
+        translated = tracks_from({"automatic_captions": {"pt-BR": [
+            {"ext": "vtt", "url": "https://example.test/?lang=en&tlang=pt-BR"}]}})
+        self.assertEqual(translated[0]["generation"], "automatic_translation")
+        self.assertEqual(translated[0]["source_language"], "en")
 
-    def test_subtitles_only_include_portuguese_spanish_english_and_variants(self):
+    def test_subtitles_only_include_explicit_brazilian_portuguese(self):
         languages = ("ab", "aa", "de", "pt", "pt-BR", "pt-PT", "es", "es-419",
-                     "en", "en-US", "en-orig", "english", "ptolemy", "live_chat")
+                     "en", "en-US", "en-orig", "pt-br-extra", "ptolemy", "live_chat")
         variants = {language: [{"ext": "vtt", "url": "https://example.test/vtt"}]
                     for language in languages}
         tracks = tracks_from({"subtitles": variants, "automatic_captions": variants})
-        expected = {"pt", "pt-BR", "pt-PT", "es", "es-419", "en", "en-US", "en-orig"}
-        for kind in ("published", "automatic"):
-            self.assertEqual({t["language"] for t in tracks if t["kind"] == kind}, expected)
-        self.assertTrue(all(t["language"].startswith("pt") for t in tracks[:6]))
+        self.assertEqual([(t["kind"], t["language"]) for t in tracks],
+                         [("published", "pt-BR"), ("automatic", "pt-BR")])
+        self.assertEqual(len(tracks_from({"subtitles": {"PT_br": variants["pt-BR"]}})), 1)
+        self.assertEqual(tracks_from({"automatic_captions": {"pt": variants["pt-BR"]}}), [])
+
+    def test_brazilian_video_uses_original_portuguese_alias_once(self):
+        variants = [{"ext": "vtt", "url": "https://example.test/?lang=pt&kind=asr"}]
+        info = {"language": "pt-BR", "automatic_captions": {
+            "pt": variants, "pt-PT": variants, "en": variants, "pt-orig": variants}}
+        tracks = tracks_from(info)
+        self.assertEqual([t["language"] for t in tracks], ["pt-orig"])
+        self.assertEqual(tracks[0]["source_language"], "pt")
+        self.assertEqual(tracks[0]["generation"], "automatic_transcription")
+        self.assertEqual(tracks[0]["language_selection"], {"requested_language": "pt-BR",
+            "basis": "video_language", "reported_video_language": "pt-BR"})
+
+    def test_original_portuguese_fallback_requires_brazilian_video_metadata(self):
+        variants = [{"ext": "vtt", "url": "https://example.test/?lang=pt&kind=asr"}]
+        for language in (None, "pt", "pt-PT", "en"):
+            self.assertEqual(tracks_from({"language": language, "automatic_captions": {
+                "pt": variants, "pt-orig": variants}}), [])
+        tracks = tracks_from({"language": "pt-BR", "automatic_captions": {"pt": variants}})
+        self.assertEqual([t["language"] for t in tracks], ["pt"])
+
+    def test_generic_translated_portuguese_is_not_treated_as_original_brazilian(self):
+        variants = [{"ext": "vtt", "url": "https://example.test/?lang=en&tlang=pt"}]
+        self.assertEqual(tracks_from({"language": "pt-BR", "automatic_captions": {"pt": variants}}), [])
+
+    def test_explicit_brazilian_track_takes_priority_over_original_aliases(self):
+        variants = [{"ext": "vtt", "url": "https://example.test/?lang=pt&kind=asr"}]
+        tracks = tracks_from({"language": "pt-BR", "subtitles": {"pt": variants},
+            "automatic_captions": {"pt-orig": variants, "pt": variants, "pt-BR": variants}})
+        self.assertEqual([(t["kind"], t["language"]) for t in tracks],
+                         [("published", "pt"), ("automatic", "pt-BR")])
 
 
 class StorageBehaviorTests(unittest.TestCase):
     def test_download_filters_cached_plan_before_requests_and_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             item = plan()
-            item["tracks"].append({"kind": "automatic", "language": "ab", "variants": []})
+            item["tracks"].extend({"kind": "automatic", "language": lang, "variants": []}
+                                  for lang in ("ab", "pt", "pt-PT", "es", "en"))
             runner = FixtureRunner()
             result = MaterialService(runner, lambda *_: None).download([item], Path(directory))
             self.assertEqual(result["complete"], 1)
-            self.assertEqual([r["track"]["language"] for r in runner.requests if "track" in r], ["pt", "pt"])
+            self.assertEqual([r["track"]["language"] for r in runner.requests if "track" in r], ["pt-BR", "pt-BR"])
             manifest = json.loads(next(Path(directory).rglob("manifest.json")).read_text())
             self.assertEqual(manifest["transcripts_requested"], 2)
-            self.assertEqual(manifest["transcript_language_policy"], ["pt", "es", "en"])
+            self.assertEqual(manifest["transcript_language_policy"], ["pt-BR"])
 
+    def test_download_keeps_original_vtt_and_language_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            item = plan()
+            item["info"]["language"] = "pt-BR"
+            item["tracks"] = [{"kind": "automatic", "language": lang,
+                               "generation": "automatic_transcription", "variants": []}
+                              for lang in ("pt", "pt-orig", "pt-PT", "en")]
+            runner = FixtureRunner()
+            result = MaterialService(runner, lambda *_: None).download([item], Path(directory))
+            self.assertEqual(result["complete"], 1)
+            self.assertEqual([r["track"]["language"] for r in runner.requests if "track" in r], ["pt-orig"])
+            manifest_path = next(Path(directory).rglob("manifest.json"))
+            manifest = json.loads(manifest_path.read_text())
+            self.assertEqual(manifest["transcripts_requested"], 1)
+            source, = [f for f in manifest["files"] if f["kind"] == "transcript"]
+            self.assertEqual(source["language"], "pt-orig")
+            self.assertEqual(source["language_selection"]["basis"], "video_language")
+            self.assertEqual(source["track_id"], f"youtube:{VIDEO}:automatic:pt-orig")
+            self.assertEqual((manifest_path.parent / source["path"]).read_text(), VTT)
     def test_429_stops_batch_and_keeps_completed_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -162,11 +215,11 @@ class StorageBehaviorTests(unittest.TestCase):
             manifests = list(root.rglob("manifest.json"))
             self.assertEqual(len(manifests), 2)
             manifest = json.loads(manifests[0].read_text())
-            self.assertEqual(len(manifest["files"]), 7)
-            self.assertEqual({f.get("kind") for f in manifest["files"]}, {"audio", "transcript", "transcript_provenance"})
+            self.assertEqual(len(manifest["files"]), 3)
+            self.assertEqual({f.get("kind") for f in manifest["files"]}, {"audio", "transcript"})
             self.assertTrue(all(len(f["sha256"]) == 64 for f in manifest["files"]))
             self.assertEqual({f.get("track_id") for f in manifest["files"] if f["kind"] == "transcript"},
-                             {f"youtube:{VIDEO}:published:pt", f"youtube:{VIDEO}:automatic:pt"})
+                             {f"youtube:{VIDEO}:published:pt-BR", f"youtube:{VIDEO}:automatic:pt-BR"})
 
     def test_track_failure_keeps_audio_and_does_not_report_success(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -190,8 +243,11 @@ class StorageBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             item = plan()
             item["tracks"] = []
-            self.assertEqual(MaterialService(FixtureRunner(), lambda *_: None).download(
+            self.assertIn("Transcrição em português do Brasil indisponível", estimate([item]))
+            events = []
+            self.assertEqual(MaterialService(FixtureRunner(), lambda *e: events.append(e)).download(
                 [item], Path(directory))["partial"], 1)
+            self.assertTrue(any("transcrição compatível" in value for event, value in events if event == "log"))
 
     def test_prepare_continues_after_unavailable_video(self):
         class Runner(FixtureRunner):
@@ -218,6 +274,7 @@ class LocalWorkerTests(unittest.TestCase):
                         "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100", "-t", "1",
                         "-c:v", "mpeg4", "-c:a", "aac", str(cls.root / "fixture.mp4")], check=True)
         (cls.root / "fixture.vtt").write_text(VTT)
+        Image.new("RGB", (96, 54), "#bc351f").save(cls.root / "fixture.jpg")
         class Handler(SimpleHTTPRequestHandler):
             def do_GET(self):
                 if self.path == "/limited.vtt":
@@ -246,21 +303,27 @@ class LocalWorkerTests(unittest.TestCase):
     def test_real_ytdlp_ffmpeg_and_vtt_acquisition(self):
         info = {"id": VIDEO, "title": "Fixture", "extractor": "generic", "extractor_key": "Generic",
                 "webpage_url": self.url + "/fixture.mp4", "duration": 1,
+                "thumbnail": self.url + "/fixture.jpg",
                 "formats": [{"format_id": "fixture", "url": self.url + "/fixture.mp4", "ext": "mp4",
                              "vcodec": "mpeg4", "acodec": "aac"}]}
         item = plan()
         item["info"] = info
         item["media"]["audio"]["format_id"] = "fixture"
         item["media"]["video"] = {"format_id": "fixture", "size": None, "approximate": True}
-        item["tracks"] = [{"kind": kind, "language": "pt", "generation": kind,
+        item["tracks"] = [{"kind": kind, "language": "pt-BR", "generation": kind,
                           "variants": [{"ext": "vtt", "url": self.url + "/fixture.vtt"}]}
                          for kind in ("published", "automatic")]
         runner = ProcessRunner(threading.Event(), lambda *_: None)
         with tempfile.TemporaryDirectory() as destination:
             result = MaterialService(runner, lambda *_: None).download([item], Path(destination))
             self.assertEqual(result["complete"], 1)
-            manifest = json.loads(next(Path(destination).rglob("manifest.json")).read_text())
-            self.assertEqual(len(manifest["files"]), 8, manifest["issues"])
+            manifest_path = next(Path(destination).rglob("manifest.json"))
+            manifest = json.loads(manifest_path.read_text())
+            self.assertEqual(len(manifest["files"]), 5, manifest["issues"])
+            thumbnail, = [file for file in manifest["files"] if file["kind"] == "thumbnail"]
+            self.assertEqual(thumbnail["source_url"], info["thumbnail"])
+            self.assertEqual((manifest_path.parent / thumbnail["path"]).read_bytes(),
+                             (self.root / "fixture.jpg").read_bytes())
             audio = next(Path(destination).rglob("*.mp3"))
             probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name",
                                     "-of", "json", str(audio)], capture_output=True, text=True, check=True)
@@ -272,7 +335,7 @@ class LocalWorkerTests(unittest.TestCase):
 
     def subtitle_request(self, destination):
         return {"action": "fetch", "kind": "transcript", "destination": destination,
-                "track": {"kind": "published", "language": "pt", "variants": [
+                "track": {"kind": "published", "language": "pt-BR", "variants": [
                     {"ext": "vtt", "url": self.url + "/limited.vtt"}]},
                 "info": {"id": VIDEO, "title": "Fixture de limite", "extractor": "generic",
                     "formats": [{"format_id": "fixture", "ext": "mp4", "vcodec": "mpeg4", "acodec": "aac",

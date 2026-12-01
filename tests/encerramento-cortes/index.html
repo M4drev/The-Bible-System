@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c1c1c">
+  <title>Encerramento dos cortes · The Bible System</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/three-svg.min.js"></script>
+  <script defer src="scenes.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <main class="workbench">
+    <header class="page-header">
+      <p class="eyebrow"><span class="mark" aria-hidden="true"></span>The Bible System</p>
+      <h1>Encerramento dos cortes</h1>
+      <p>Veja como a cartela entra no último quadro do corte.</p>
+    </header>
+
+    <div class="workspace">
+      <div class="settings">
+        <h2 id="versions-label">Transições</h2>
+        <div class="versions" role="group" aria-labelledby="versions-label">
+          <button type="button" data-scene="pause" aria-pressed="true"><span>Corte seco</span><small>CSS</small></button>
+          <button type="button" data-scene="margin" aria-pressed="false"><span>Dissolução curta</span><small>CSS</small></button>
+          <button type="button" data-scene="meeting" aria-pressed="false"><span>Deslize lateral</span><small>Three.js</small></button>
+          <button type="button" data-scene="steps" aria-pressed="false"><span>Linha de passagem</span><small>Three.js</small></button>
+          <button type="button" data-scene="foundation" aria-pressed="false"><span>Recolher o quadro</span><small>Three.js</small></button>
+        </div>
+        <p id="variant-description" class="variant-description">O corte termina e a cartela entra no quadro seguinte. Só o traço azul no topo se move.</p>
+        <p id="render-notice" class="variant-description" role="status" hidden></p>
+        <label class="cut-picker">Usar um corte do seu PC
+          <input id="cut-file" type="file" accept="video/*,.mkv">
+        </label>
+
+        <details class="reading">
+          <summary>Referências e proposta anterior</summary>
+          <p>Antes do próximo vídeo, faça uma pausa. Vale mais refletir sobre um ensinamento e vivê-lo do que assistir a muitos vídeos e continuar do mesmo jeito. O que você pode pôr em prática hoje?</p>
+          <dl>
+            <dt>Tiago 1:22</dt>
+            <dd>“e sede praticantes da palavra, e não somente ouvintes, enganando a vós mesmos.”</dd>
+            <dt>Mateus 7:24</dt>
+            <dd>“Portanto todo o que ouve estas minhas palavras e as pratica, eu o compararei ao homem prudente, que construiu sua casa sobre a rocha.”</dd>
+          </dl>
+          <p class="source"><a href="https://ebible.org/porbr2018/">Bíblia Livre (BLIVRE), fevereiro de 2018</a>. © Diego Santos, Mario Sérgio e Marco Teles. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. O quadro usa um trecho de Tiago 1:22.</p>
+        </details>
+      </div>
+
+      <section class="preview" aria-label="Prévia vertical">
+        <div class="preview-label"><span id="preview-name">Corte seco</span><span id="preview-phase">Fim do corte · 9:16</span></div>
+        <article class="poster" id="poster" data-scene="pause" data-phase="cut" aria-label="Prévia do fim do corte">
+          <div class="cut-layer" aria-hidden="true">
+            <div class="cut-placeholder"><span>Fim do corte</span></div>
+            <video id="cut-video" muted playsinline preload="metadata"
+              src="../pastor-daniel-arquivos/Cortes/encerramento-amostra.webm" hidden></video>
+          </div>
+          <div class="transition-rule" aria-hidden="true"></div>
+          <i class="rail left" aria-hidden="true"></i><i class="rail right" aria-hidden="true"></i>
+          <div class="poster-inner">
+            <div class="poster-header">
+              <span>Reflexão</span>
+              <div class="diagram" aria-hidden="true">
+                <div class="css-diagram"><i></i><i></i><i></i></div>
+                <div class="three-diagram" hidden></div>
+              </div>
+            </div>
+
+            <div class="message">
+              <span>Antes do próximo vídeo</span>
+              <h2>O que você pode pôr em prática hoje?</h2>
+            </div>
+
+            <blockquote>
+              <p>“sede praticantes da palavra, e não somente ouvintes”</p>
+              <cite>Tiago 1:22 · BLIVRE</cite>
+            </blockquote>
+
+          </div>
+        </article>
+        <div class="controls">
+          <button id="play" type="button">Reproduzir</button>
+          <input id="seek" type="range" min="0" max="6" step="any" value="0" aria-label="Posição da transição">
+          <output id="time" for="seek">0:00 / 0:06</output>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

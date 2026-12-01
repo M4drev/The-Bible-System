@@ -23,7 +23,8 @@ def write(path, data):
 
 def create(output):
     output.mkdir(parents=True, exist_ok=False)
-    count = 125
+    first_context_count = 125
+    count = first_context_count + 1
     def stamp(second):
         return f'00:{second // 60:02d}:{second % 60:02d}.000'
     vtt = 'WEBVTT\n\n' + '\n\n'.join(
@@ -52,8 +53,11 @@ def create(output):
         prompt_sha256=digest(ROOT / 'skills/categorize-transcript/SKILL.md'),
         contract_sha256=digest(ROOT / 'skills/categorize-transcript/references/output-v2.md'))
     data['coverage'].update(last_cue=count, source_ending='complete')
-    data['contexts'][0].update(selector=[1, count], title='Convite à leitura bíblica, Josué e oração — exemplo sintético',
+    data['contexts'][0].update(selector=[1, first_context_count], title='Convite à leitura bíblica, Josué e oração — exemplo sintético',
         summary='Fixture autoral de navegação, sem atribuição a um professor real.')
+    data['contexts'].append({'id': 'ctx:closing', 'selector': [count, count],
+        'title': 'Fechamento do mesmo material', 'summary': 'Segundo contexto da mesma fonte sintética.',
+        'categories': ['other'], 'resumes_context_id': None})
     data['marks'].append({'id': 'mark:testimony', 'context_id': 'ctx:1', 'selector': [90, 91],
         'kind': 'testimony', 'title': 'Relato sintético para navegação'})
     data['marks'][1]['selector'] = [100, 100]

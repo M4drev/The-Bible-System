@@ -3,7 +3,7 @@ export interface Source {
   language: string; generation: string; track_id: string; transcript_sha256: string;
   distribution_permission: string; media_alignment: string;
 }
-export interface Material { revision: string; id: string; title: string; url: string; notes: string[]; source: Source; media: { kind: 'audio' | 'video'; size_bytes: number }[] }
+export interface Material { revision: string; id: string; active: boolean; title: string; url: string; notes: string[]; source: Source; media: { kind: 'audio' | 'video'; size_bytes: number }[] }
 export interface Hub { id: string; name: string; count: number; links?: { kind: string; url: string }[] }
 export interface Catalog { materials: Material[]; people: Hub[]; books: { id: string; name: string }[] }
 export interface Context {

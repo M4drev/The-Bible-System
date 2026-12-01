@@ -18,14 +18,13 @@ function mappedLabel(reference: PassageReference): string {
   }
 }
 
-export function BibleReader({ repository, address, materialView, materialsVisible = false, onMaterials, onBible, related, embedded = false, panelId = '', initialReading, onReadingChange }: {
+export function BibleReader({ repository, address, materialView, materialsVisible = false, onMaterials, onBible, embedded = false, panelId = '', initialReading, onReadingChange }: {
   repository: BibleRepository;
   address?: DescriptiveAddress;
   materialView?: ReactNode;
   materialsVisible?: boolean;
   onMaterials?(): void;
   onBible?(): void;
-  related?(book: string, chapter: number, verse: string | null, returnToReading: () => void): ReactNode;
   embedded?: boolean; panelId?: string;
   initialReading?: ChapterRequest & { verse: string | null };
   onReadingChange?(location: ChapterRequest & { verse: string | null }, title: string): void;
@@ -33,10 +32,6 @@ export function BibleReader({ repository, address, materialView, materialsVisibl
   const reader = useBibleReader(repository, address, initialReading);
   const { selection, reading, searchPage, busy } = reader;
   const [query, setQuery] = useState('');
-  const [paneView, setPaneView] = useState<{ address: DescriptiveAddress | undefined; mode: 'reading' | 'materials' }>({ address, mode: 'reading' });
-  const paneMode = paneView.address === address ? paneView.mode : 'reading';
-  const setPaneMode = (mode: 'reading' | 'materials') => setPaneView({ address, mode });
-  const [materialsOpen, setMaterialsOpen] = useState(() => matchMedia('(min-width: 56rem)').matches);
   const searchField = useRef<HTMLInputElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const chapterHeading = useRef<HTMLHeadingElement>(null);
@@ -53,13 +48,8 @@ export function BibleReader({ repository, address, materialView, materialsVisibl
     reading.location.chapter : '';
   const reference = reading ? reading.content.bookTitle + ' ' + reading.content.sourceLabel : '';
   const result = searchPage?.result;
-  const linked = reading && related ? related(reading.content.sourceCode, reading.location.chapter, reading.target, () => {
-    setPaneMode('reading');
-  }) : <p>Nenhum material local relacionado a esta passagem.</p>;
-
   function submit(event: FormEvent) {
     event.preventDefault();
-    setPaneMode('reading');
     reader.search(query);
   }
 
@@ -193,10 +183,9 @@ export function BibleReader({ repository, address, materialView, materialsVisibl
                 )}
               </section>
             )}
-            {!reader.showResults && reading && embedded && <nav className="bible-content-tabs" aria-label="Consultar passagem"><button type="button" aria-pressed={paneMode === 'reading'} onClick={() => setPaneMode('reading')}>Leitura</button><button type="button" aria-pressed={paneMode === 'materials'} onClick={() => setPaneMode('materials')}>Materiais relacionados ↗</button></nav>}
             {!reader.showResults && reading && (
               <div className="reader-layout">
-                <article ref={readingArea} aria-labelledby={panelId + 'chapter-title'} className="reading" hidden={embedded && paneMode !== 'reading'}>
+                <article ref={readingArea} aria-labelledby={panelId + 'chapter-title'} className="reading">
                   <header className="reading-header">
                     <div>
                       <h2 id={panelId + 'chapter-title'} tabIndex={-1} ref={chapterHeading}>{reference}</h2>
@@ -224,14 +213,7 @@ export function BibleReader({ repository, address, materialView, materialsVisibl
                     {reading.edition.sourceNotice && <pre>{reading.edition.sourceNotice}</pre>}
                   </details>
                 </article>
-                <aside className="materials" aria-label="Materiais relacionados à passagem" hidden={embedded && paneMode !== 'materials'}>
-                  {embedded ? <><p className="material-reference">{reference}{reading.target ? ':' + reading.target : ''}</p>{linked}</> : <details className="reader-details" open={materialsOpen}
-                    onToggle={(event) => setMaterialsOpen(event.currentTarget.open)}>
-                    <summary>Materiais relacionados</summary>
-                    <p className="material-reference">{reference}{reading.target ? ':' + reading.target : ''}</p>
-                    {linked}
-                  </details>}
-                </aside>
+
               </div>
             )}
             {!reader.showResults && !reading && (

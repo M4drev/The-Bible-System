@@ -80,10 +80,9 @@ async function clickReading(browser, selector) {
     return { x, y, accessible: element.contains(document.elementFromPoint(x, y)) };
   }, control);
   assert.ok(point.accessible, 'Controle de leitura encoberto: ' + selector + ' ' + JSON.stringify(point));
-  await browser.performActions([{ type: 'pointer', id: 'reader-mouse', parameters: { pointerType: 'mouse' }, actions: [
-    { type: 'pointerMove', duration: 0, origin: 'viewport', x: point.x, y: point.y },
-    { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 },
-  ] }]); await browser.releaseActions();
+  // O clique WebDriver mantém a interação de ponteiro sem a sequência de ticks
+  // que bloqueou o WebKitGTK neste ambiente. A acessibilidade do centro continua verificada.
+  await control.click();
 }
 
 function rss() {
@@ -134,11 +133,6 @@ try {
   await text(browser, '#chapter-title', /^Gênesis 1$/);
   timing.aberturaCapituloMs = Math.round(performance.now() - opening);
   assert.equal(await browser.$('.bible-panel').$('button*=Anterior').isEnabled(), false);
-
-  await browser.$('.bible-panel').$('button=Materiais relacionados ↗').click();
-  await text(browser, '.related-materials', /Nenhum material local/);
-  await browser.$('.bible-panel').$('button=Leitura').click();
-  await text(browser, '#chapter-title', /^Gênesis 1$/);
 
   const searching = performance.now();
   await submit(browser, 'CÉUS, DEUS!');

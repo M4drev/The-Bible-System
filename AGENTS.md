@@ -1,5 +1,7 @@
 # The Bible System — instruções para agentes
 
+**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](docs/cortes-verticais.md).
+
 ## Objetivo e estado atual
 
 Aplicativo de estudo bíblico que relaciona passagens a materiais, idiomas originais,
@@ -81,7 +83,9 @@ Diretrizes de arquitetura:
 
 - Aplicativo modular, com domínio e casos de uso separados de UI, banco e plataforma.
 - Adaptadores pequenos para arquivos, banco, áudio, impressão e recursos nativos.
-- Preparação de acervo/Codex separada do aplicativo de leitura offline.
+- Obtenção de materiais integrada ao aplicativo por solicitação de 13/11/2026;
+  núcleo Python reutilizado, transcrições novas somente em pt-BR. Preparação por
+  Codex/categorização continua separada da consulta offline.
 - Banco local para consultas e vínculos; JSON/JSONL para intercâmbio versionado;
   mídias como arquivos. Não carregar todo o acervo em memória.
 - Implementar apenas os módulos da etapa atual; não construir uma infraestrutura

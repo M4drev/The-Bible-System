@@ -4,7 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 import shutil
 
-from .domain import Options, Source, size_label, supports_transcript_language, video_source
+from .domain import Options, Source, select_transcript_tracks, size_label, video_source
 from .process import Cancelled, RateLimited
 from .storage import Extraction
 
@@ -47,8 +47,7 @@ class MaterialService:
         root.mkdir(parents=True, exist_ok=True)
         for index, plan in enumerate(plans, 1):
             self.runner.check()
-            plan = {**plan, "tracks": [track for track in plan["tracks"]
-                                       if supports_transcript_language(track["language"])]}
+            plan = {**plan, "tracks": select_transcript_tracks(plan["tracks"], plan["info"].get("language"))}
             info = plan["info"]
             video_source(info["id"])
             self.emit("status", f"Vídeo {index}/{len(plans)}: {info.get('title', info['id'])}")
@@ -69,13 +68,19 @@ class MaterialService:
                         metadata["track_id"] = f"youtube:{info['id']}:{track['kind']}:{track['language']}"
                         jobs.append(("transcript", relative, {"track": track}, metadata))
                     if not plan["tracks"]:
-                        run.manifest["issues"].append(
-                            "O YouTube não anunciou legendas em português, espanhol ou inglês para este vídeo.")
+                        issue = "O YouTube não anunciou uma transcrição compatível com português do Brasil para este vídeo."
+                        run.manifest["issues"].append(issue)
+                        self.emit("log", issue)
+                if "video" in plan["media"]:
+                    thumbnail = info.get("thumbnail")
+                    jobs.append(("thumbnail", "thumbnail", {"thumbnail": thumbnail},
+                                 {"source_url": thumbnail}))
                 for job_index, (kind, relative, extra, metadata) in enumerate(jobs, 1):
                     self.runner.check()
                     directory = run.path / relative
                     directory.mkdir(parents=True)
-                    label = {"audio": "áudio", "video": "vídeo", "transcript": "VTT"}[kind]
+                    label = {"audio": "áudio", "video": "vídeo", "transcript": "VTT",
+                             "thumbnail": "miniatura"}[kind]
                     origin = {"published": "publicada", "automatic": "automática"}.get(
                         metadata.get("track_kind"), "")
                     self.emit("status", f"Vídeo {index}/{len(plans)} · arquivo {job_index}/{len(jobs)} · "
@@ -135,7 +140,15 @@ def estimate(plans: list[dict]) -> str:
             parts.append(f"{label}: {qualifier}{size_label(size)}")
         captions = len(plan["tracks"]) if plan["options"]["subtitles"] else 0
         parts.append(f"{captions} VTT (tamanho desconhecido)")
+        if "video" in plan["media"]:
+            parts.append("miniatura do vídeo")
         lines.append(f"• {plan['info'].get('title', plan['info']['id'])}\n  " + " · ".join(parts))
+        if plan["options"]["subtitles"]:
+            if not captions:
+                lines.append("  Transcrição em português do Brasil indisponível; a extração ficará incompleta.")
+            else:
+                origins = {"published": "publicada", "automatic": "automática"}
+                lines.append("  Faixas: " + "; ".join(f"{origins[t['kind']]} ({t['language']})" for t in plan["tracks"]))
     lines.append(f"\nÁudio a transferir: {size_label(totals['audio'])}; "
                  f"vídeo adicional a transferir: {size_label(totals['video'])}.")
     if any(unknown.values()):
@@ -155,6 +168,8 @@ def check_tools(options: Options) -> None:
 
     if importlib.util.find_spec("yt_dlp") is None:
         raise ValueError('Instale as dependências: python3 -m pip install -r requirements.txt')
+    if options.video != "Não baixar vídeo" and importlib.util.find_spec("PIL") is None:
+        raise ValueError("Instale o Pillow para baixar a miniatura: python3 -m pip install -r requirements.txt")
     needed = ["deno"]
     if options.audio.startswith("MP3") or options.video != "Não baixar vídeo" or options.subtitles:
         needed += ["ffmpeg", "ffprobe"]

@@ -55,13 +55,19 @@ export function StudyWorkspace({ state, update, renderTab, playing, storageError
     return () => window.removeEventListener('keydown', key);
   }, [state.root, state.focused, update]);
 
-  function add(kind: 'bible' | 'materials', target = state.focused) {
-    const tab: StudyTab = { id: id(), kind, title: kind === 'bible' ? 'Bíblia' : 'Materiais' };
+  function add(kind: 'bible' | 'materials' | 'extraction', target = state.focused) {
+    const existing = kind === 'extraction' && state.tabs.find(t => t.kind === 'extraction');
+    if (existing) {
+      const owner = panes(state.root).find(p => p.tabs.includes(existing.id));
+      if (owner) update(s => activate(s, owner.id, existing.id));
+      setMenu(null); return;
+    }
+    const tab: StudyTab = { id: id(), kind, title: kind === 'bible' ? 'Bíblia' : kind === 'extraction' ? 'Baixar mídia' : 'Materiais' };
     update(s => addTab(s, tab, target)); setMenu(null);
   }
   function divide(pane: Pane, dock: 'right' | 'bottom') {
     const current = state.tabs.find(t => t.id === pane.active);
-    const tab: StudyTab = current ? { ...current, id: id() } : { id: id(), kind: 'bible', title: 'Bíblia' };
+    const tab: StudyTab = current && current.kind !== 'extraction' ? { ...current, id: id() } : { id: id(), kind: 'bible', title: 'Bíblia' };
     const paneId = id(), splitId = id();
     update(s => splitTab(s, tab, pane.id, dock, paneId, splitId)); setMenu(null); setExpanded(null);
   }
@@ -94,6 +100,7 @@ export function StudyWorkspace({ state, update, renderTab, playing, storageError
       <nav aria-label="Adicionar à área de estudo" className="workspace-actions">
         <button type="button" onClick={() => add('bible')}>＋ Bíblia</button>
         <button type="button" onClick={() => add('materials')}>＋ Materiais</button>
+        <button type="button" onClick={() => add('extraction')}>Baixar mídia</button>
         <button type="button" title="Dividir o painel ativo à direita" disabled={!focused || layout.panes.length >= 8} onClick={() => focused && divide(focused, 'right')}>Dividir painel</button>
       </nav>
       <div className="workspace-utilities">
@@ -142,6 +149,7 @@ export function StudyWorkspace({ state, update, renderTab, playing, storageError
           </header>
           {menu === pane.id && <div className="pane-menu" aria-label="Organizar painel">
             <button type="button" onClick={() => add('bible', pane.id)}>Adicionar Bíblia</button><button type="button" onClick={() => add('materials', pane.id)}>Adicionar Materiais</button>
+            <button type="button" onClick={() => add('extraction', pane.id)}>Baixar mídia</button>
             <button type="button" disabled={layout.panes.length >= 8} onClick={() => divide(pane, 'right')}>Dividir à direita</button><button type="button" disabled={layout.panes.length >= 8} onClick={() => divide(pane, 'bottom')}>Dividir abaixo</button>
             {pane.active && layout.panes.filter(p => p.pane.id !== pane.id).map(({ pane: target }, n) => <button type="button" key={target.id} onClick={() => { acceptDrop(pane.active!, target.id, 'tab'); setMenu(null); }}>Mover aba para painel {layout.panes.findIndex(p => p.pane.id === target.id) + 1}{n === 0 ? ' →' : ''}</button>)}
           </div>}

@@ -1,11 +1,21 @@
 # Obtenção de materiais — T14
 
+**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+
 Entrega em 12/11/2026, antecipada por pedido explícito do usuário antes de T08/T09.
 O ponto de partida foi o script `yt_mp3_gui.py` em
 `/home/matheus/Documents/Projects/yt_mp3_download`, que obtinha apenas MP3.
 O usuário pediu inicialmente modularização, qualidades de áudio/vídeo, todas as faixas VTT,
 múltiplos links, seleção de playlists e destino escolhido com uma pasta por vídeo.
 Autorizou materiais descartáveis para verificação, com remoção após os testes.
+
+## Atualização de 13/11/2026
+
+A obtenção agora integra a aba **Extrair materiais** no Tauri, por solicitação
+expressa do usuário, com downloads VTT limitados a `pt-BR`. A lógica de mídia,
+playlists, revisões, manifestos, cópia legível, espera e HTTP 429 foi preservada.
+O restante deste documento registra a entrega original. O guia atual e as
+verificações estão em [integração da T14](integracao-extracao-t14.md).
 
 ## Entrega e localização
 

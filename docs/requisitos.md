@@ -1,5 +1,7 @@
 # Requisitos — The Bible System
 
+**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+
 Atualizado em 13/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
 e consultar suas fontes a partir de passagens, palavras e professores.
 A revisão substitui as prioridades anteriores; o [plano](plano-implementacao.md)
@@ -79,10 +81,12 @@ Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-im
 | F15 | Player | Áudio/vídeo local, legendas, passagem atual e próximas citações; avançar/retornar recalcula o contexto. |
 | F16 | Contextos de aprendizagem | Consultar a fala contínua completa, passagens principais/de apoio e relatos/testemunhos com navegação interna e transcrição sincronizada. |
 | F17 | Conferência pessoal de referências | Ação discreta e opcional para registrar/rever feedback local por vínculo, sem interromper a leitura ou avaliar a teologia. |
+| F18 | Navegação pelo acervo | Mostrar uma entrada por fonte completa, mesmo quando houver áudio, vídeo ou mais de uma revisão. Ao selecionar o material, listar seus contextos de aprendizagem. |
 
 A pesquisa inicial dos materiais é textual indexada em metadados e textos/transcrições.
-Preparação por Codex e sugestões de vínculos são atividades separadas do aplicativo
-que consulta o acervo offline. Não executar IA ao abrir uma passagem ou reproduzir.
+A obtenção online é uma feature do aplicativo desde a integração da T14 em
+13/11/2026, com transcrições restritas a pt-BR. Preparação por Codex e sugestões
+de vínculos continuam separadas da consulta offline. Não executar IA ao abrir uma passagem ou reproduzir.
 
 Vídeo é opcional e ocupa mais espaço que a alternativa de áudio. O usuário escolhe
 o arquivo de vídeo quando quiser assisti-lo offline. Manter áudio/vídeo em arquivos,

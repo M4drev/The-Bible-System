@@ -1,5 +1,7 @@
 # Revisão de escopo — 11/11/2026
 
+**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+
 ## Antecipação autorizada da T14 — 12/11/2026
 
 O usuário pediu executar agora a ferramenta Python de obtenção, adaptando seu

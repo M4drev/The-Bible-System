@@ -1,9 +1,21 @@
 # Material Extraction
 
-Ferramenta independente, em Python/Tkinter, para obter materiais do YouTube.
-Não faz categorização por IA nem importa arquivos no aplicativo The Bible System.
+Núcleo Python da feature **Baixar mídia** do The Bible System. A interface
+principal fica no aplicativo Tauri, que inicia o serviço automaticamente. Não faz
+categorização por IA nem importa os arquivos para consulta automaticamente.
+Ver [integração](../../docs/integracao-extracao-t14.md).
 
-## Abrir
+## Abrir no aplicativo
+
+```sh
+cd "/home/matheus/Documents/Projects/The Bible System"
+./src-tauri/target/debug/the-bible-system
+```
+
+Clique em **Baixar mídia**. O restante deste guia documenta o núcleo e a
+entrada Tkinter anterior, mantida por compatibilidade, sem necessidade de abri-la.
+
+## Entrada anterior e dependências
 
 No Fedora deste desenvolvimento, Python, Tkinter, yt-dlp, FFmpeg/ffprobe e Deno
 já estão disponíveis. Execute:
@@ -15,8 +27,8 @@ python3 -m material_extraction
 
 A entrada anterior `python3 yt_mp3_gui.py` continua funcionando.
 
-Em outro ambiente, use Python 3.11 ou posterior e instale Tkinter pelo gerenciador
-do sistema, FFmpeg/ffprobe e Deno no PATH. Instale as dependências em um ambiente virtual:
+Em outro ambiente, use Python 3.11 ou posterior, FFmpeg/ffprobe e Deno no PATH.
+Tkinter é necessário apenas para a entrada anterior; a feature Tauri usa diálogos nativos. Instale as dependências em um ambiente virtual:
 
 ```sh
 python3 -m venv .venv
@@ -40,8 +52,7 @@ O pacote também oferece a entrada `material-extraction` quando instalado com pi
    disponível. O vídeo inclui áudio; faixas separadas são unidas em MKV, sem
    reconverter os codecs. Quando o formato já contém as duas faixas, o contêiner
    original pode ser mantido. “Até” limita a altura: a resolução real pode ser menor.
-4. Mantenha VTT marcado para obter somente **português, espanhol e inglês**,
-   incluindo variantes como `pt-BR`, `pt-PT`, `es-419`, `en-US` e `en-orig`,
+4. Mantenha VTT marcado para obter somente **português do Brasil (`pt-BR`)**,
    em faixas publicadas, transcrições automáticas e traduções automáticas. Faixas publicadas
    não implicam revisão humana. Não é executado reconhecimento de fala para
    vídeos sem legendas. Metadados ausentes permanecem desconhecidos.
@@ -64,8 +75,13 @@ Não há configuração de cookies, login ou tentativa de contornar restrições
 Transmissões ao vivo e eventos futuros são recusados até seu encerramento.
 
 Há uma espera cancelável de **5 segundos antes de cada VTT**. As faixas fora de
-português/espanhol/inglês são filtradas antes dos downloads, com preferência nessa
-ordem. Em caso de 429, o resumo informa quantos vídeos não foram iniciados e o
+português do Brasil são filtradas antes dos downloads. Quando o vídeo é
+identificado como `pt-BR`, sua faixa original pode aparecer
+como `pt-orig` ou `pt`: ela é aceita sem renomear o código de origem e sem baixar
+a mesma faixa duas vezes. A preferência é `pt-BR`, depois `pt-orig`, depois `pt`,
+por origem publicada/automática. Sem identificação brasileira nos metadados, as
+faixas genéricas continuam excluídas. `pt-PT` e outros idiomas não são baixados.
+Em caso de 429, o resumo informa quantos vídeos não foram iniciados e o
 manifesto registra os arquivos restantes sem tentativa. Não há repetição automática
 das legendas após esse erro. Os arquivos prontos permanecem no destino.
 Reduzir as solicitações ajuda a evitar novos limites, mas não remove um bloqueio
@@ -83,10 +99,8 @@ destino/
         audio/content.mp3              # ou áudio original
         video/content.mkv              # quando selecionado
         transcripts/
-          published/0001/content.pt.vtt
-          published/0001/content.pt.readable.vtt
-          published/0001/content.pt.readable.json
-          automatic/0002/content.pt.vtt
+          published/0001/content.pt-BR.vtt
+          automatic/0002/content.pt-BR.vtt
 ```
 
 O identificador no nome da pasta evita colisões entre títulos e mantém a pasta
@@ -102,7 +116,10 @@ caminho relativo, SHA-256 e tamanho dos arquivos finalizados. Canal não é atri
 como professor ou falante. IDs dos arquivos são derivados dos bytes; IDs do material
 usam o namespace `youtube:`. URLs temporárias de CDN não são gravadas no manifesto.
 Faixas publicadas e automáticas do mesmo idioma têm identidades e caminhos distintos.
-A política de idiomas é registrada como `transcript_language_policy: ["pt", "es", "en"]`.
+A política de idiomas é registrada como `transcript_language_policy: ["pt-BR"]`.
+O campo `language_selection` registra se a escolha veio do idioma da faixa ou
+do idioma informado para o vídeo. `language`, `source_language` e `track_id`
+continuam com os códigos originais da fonte.
 
 O manifesto é o registro de preparação, **não** o pacote de importação da T10.
 Condições de distribuição não são inferidas: a licença anunciada é preservada,
@@ -116,34 +133,28 @@ O VTT bruto do YouTube pode conter tempos por palavra, `<c>`, `align:start`,
 Esses elementos são válidos no WebVTT. O conversor do yt-dlp mantém o arquivo
 quando ele já está no formato VTT; essa opção não elimina as repetições visuais.
 
-Agora cada VTT obtido também produz:
+O utilitário opcional de leitura produz dois arquivos quando executado:
 
-- `content.pt.readable.vtt`: cópia para leitura, sem marcações visuais ou tempos
+- `content.pt-BR.readable.vtt`: cópia para leitura, sem marcações visuais ou tempos
   dentro das frases. No padrão progressivo com tempos por palavra, agrega a mesma
   linha que continua em exibições consecutivas. Tempos novos, ocorrências posteriores
   e repetições dentro da fala permanecem; não há deduplicação global de frases.
-- `content.pt.readable.json`: hashes da fonte e da saída, transformação versionada,
+- `content.pt-BR.readable.json`: hashes da fonte e da saída, transformação versionada,
   contagens e correspondência dos trechos com os índices dos cues originais.
 
-`content.pt.vtt` permanece intacto e preserva a informação por palavra. A cópia
+`content.pt-BR.vtt` permanece intacto e preserva a informação por palavra. A cópia
 de leitura usa os intervalos de exibição registrados na fonte, que podem se
 sobrepor; não pretende medir novamente o início/fim da fala pelo áudio. Sem o
 padrão progressivo identificado, mantém os cues separados e retira apenas marcações.
-O manifesto distingue `representation: source` de `readable` e registra a derivação.
-Os mapas ficam como `transcript_provenance`; não são outra faixa/idioma do material.
-
-Para arquivos já baixados, abra **Preparar VTT local…**, escolha a fonte e um novo
-destino. A operação funciona sem rede e recusa sobrescrever tanto o original quanto
-uma saída existente. Também é possível usar:
+O download salva o VTT original. As cópias legíveis e seus mapas são opcionais e podem ser gerados separadamente pela CLI:
 
 ```sh
-python3 -m material_extraction.readable_vtt "/caminho/content.pt.vtt"
+python3 -m material_extraction.readable_vtt "/caminho/content.pt-BR.vtt"
 ```
 
 O comando cria `.readable.vtt` e `.readable.json` ao lado da fonte; `--output` permite
 outro destino. A preparação local não reescreve o manifesto de uma extração antiga.
-Fontes preservadas e cópias legíveis não definem automaticamente a escolha do VTT
-canônico da futura categorização T08.
+O player prefere a faixa original e também abre pastas de revisões anteriores.
 
 Ao cancelar, arquivos finalizados e a revisão parcial permanecem para inspeção;
 arquivos `.part` não são registrados como concluídos. A próxima execução cria outra
@@ -151,7 +162,8 @@ revisão, sem retomar a anterior. Apague manualmente uma revisão descartável p
 liberar espaço. Download/cancelamento roda em subprocesso para interromper também
 FFmpeg; grandes mídias são transmitidas para disco e hashes são calculados em blocos.
 
-A última pasta fica em `~/.config/material-extraction/settings.json`. Se essa
+Na feature, a última pasta fica em `extraction-settings.json` no diretório de dados
+locais do aplicativo. A entrada Tkinter mantém a última pasta em `~/.config/material-extraction/settings.json`. Se essa
 configuração ainda não existe, a ferramenta consulta a antiga `~/.yt_mp3_config.json`.
 O conteúdo não executa instruções extraídas de descrições ou transcrições.
 
@@ -165,8 +177,9 @@ O conteúdo não executa instruções extraídas de descrições ou transcriçõ
 - `storage.py`: revisões, manifestos atômicos e hashes.
 - `gui.py` e `config.py`: interface e preferência de destino.
 
-Não há SQL, Tauri, serviços remotos próprios, classificação teológica nem análise
-por IA. Os downloads são sequenciais para limitar consumo e evitar concorrência
+O núcleo não depende de SQL ou Tkinter. `bridge.py` expõe a sessão JSONL
+controlada pelo Tauri e reutiliza o mesmo serviço, sem shell nem servidor de rede.
+Não há serviços remotos próprios, classificação teológica nem análise por IA. Os downloads são sequenciais para limitar consumo e evitar concorrência
 contra o YouTube. A interface continua disponível para cancelar.
 
 ```sh

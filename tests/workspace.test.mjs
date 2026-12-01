@@ -53,3 +53,21 @@ test('sequência de rearranjos mantém IDs e propriedade única de cada aba', ()
     assert.ok(parseWorkspace(state), 'Disposição inválida na operação ' + i);
   }
 });
+
+test('aba de extração pode ser movida e restaurada sem perder sua identidade', () => {
+  const tab = { id: 'extraction', kind: 'extraction', title: 'Baixar mídia' };
+  let state = addTab(initialWorkspace(), tab, 'pane-materials');
+  state = moveTab(state, tab.id, 'pane-bible', 'bottom', 'pane-extraction', 'split-extraction');
+  assert.equal(state.tabs.find(t => t.id === tab.id), tab);
+  assert.deepEqual(parseWorkspace(JSON.parse(JSON.stringify(state))), state);
+  assert.ok(parseWorkspace(closeTab(state, tab.id)));
+});
+
+test('restaurar um contexto antigo abre Materiais e preserva o painel e a Bíblia', () => {
+  const legacy = addTab(initialWorkspace(), { id: 'legacy', title: 'Contexto antigo', kind: 'context',
+    selection: { revision: 'r', contextId: 'c', startMs: 900, passage: { book: 'GEN', chapter: 2, verse: '1' } } }, 'pane-materials');
+  const restored = parseWorkspace(legacy);
+  assert.deepEqual(restored.root, legacy.root);
+  assert.deepEqual(restored.tabs.find(t => t.id === 'legacy'), { id: 'legacy', title: 'Materiais', kind: 'materials' });
+  assert.deepEqual(restored.tabs[0], legacy.tabs[0]);
+});

@@ -82,19 +82,8 @@ class Extraction:
                 with path.open("r", encoding="utf-8-sig") as stream:
                     if not stream.read(64).lstrip().startswith("WEBVTT"):
                         raise ValueError("A faixa obtida não contém um cabeçalho WebVTT válido.")
-            source = self._record_file(path, kind, {
+            self._record_file(path, kind, {
                 **metadata, **({"representation": "source"} if kind == "transcript" else {})}, check)
-            self.save()
-            if kind == "transcript":
-                from .readable_vtt import TRANSFORMATION, create_readable_vtt
-
-                result = create_readable_vtt(path, check=check)
-                readable = self._record_file(Path(result["output"]), "transcript", {
-                    **metadata, "representation": "readable", "derived_from": source["id"],
-                    "transformation": TRANSFORMATION}, check)
-                self._record_file(Path(result["provenance"]), "transcript_provenance", {
-                    "derived_from": source["id"], "output_file_id": readable["id"],
-                    "language": metadata.get("language"), "track_id": metadata.get("track_id")}, check)
         self.save()
 
     def finish(self, status: str) -> None:

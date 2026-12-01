@@ -1,9 +1,6 @@
 # The Bible System
 
-Estudo bíblico offline com busca de conteúdos e relações entre passagens,
-materiais de estudo e contexto histórico. O leitor atual usa BLIVRE no Fedora 44.
-O modelo prevê hubs por professor, além de citações acompanhando
-a reprodução, todos consultando os mesmos vínculos locais.
+Leitor bíblico BLIVRE e player local para assistir, marcar e compartilhar cortes verticais com a legenda do YouTube. Veja [como abrir uma gravação e salvar um corte](docs/cortes-verticais.md).
 
 - [Requisitos e decisões pendentes](docs/requisitos.md)
 - [Pesquisa inicial de stack e arquitetura](docs/pesquisas/pesquisa-arquitetura.md)
@@ -30,22 +27,6 @@ por último, depois das funcionalidades previstas no plano.
 O executável Tauri instala BLIVRE no SQLite local. O leitor abre capítulos,
 busca versículos, ajusta a fonte e retoma a última passagem. Créditos ficam disponíveis
 no aplicativo. A migração retira as edições em rascunho de instalações existentes.
-
-A sequência atual prioriza preparação, busca e consulta de materiais, com áudio,
-legendas e vídeo opcional (maior uso de armazenamento). Em seguida entram novas
-edições bíblicas consolidadas e leitura palavra a palavra. A T09 integra o piloto
-local com busca, contextos, hubs, comparação e feedback, além de áudio/vídeo.
-Após confirmar a sincronização observada entre texto e áudio, o usuário solicitou
-a nova área de estudo: abas e painéis móveis, redimensionáveis e persistentes,
-com mídia visível durante a consulta. Veja os comandos e os resultados no
-[registro da UX](docs/operacao-intuitividade-t09.md) e a proveniência no
-[registro da T09](docs/consulta-materiais-t09.md).
-A ferramenta independente de obtenção
-da T14 foi antecipada; ver a seção abaixo e o [plano](docs/plano-implementacao.md).
-
-A classificação de **Assuntos** foi removida da skill e da aplicação em 13/11/2026.
-O contrato atual é v2. A pasta privada do piloto foi esvaziada a pedido do usuário;
-novos arquivos serão fornecidos por ele. Ver [simplificação](docs/simplificacao-assuntos.md).
 
 ## Preparação e comandos
 
@@ -107,22 +88,13 @@ cd "/home/matheus/Documents/Projects/The Bible System"
 A biblioteca deve mostrar somente BLIVRE. Se a retomada apontava à edição retirada,
 escolher um cânon e uma passagem disponível; o aplicativo informa a indisponibilidade.
 
-## Ferramenta de obtenção de materiais — T14
+## Assistir e fazer cortes
 
-A T14 foi antecipada por autorização do usuário. A ferramenta Python independente
-obtém áudio, vídeo opcional e VTT do YouTube, com seleção de playlists e revisões
-por vídeo. Consulte [a entrega e verificação](docs/obtencao-materiais.md) e
-[o guia da ferramenta](tools/material-extraction/README.md).
+Em **Baixar mídia**, cole os links do YouTube e escolha a qualidade e o destino.
+Para ficar só com o áudio e a legenda, selecione **Não baixar vídeo**.
+As faixas originais em português do Brasil disponíveis acompanham o download.
+Em **Materiais**, abra a pasta de uma gravação. Marque início e fim enquanto assiste
+e clique em **Exportar MP4 com legenda**. O botão **Abrir pasta do corte** leva ao arquivo.
 
-```sh
-cd "/home/matheus/Documents/Projects/material-extraction"
-python3 -m material_extraction
-```
-
-## Processamento de transcrições — T08
-
-A [skill de categorização](skills/categorize-transcript/SKILL.md) prepara uma faixa VTT
-integral em JSON versionado com contextos, citações e relatos. O
-[registro da T08](docs/processamento-transcricoes.md) contém comandos, evidências e
-limitações. O piloto do Pastor Daniel permanece local; a integração no aplicativo
-será feita na T09.
+O desktop usa Python, yt-dlp, FFmpeg e FFprobe instalados localmente. Para instalar
+as ferramentas de download e consultar os formatos, veja o [guia do núcleo](tools/material-extraction/README.md).

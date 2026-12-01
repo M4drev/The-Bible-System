@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlparse
 
-from .domain import (Options, TRANSCRIPT_LANGUAGES, format_size, supports_transcript_language,
+from .domain import (Options, format_size, select_transcript_tracks, supports_transcript_language,
                      video_selector, video_source)
 from .process import is_rate_limit_error
 
@@ -47,7 +47,7 @@ def tracks_from(info):
     tracks = []
     for field, kind in (("subtitles", "published"), ("automatic_captions", "automatic")):
         for language, variants in (info.get(field) or {}).items():
-            if not supports_transcript_language(language) or not variants:
+            if not supports_transcript_language(language, info.get("language")) or not variants:
                 continue
             # Preferir VTT nativo. Outros formatos são convertidos explicitamente.
             variant = next((v for v in variants if v.get("ext") == "vtt"), variants[0])
@@ -59,9 +59,7 @@ def tracks_from(info):
             tracks.append({"language": language, "kind": kind, "name": variant.get("name"),
                            "generation": generation, "source_language": query.get("lang", [None])[0],
                            "source_format": variant.get("ext"), "variants": variants})
-    return sorted(tracks, key=lambda track: (
-        TRANSCRIPT_LANGUAGES.index(track["language"].lower().replace("_", "-").split("-")[0]),
-        track["kind"] != "published", track["language"].lower()))
+    return select_transcript_tracks(tracks, info.get("language"))
 
 
 def selected_summary(info):
@@ -69,6 +67,28 @@ def selected_summary(info):
     return {"format_id": info["format_id"], "size": size, "approximate": approximate,
             "ext": info.get("ext"), "height": info.get("height"),
             "acodec": info.get("acodec"), "vcodec": info.get("vcodec")}
+
+
+def fetch_thumbnail(ydl, url, destination: Path):
+    from io import BytesIO
+    from PIL import Image, UnidentifiedImageError
+
+    max_bytes = 16 * 1024 * 1024
+    if not isinstance(url, str) or urlparse(url).scheme not in {"https", "http"}:
+        raise ValueError("A fonte não informou uma miniatura disponível.")
+    with ydl.urlopen(url) as response:
+        data = response.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("A miniatura ultrapassa 16 MB.")
+    try:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
+            if image.width * image.height > 20_000_000:
+                raise ValueError("A resolução da miniatura é maior que o limite suportado.")
+            extension = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}[image.format]
+            image.verify()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+        raise ValueError("A fonte retornou uma miniatura inválida.") from error
+    (destination / f"content.{extension}").write_bytes(data)
 
 
 def execute(request):
@@ -115,6 +135,10 @@ def execute(request):
             return {"info": ydl.sanitize_info(info), "media": media, "tracks": tracks_from(info),
                     "extractor_version": yt_dlp.version.__version__}
     if action == "fetch":
+        if request["kind"] == "thumbnail":
+            with yt_dlp.YoutubeDL(options) as ydl:
+                fetch_thumbnail(ydl, request.get("thumbnail"), Path(request["destination"]))
+            return {"ok": True}
         info = request["info"]
         # Nenhuma configuração global do yt-dlp é lida e nenhum plugin é carregado.
         info.pop("requested_subtitles", None)
@@ -127,8 +151,8 @@ def execute(request):
                        progress_hooks=[progress])
         if request["kind"] == "transcript":
             track = request["track"]
-            if not supports_transcript_language(track["language"]):
-                raise ValueError("As transcrições estão limitadas a português, espanhol e inglês.")
+            if not select_transcript_tracks([track], info.get("language")):
+                raise ValueError("As transcrições estão limitadas a português do Brasil (pt-BR).")
             field = "subtitles" if track["kind"] == "published" else "automatic_captions"
             info[field] = {track["language"]: track["variants"]}
             options.update(skip_download=True, writesubtitles=field == "subtitles",

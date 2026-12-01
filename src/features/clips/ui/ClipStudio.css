@@ -1,0 +1,149 @@
+.clip-studio { height: 100%; overflow: auto; padding: var(--space-5); overflow-wrap: anywhere; }
+.clip-studio header, .clip-mark { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.clip-studio h1, .clip-studio h2 { margin: 0; font-family: var(--font-family-heading); font-weight: 400; }
+.clip-studio h2 { margin-block: var(--space-4) var(--space-2); font-size: 1.15rem; }
+.clip-studio video { width: 100%; max-height: 65vh; background: var(--media-background); }
+.clip-studio fieldset { min-width: 0; border: 1px solid var(--color-rule); margin: var(--space-4) 0; padding: var(--space-3); }
+.clip-studio label { display: grid; gap: var(--space-1); }
+.clip-studio select { width: 100%; }
+.clip-studio input { width: 9rem; max-width: 100%; }
+.clip-mark { margin-bottom: var(--space-3); justify-content: start; }
+.clip-studio [role=alert] { color: var(--color-error); }
+
+.clip-title { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-block: var(--space-4) var(--space-2); }
+.clip-title h2 { margin: 0; }
+.clip-screen { min-width: 0; }
+.clip-editor fieldset { margin-top: 0; }
+.clip-composition {
+  display: grid;
+  gap: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  margin-block: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+.clip-composition textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  resize: vertical;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+}
+.clip-credits { display: grid; gap: var(--space-1); }
+.clip-credits strong { font-family: var(--font-family-heading); font-weight: 400; }
+.clip-credits small { color: var(--color-text-secondary); }
+.clip-editor-actions, .clip-preview-actions, .clip-render-progress > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.clip-preview-actions { justify-content: center; margin-block: var(--space-2); }
+.clip-render-progress { margin-block-end: var(--space-3); }
+.clip-render-progress progress { inline-size: 100%; accent-color: var(--color-link); }
+.clip-render-progress > div { justify-content: space-between; }
+.clip-preview-frame {
+  position: relative;
+  container-type: inline-size;
+  inline-size: min(100%, 16rem);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  background: #1c1c1c;
+}
+.clip-preview-background {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.clip-studio .clip-preview-frame video {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  max-height: none;
+  object-fit: contain;
+  background: #000;
+}
+.clip-preview-caption {
+  position: absolute;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.clip-preview-caption span {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: rgb(0 0 0 / 75%);
+  padding-inline: .1em;
+}
+.clip-preview-caption span:empty { display: none; }
+.clip-desk { display: grid; align-items: start; gap: var(--space-3); }
+@container study-panel (min-width: 44rem) {
+  .clip-desk.editing { grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); }
+}
+@container study-panel (max-width: 43.99rem) {
+  .clip-desk.editing:not(.previewing) .clip-screen {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding-block-end: var(--space-2);
+    background: var(--color-canvas);
+  }
+  .clip-desk.editing:not(.previewing) video { max-height: 32vh; }
+  .clip-editor { scroll-margin-block-start: 42vh; }
+}
+.clip-outro { position: absolute; inset: 0; z-index: 3; background: #1c1c1c; }
+.clip-outro img { display: block; width: 100%; height: 100%; }
+.clip-outro-card { width: 100%; height: 100%; background-size: 600% 400%; background-position: var(--sprite-x, 0%) var(--sprite-y, 0%); }
+.clip-preview-frame.ending > .clip-preview-background,
+.clip-preview-frame.ending > video,
+.clip-preview-frame.ending > .clip-preview-caption {
+  z-index: 4;
+  opacity: calc(.24 * (1 - var(--exit, 0)));
+}
+.clip-preview-frame.ending.slide > .clip-preview-background,
+.clip-preview-frame.ending.slide > .clip-preview-caption { translate: calc(-8% * var(--exit, 0)); }
+.clip-preview-frame.ending.slide > video { translate: calc(-9% * var(--exit, 0)); }
+.clip-preview-frame.ending.wipe > .clip-preview-background,
+.clip-preview-frame.ending.wipe > video,
+.clip-preview-frame.ending.wipe > .clip-preview-caption { clip-path: inset(calc(100% * var(--exit, 0)) 0 0); }
+.clip-preview-frame.ending.recede > .clip-preview-background,
+.clip-preview-frame.ending.recede > video,
+.clip-preview-frame.ending.recede > .clip-preview-caption { scale: calc(1 - .16 * var(--exit, 0)); }
+.clip-preview-frame.ending.wipe::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% * var(--exit, 0)) 8% auto;
+  height: 1px;
+  background: #829fff;
+  opacity: calc(1 - var(--exit, 0));
+}
+.clip-player-frame { position: relative; container-type: inline-size; background: #000; }
+.clip-player-frame video { display: block; }
+.clip-player-frame.audio-only { min-height: 12rem; }
+.clip-player-frame.audio-only video { opacity: 0; pointer-events: none; }
+.clip-caption-plane { position: absolute; inset: 0; pointer-events: none; }
+.clip-preview-frame .clip-caption-plane { inset: 50% auto auto 50%; transform: translate(-50%, -50%); }
+.clip-preview-caption {
+  width: max-content;
+  max-width: 90%;
+  transform: translate(-50%, -100%);
+  font-size: clamp(14px, 3cqw, 26px);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.clip-preview-caption:active { cursor: grabbing; }
+.clip-preview-frame.ending > .clip-caption-plane { visibility: hidden; }
+.clip-audio-controls { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
+.clip-audio-controls input { width: 100%; }

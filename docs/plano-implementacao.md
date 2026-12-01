@@ -1,5 +1,22 @@
 # Plano de implementação — consulta de materiais
 
+**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+
+- [x] **E09 — Reprodução local e cortes para compartilhar**
+
+  - [x] **T15** Abrir pasta, reproduzir mídia e exportar corte vertical com a legenda do YouTube.
+    - Manter áudio com legenda como opção de download.
+    - Identificar arquivos locais e permitir marcar o intervalo no player, editar e renderizar durante a reprodução.
+    - Preservar ordem e intervalos da faixa VTT e validar o MP4 no Fedora.
+    - Concluída em 30/11/2026. [Evidências de reprodução, cortes e download](cortes-verticais.md#conferência-no-fedora-44).
+    - Correção da sincronização solicitada em 30/11/2026. O player e o exportador usam as marcas internas do VTT bruto para revelar as palavras no tempo da fonte, com até 15 palavras nas faixas progressivas. A conferência inclui o vídeo de Gálatas 5 da imagem. [Evidências da correção](cortes-verticais.md#correção-da-sincronização).
+    - Revisão do MP4 solicitada em 30/11/2026. Preservar caracteres e tempos da legenda ao exportar, mostrar a prévia 9:16 no intervalo selecionado e apresentar porcentagem e tempo restante estimado durante a codificação. [Evidências da formatação, prévia e progresso](cortes-verticais.md#formatação-da-exportação-prévia-e-progresso).
+    - Composição editorial solicitada em 30/11/2026. Adaptar o fundo do carrossel Lazarus ao corte vertical, editar o texto âncora, baixar a miniatura com o vídeo e apresentar os créditos da gravação com o título do manifesto. [Composição e créditos](cortes-verticais.md#composição-editorial-e-créditos).
+    - Controles de reprodução solicitados pelo usuário. Campos de início/fim em minutos e segundos, modo só áudio com legenda, atalhos de teclado e legenda arrastável com posição compartilhada pela prévia e pelo MP4. [Controles do player](cortes-verticais.md#controles-do-player-e-posição-da-legenda).
+    - Encerramento integrado por solicitação do usuário. Quatro transições e três frases, com sorteio padrão e seleção manual independente. Tiago 1:22 é o versículo fixo, conforme a revisão do usuário. A prévia e o MP4 incluem a cartela de 4,8 s. [Funcionamento e evidências](cortes-verticais.md#encerramento-dos-cortes).
+
+## Histórico do planejamento anterior
+
 Revisado em 12/11/2026 por decisão do usuário. Este é o checklist único do projeto.
 A prioridade é encontrar conteúdos dos materiais, consultar suas fontes e navegar
 entre trechos e passagens. O leitor offline existente é a base já entregue na T03;
@@ -36,6 +53,8 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
 
     - Encerramento do piloto autorizado pelo usuário em 13/11/2026, incluindo commit e push, com aceitação explícita das limitações apontadas na revisão r2. A conclusão é da preparação/teste da skill, não aprovação integral do pacote: manifesto divergente, aliases temáticos e precisão dos dois intervalos permanecem registrados para correção antes do consumo definitivo. T09 não iniciada.
 
+    - Execução adicional da skill solicitada em 14/11/2026 sobre a nova faixa `content.pt-orig.readable.vtt`, obtenção `20261114T221629Z-306d112af7e0`: resultado local em `tests/pastor-daniel-arquivos/categorization.json` com 1.935 cues, 6 contextos, 163 ocorrências e 216 alvos. Schema v2, vínculos, seletores, hashes, manifesto e mapa aprovados; disponibilidade dos 216 endereços na BLIVRE conferida. Auditoria e limites em `categorization.audit.md` e `categorization.validation.json` na mesma pasta privada. Fim interrompido, sugestões/candidatas e versificação não mapeada preservados; sem conferência de mídia, importação no aplicativo ou alteração de código.
+
   - [x] **T09** Entregar pesquisa, player, hubs e navegação entre conteúdos
     - Consumir na aplicação o arquivo de categorização validado na T08, resolvendo as falas e posições pela fonte VTT correspondente.
     - Preparar busca textual local indexada nos metadados e transcrições e buscar por palavras, passagens e professor; exibir material, fonte e trecho que motivou cada resultado.
@@ -46,20 +65,27 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
     - Oferecer feedback pessoal discreto e opcional por vínculo/alvo, com aprovação, indicação de correspondência incorreta e revisão/desfazer; preservar esses dados offline na reimportação/reprocessamento sem alterar a fonte ou revisão global.
     - Oferecer hubs de professores com filtros, origem explícita e contagem de materiais distintos disponíveis localmente.
     - Permitir comparar versões e materiais sem classificar interpretações ou divergências teológicas.
+    - Na aba Materiais, abrir pelo acervo com uma entrada por fonte completa. Ao selecionar o material, listar os contextos da revisão escolhida para consulta e reprodução.
     - Validar busca, navegação, repetições e avanço/retorno no Fedora, com reabertura sem rede; ampliar o piloto somente após essa conferência.
     - Concluída no Fedora em 13/11/2026. Usuário autorizou revisão local rastreável e consulta na BLIVRE com correspondência não verificada visível; confirmou a sincronização observada entre texto e áudio. A operação de intuitividade aplica o novo DESIGN.md com abas/painéis móveis, redimensionáveis e persistentes, Bíblias independentes e contexto dedicado com mídia fixa. Tipagem, lint, builds, 12 testes nativos, suítes Node/Python e as três automações Tauri offline passaram, incluindo 380 px e texto a 200%. Sem commit/push; Windows e Android não validados. Ver [consulta e proveniência](consulta-materiais-t09.md), [UX e verificações](operacao-intuitividade-t09.md) e [pesquisa](pesquisas/pesquisa-consulta-materiais.md).
 
     - Simplificação autorizada em 13/11/2026: retirada somente a categorização de Assuntos da skill, contrato v2 e aplicação, com migração SQLite 5 preservando os demais dados. Conteúdo da pasta privada do piloto apagado a pedido do usuário. Skill validada, 21 testes Python, 13 testes Rust, suítes Node, tipagem/lint/build e três automações Tauri offline aprovados com fixture sintética, incluindo 380 px e texto a 200%. Sem nova análise por IA. Depois da limpeza do material no banco, o usuário autorizou commit e push da entrega acumulada. Ver [registro da simplificação](simplificacao-assuntos.md).
 
-  - [x] **T14** Criar a ferramenta Python de obtenção de materiais do YouTube
+    - Integração local solicitada em 21/11/2026: nova `categorization.json` instalada pelo mecanismo existente, com `consultation.json` privado sem modificar a análise. 1.935 cues, 6 contextos, 163 ocorrências, 216 alvos e duas mídias cujos hashes conferem com o manifesto; ID de consulta derivado do hash da análise para idempotência. Validação completa, busca, reprodução de áudio/vídeo e reabertura sem a variável de instalação aprovadas no executável Fedora; uma revisão persistida sem duplicação. Ver [registro da instalação](consulta-materiais-t09.md#material-instalado-em-21112026). Sem código novo, download ou nova IA. Versificação e alinhamento continuam não verificados; conteúdo fora do Git.
+
+    - Navegação pelo acervo solicitada após a instalação do material de Daniel Lopez. Uma entrada por fonte, com abertura dos seus contextos e escolha de revisão quando disponível. Verificada no Tauri offline com a pregação real e os seis contextos, além da automação sintética em janela normal e 380 px com texto a 200%. Check, build, três suítes Node, 14 testes Rust e Clippy aprovados. Evidências no [registro da navegação](consulta-materiais-t09.md#navegação-por-material-e-contexto).
+
+  - [x] **T14** Obter materiais do YouTube com núcleo Python integrado ao aplicativo
     - Receber os links fornecidos pelo usuário, sem skill de pesquisa ou seleção de fontes.
     - Obter transcrições VTT e áudio; permitir escolher também o vídeo completo, informando seu tamanho e maior uso de armazenamento antes da obtenção.
-    - Preservar origem, idioma, natureza da faixa e identificação dos arquivos para alimentar a skill de processamento de transcrições, mantendo a obtenção separada da categorização por IA e do aplicativo offline.
+    - Preservar origem, idioma, natureza da faixa e identificação dos arquivos para alimentar a skill de processamento de transcrições, mantendo a obtenção separada da categorização por IA. A revisão de 13/11/2026 integra a obtenção como feature do aplicativo, substituindo a interface independente como entrada principal.
     - Verificar obtenção, falhas e reexecução sem sobrescrever arquivos ou revisões silenciosamente. O usuário autorizou fontes descartáveis para os testes em vez de fornecer links próprios; fará também a conferência manual.
     - Entrega antecipada autorizada em 12/11/2026: áudio original/MP3 com qualidade, vídeo opcional, VTT separados por origem, múltiplos links e seleção de playlists, destino por vídeo e revisões preservadas. Após HTTP 429 no teste manual, o usuário restringiu as transcrições a português, espanhol e inglês; variantes incluídas, espera de 5 s por VTT e interrupção do lote no primeiro 429. Evidências, arquitetura e limites em [obtenção de materiais](obtencao-materiais.md). T08/T09 não foram iniciadas; commit/push da T14 autorizados pelo usuário em 12/11/2026.
     - Ajuste do VTT após conferência visual: preservar a fonte bruta e gerar cópia legível com mapa de proveniência; incluir preparação local dos arquivos existentes sem rede. A conferência do vídeo indicado produziu 1.935 trechos a partir de 3.869 cues progressivos, com os mesmos textos da referência na mesma ordem; suíte ampliada para 31 testes.
+    - Integração solicitada em 13/11/2026 e verificada em 13–14/11/2026: aba **Extrair materiais** no Tauri, reutilizando o mesmo núcleo Python sem janela Tkinter; controles de links/playlists, qualidades, destino, estimativas, progresso/log, cancelamento e VTT local. Downloads de transcrição restritos a `pt-BR`, com origens preservadas e ausência explícita, sem fallback para `pt` genérico. Tipagem/lint/build, três suítes Node, 38 testes Python, 13 testes Rust, Clippy, builds nativos e automações offline de extração, workspace/player e leitor aprovados, incluindo 380 px e texto a 200%. Ajustado somente o clique WebDriver da regressão do leitor após timeout na sequência de ponteiro; lógica do leitor preservada. Dependências Python/mídia externas permanecem necessárias; diálogo nativo e download de link real aguardam conferência manual. Windows/Android não validados; sem commit/push desta atualização. Evidências em [integração da extração](integracao-extracao-t14.md).
+    - Correção solicitada em 14/11/2026: o vídeo brasileiro informado pelo usuário oferecia a transcrição sob `pt-orig`/`pt`, descartadas pelo filtro literal. Aceitar a original somente com metadados `pt-BR`, preferir `pt-BR` → `pt-orig` → `pt` por origem e preservar códigos/evidência sem duplicar aliases. Removida a seção manual e seus comandos da aplicação; todo VTT baixado gera automaticamente cópia legível e mapa, com falha explícita se a preparação não concluir. O mesmo vídeo foi verificado com uma única transcrição e estado completo em pasta temporária, sem baixar mídias ou alterar os arquivos anteriores. Check/build, 44 testes Python, 13 Rust, Clippy, três suítes Node e automação da aba no Tauri em janela normal e 380 px (texto a 200%) aprovados. Evidências e verificações em [integração da extração](integracao-extracao-t14.md). Commit/push ainda dependem de autorização desta atualização.
 
-- [ ] **E05 — Entrada e compartilhamento de materiais**
+- [ ] **E05 — Entrada e compartilhamento de materiais** (retirado do escopo atual)
 
   - [ ] **T10** Entregar importação e exportação de materiais e pacotes
     - Definir formatos, compatibilidade e limites conforme o [contrato](relacoes-e-importacao.md).
@@ -68,7 +94,7 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
     - Manter mídias em arquivos e processar grandes volumes sob demanda, com progresso e cancelamento, sem carregar todo o acervo na memória.
     - Testar reimportação, conflitos, corrupção, interrupção e entradas maliciosas, preservando a biblioteca anterior nas falhas.
 
-- [ ] **E06 — Ampliação da descoberta de conteúdos**
+- [ ] **E06 — Ampliação da descoberta de conteúdos** (retirado do escopo atual)
 
   - [ ] **T11** Ampliar a consulta e as relações entre materiais
     - Usar os resultados do piloto para priorizar melhorias da busca, dos filtros e da abertura de evidências.
@@ -80,7 +106,7 @@ tarefas; posteriormente, na mesma data, o usuário antecipou a T14 conforme regi
 - [ ] **E07 — Edições bíblicas consolidadas**
 
   - [ ] **T13** Adicionar versões bíblicas consolidadas após a consulta de materiais
-    - Executar depois de T08 → T09 → T10 → T11, com a T14 já antecipada; pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
+    - Quando houver autorização específica, pesquisar edições consolidadas, incluindo a família King James indicada pelo usuário, confirmando idioma, edição exata e qualidade antes da escolha.
     - Manter somente edições publicadas e adequadamente conferidas no aplicativo; a base atual contém BLIVRE, e a edição em rascunho foi retirada.
     - Registrar fonte, créditos, condições de uso, cobertura dos cânones e identidade de versificação; não completar lacunas misturando textos.
     - Preparar e validar os pacotes bíblicos e a navegação dos materiais entre edições, sem presumir equivalência de referências por numeração igual.

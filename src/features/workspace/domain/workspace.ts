@@ -7,6 +7,7 @@ export interface ContextSelection {
 export type StudyTab = { id: string; title: string } & (
   | { kind: 'bible'; address?: Address; reading?: BibleReading }
   | { kind: 'materials' }
+  | { kind: 'extraction' }
   | { kind: 'context'; selection: ContextSelection }
 );
 export interface Pane { kind: 'pane'; id: string; tabs: string[]; active: string | null }
@@ -19,8 +20,8 @@ export const MAX_PANES = 8;
 export const MAX_TABS = 24;
 
 export function initialWorkspace(): Workspace {
-  return { version: 1, theme: 'dark', focused: 'pane-bible',
-    root: { kind: 'split', id: 'split-initial', axis: 'columns', ratio: .44,
+  return { version: 1, theme: 'dark', focused: 'pane-materials',
+    root: { kind: 'split', id: 'split-initial', axis: 'columns', ratio: .30,
       first: { kind: 'pane', id: 'pane-bible', tabs: ['bible-initial'], active: 'bible-initial' },
       second: { kind: 'pane', id: 'pane-materials', tabs: ['materials-initial'], active: 'materials-initial' } },
     tabs: [{ id: 'bible-initial', title: 'Bíblia', kind: 'bible' }, { id: 'materials-initial', title: 'Materiais', kind: 'materials' }] };
@@ -116,7 +117,7 @@ export function parseWorkspace(input: unknown): Workspace | null {
   }
   function tab(x: unknown): x is StudyTab {
     if (!object(x) || !text(x.id) || !text(x.title)) return false;
-    if (x.kind === 'materials') return true;
+    if (x.kind === 'materials' || x.kind === 'extraction') return true;
     if (x.kind === 'bible') return (x.address === undefined || object(x.address) && text(x.address.bookId) && chapter(x.address.chapter) && verse(x.address.verse)) &&
       (x.reading === undefined || object(x.reading) && text(x.reading.snapshot) && text(x.reading.canon) && text(x.reading.bookId) && typeof x.reading.chapter === 'number' && chapter(x.reading.chapter) && verse(x.reading.verse));
     if (x.kind !== 'context' || !object(x.selection)) return false;
@@ -128,5 +129,5 @@ export function parseWorkspace(input: unknown): Workspace | null {
     !node(input.root) || !Array.isArray(input.tabs) || input.tabs.length > MAX_TABS || !input.tabs.every(tab)) return null;
   const ids = new Set(input.tabs.map(t => t.id));
   if (ids.size !== input.tabs.length || ids.size !== assigned.size || [...ids].some(id => !assigned.has(id)) || !panes(input.root).some(p => p.id === input.focused)) return null;
-  return { version: 1, root: input.root, focused: input.focused, theme: input.theme === 'light' ? 'light' : 'dark', tabs: input.tabs };
+  return { version: 1, root: input.root, focused: input.focused, theme: input.theme === 'light' ? 'light' : 'dark', tabs: input.tabs.map(t => t.kind === 'context' ? { id: t.id, kind: 'materials', title: 'Materiais' } : t.kind === 'extraction' ? { ...t, title: 'Baixar mídia' } : t) };
 }

@@ -5,6 +5,86 @@ conteúdo de `tests/pastor-daniel-arquivos` foi apagado a pedido do usuário.
 As execuções, contagens e referências ao piloto abaixo são registros históricos.
 O contrato ativo é v2; ver [simplificação e verificações](simplificacao-assuntos.md).
 
+## Material instalado em 21/11/2026
+
+A pedido do usuário, a nova `tests/pastor-daniel-arquivos/categorization.json` foi
+preparada para o mecanismo existente da T09, sem reexecutar a IA, sem aplicar as
+correções históricas da outra análise e sem alterar os bytes do JSON recebido.
+
+- SHA-256 da análise: `acc4ad5651f27e48582b34dc69e6260b63b1e8901617d0356a69911035339f4c`.
+- Revisão de consulta: `tbs:consultation:acc4ad5651f27e48582b34dc69e6260b63b1e8901617d0356a69911035339f4c`.
+- 1 material, 1.935 cues, 6 contextos, 188 marcações, 163 ocorrências e 216 alvos.
+- Áudio MP3 de 54.858.285 bytes e vídeo MKV de 132.987.651 bytes; ambos correspondem
+  aos hashes do manifesto da obtenção `20261114T221629Z-306d112af7e0`.
+
+Foi gerado apenas `consultation.json` na pasta privada do material. Ele conserva
+fonte, processamento, contextos, marcações, ocorrências, professores e vínculos
+exatamente como no JSON original, resolve os cues pelo VTT validado e referencia
+as mídias pelos caminhos locais. O ID deriva do hash da análise, para reexecução
+idempotente. A pasta e seus conteúdos continuam ignorados pelo Git.
+
+O schema v2, relações, hashes, VTT, manifesto e mapa foram revalidados pelo
+`validate.py`; os 216 endereços estão disponíveis na BLIVRE. Continuam como
+sugestões sem correspondência de versificação confirmada, sem conferência nova
+da fala e com alinhamento de mídia declarado `unverified`. Permissões de
+redistribuição permanecem não verificadas.
+
+A instalação usa o próprio comando nativo `open_material_library`, com
+`TBS_MATERIAL_PILOT` apontando à pasta indicada, na biblioteca real do usuário.
+Antes da operação ela tinha zero revisões; foi preservado um backup SQLite em
+`/tmp/tbs-library-before-install-20261121.sqlite3`. Nenhuma tabela foi alterada
+por SQL avulso. A instalação existente faz a validação e a transação.
+
+Verificação no executável Tauri do Fedora, isolado da rede externa por Bubblewrap:
+catálogo com os seis contextos, busca textual por **Deus**, abertura de contexto,
+reprodução separada de áudio e vídeo com avanço real do tempo e reabertura com
+novo processo **sem `TBS_MATERIAL_PILOT`** aprovadas. As instalações repetidas
+mantiveram uma revisão, 1.935 cues, seis contextos, 188 marcações, 163 ocorrências,
+216 alvos, uma pessoa e duas mídias no banco. O hash do JSON original permaneceu
+idêntico. A automação pontual ficou em `/tmp/tbs-install-material.cjs`, fora do
+código distribuído; não modifica dados pessoais de feedback.
+
+Após a instalação, o SQLite conserva os textos e vínculos; não é necessário
+configurar a variável para as próximas aberturas. As mídias permanecem na pasta
+original e precisam ser mantidas nesse caminho para reprodução. A sincronização
+da fala desta nova faixa não foi certificada; os avisos da análise permanecem.
+Não houve alteração de código, importador geral da T10, novo download ou IA.
+Por ser uma operação de dados, não foram repetidos build, tipagem, lint ou suites
+de código; a verificação pertinente é a validação do pacote e o Tauri real.
+Windows e Android não foram testados.
+
+Para abrir a biblioteca instalada:
+
+```bash
+cd '/home/matheus/Documents/Projects/The Bible System'
+env -u TBS_MATERIAL_PILOT ./src-tauri/target/debug/the-bible-system
+```
+
+Abra **Materiais → Acervo**, selecione **A força que vem do inexplicável** e
+use **Abrir contexto**. O material está associado a Daniel Lopez conforme os
+metadados conhecidos. Abaixo permanece o histórico da entrega antiga.
+
+## Navegação por material e contexto
+
+O **Acervo** é a entrada inicial da aba **Materiais**. Cada item representa uma
+fonte completa e usa a identidade do material. Áudio e vídeo da mesma pregação
+aparecem juntos. Ao clicar no título, o aplicativo carrega uma página de contextos
+da revisão atual. Se houver revisões anteriores, elas ficam disponíveis na mesma
+tela. **Voltar ao acervo** retorna à lista de materiais.
+
+Cada contexto mostra o título, o resumo e o intervalo na fonte. **Abrir contexto**
+abre a aba de estudo e posiciona o player no trecho selecionado. **Comparar ao
+lado** permite consultar dois contextos ao mesmo tempo. A busca global fica em
+**Buscar conteúdos** e conserva os filtros de passagem, professor e revisão.
+
+No Fedora 44, o teste offline com a pregação de Daniel Lopez confirmou uma
+entrada com áudio e vídeo, seis contextos e abertura do player pelo primeiro
+contexto. A automação do workspace verificou uma fonte sintética com dois
+contextos, retorno ao acervo, busca, mídia e o fluxo em janela de 380 px com
+texto a 200%. A suíte Rust verificou o isolamento da consulta entre dois
+materiais e entre a revisão atual e uma anterior. Passaram tipagem, lint, build,
+três suítes Node, 14 testes Rust, Clippy e os builds nativos de ambas as larguras.
+
 Iniciada com autorização do usuário em 13/11/2026. O incremento usa exclusivamente
 o piloto local da T08; não obtém novos materiais nem implementa a importação geral
 da T10. O estado da tarefa está no [plano](plano-implementacao.md).

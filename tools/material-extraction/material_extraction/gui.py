@@ -71,7 +71,7 @@ class App(tk.Tk):
         ttk.Label(quality, text="Vídeo opcional:").grid(row=1, column=0, sticky="w", padx=(0, 10))
         ttk.Combobox(quality, textvariable=self.video, values=VIDEO_OPTIONS, state="readonly").grid(
             row=1, column=1, sticky="ew", pady=3)
-        ttk.Checkbutton(frame, text="Baixar VTT em português, espanhol e inglês (publicadas e automáticas)",
+        ttk.Checkbutton(frame, text="Baixar VTT em português do Brasil — pt-BR (publicadas e automáticas)",
                         variable=self.subtitles).grid(row=5, column=0, sticky="w")
         ttk.Label(frame, text="Destino · uma pasta por vídeo, com revisões preservadas:").grid(
             row=6, column=0, sticky="w", pady=(12, 2))

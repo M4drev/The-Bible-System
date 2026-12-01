@@ -1,5 +1,11 @@
 # Testes de comportamento
 
+A [prévia de encerramento dos cortes](encerramento-cortes/index.html) abre diretamente no navegador. Compara cinco transições em 9:16, com 1,2 s do fim do corte e 4,8 s de cartela com o texto inteiro. O seletor de arquivo permite usar um corte local. A amostra privada existente é opcional e tem um quadro ilustrativo como alternativa. As cenas usam CSS e o renderizador SVG do [Three.js 0.181.0](https://github.com/mrdoob/three.js/tree/r181), incluído localmente com a [licença MIT](encerramento-cortes/vendor/LICENSE-THREE.txt).
+
+As cinco variantes, a reprodução dos últimos quadros de um corte local, a entrada da cartela com todo o texto visível, os saltos na linha do tempo e a parada no final foram conferidos no WebKitGTK do Fedora, em larguras de 1100 e 380 px, com a rede externa isolada.
+
+O fluxo atual de reprodução e corte é exercitado por [clips-fedora.mjs](clips-fedora.mjs) e [test_clips.py](../tools/material-extraction/tests/test_clips.py). Os cenários gráficos de consulta da T09 abaixo documentam a interface anterior.
+
 A T03 cobre três fronteiras.
 
 - [Resolução de passagens](resolve-passage.test.mjs) com fixtures sintéticas e `node --test`.
@@ -51,3 +57,11 @@ foi esvaziada; a [fixture autoral](fixtures/create_material_pilot.py) gera os da
 e sinais de mídia apenas em diretório temporário, sem chamadas de IA ou rede.
 A reprodução de tom e vídeo sólido verifica o player, não o alinhamento de fala.
 Resultados em [simplificação](../docs/simplificacao-assuntos.md).
+
+A [automação de extração](extraction-fedora.mjs) usa o Tauri real, recursos Python
+empacotados e arquivos VTT autorais temporários. Verifica também a ausência da
+seção manual e a preservação dos VTT originais após download. O modo `TBS_EXTRACTION_FIXTURE=1`
+substitui apenas a fonte remota e verifica playlist, estimativa, download, manifesto
+para português do Brasil, original `pt-orig` e cancelamento. A suíte Python acrescenta `test_bridge.py` para a sessão
+JSONL, seleção, falhas e fechamento. Comandos e limitações estão na
+[integração da T14](../docs/integracao-extracao-t14.md).

@@ -101,7 +101,7 @@ class GuiTests(unittest.TestCase):
                      and w.cget("text") == "Baixar materiais").invoke()
                 wait_for(lambda: not self.app.busy)
             self.assertIn("1 completo(s)", self.app.status.get())
-            self.assertEqual(len(list(Path(destination).rglob("*.vtt"))), 4)
+            self.assertEqual(len(list(Path(destination).rglob("*.vtt"))), 2)
             self.assertEqual(len(list(Path(destination).rglob("manifest.json"))), 1)
 
     def test_existing_vtt_is_prepared_locally_without_download(self):

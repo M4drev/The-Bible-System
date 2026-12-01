@@ -30,11 +30,35 @@ async function click(selector) { const match = /^(.*?)\s+button(?:\[role=tab\])?
 async function choose(scope, label, value) { const select = await browser.$(scope).$('label=' + label).$('select'); await select.waitForEnabled(); await select.selectByAttribute('value', value); }
 async function currentMedia() { return browser.execute(() => { const m = document.querySelector('.workspace-view:not([hidden]) .material-context :is(audio,video)'); return { time: m?.currentTime, ready: m?.readyState, paused: m?.paused, error: m?.error?.code }; }); }
 async function paneCount() { return (await browser.$$('.workspace-pane')).length; }
+async function openMaterial() {
+  const library = await browser.$('.material-library');
+  await text('.library-material-title', /Material sintético/);
+  assert.equal((await library.$$('.library-material')).length, 1, 'Áudio e vídeo da mesma fonte aparecem em um material.');
+  assert.equal((await library.$$('.material-card')).length, 0);
+  await click('.library-material');
+  await text('.material-contents-heading h2', /Material sintético/);
+  await text('.material-contents .material-card h3', /Convite à leitura/);
+  await text('.material-contents .material-card h3', /Fechamento do mesmo material/);
+  assert.equal((await library.$$('.material-contents .material-card')).length, 2);
+  return library;
+}
 try {
   browser = await connect();
   await text('.offline-status', /Disponível offline/);
   if (process.env.TBS_WORKSPACE_NARROW === '1') {
     assert.ok(await browser.execute(() => innerWidth <= 400), 'Teste exige janela nativa estreita.');
+    await (await browser.$('.pane-switcher select')).selectByAttribute('value', 'pane-materials');
+    await openMaterial();
+    await browser.execute(() => { document.documentElement.style.fontSize = '200%'; });
+    assert.ok(await browser.execute(() => {
+      const contents = document.querySelector('.material-contents');
+      return contents.scrollWidth <= contents.clientWidth;
+    }), 'Os contextos cabem na largura do painel com texto a 200%.');
+    await browser.execute(() => { document.documentElement.style.removeProperty('font-size'); });
+    await click('.material-contents .material-card:first-of-type button=Abrir contexto');
+    await text(visibleContext + ' h1', /Convite à leitura/);
+    await click('button[aria-label^="Fechar aba Convite à leitura"]');
+    await (await browser.$('.pane-switcher select')).selectByAttribute('value', 'pane-bible');
     await choose('.bible-panel', 'Livro', 'JOS');
     await click('.bible-panel button=Materiais relacionados ↗');
     await (await browser.$$('.related-materials button'))[0].click();
@@ -73,7 +97,15 @@ try {
   } else {
   assert.equal(await paneCount(), 2);
   assert.equal(await browser.execute(() => document.documentElement.dataset.theme), 'dark');
-  const library = await browser.$('.material-library');
+  const library = await openMaterial();
+  await click('.material-contents .material-card:first-of-type button=Abrir contexto');
+  await text(visibleContext + ' h1', /Convite à leitura/);
+  await click('button[aria-label^="Fechar aba Convite à leitura"]');
+  await text('.material-contents .material-card h3', /Convite à leitura/);
+  await click('.material-contents-heading button=← Voltar ao acervo');
+  await text('.library-material-title', /Material sintético/);
+  await library.$('button=Buscar conteúdos').click();
+  await library.$('button=Buscar').waitForEnabled();
   await library.$('input[data-testid="material-query"]').setValue('ânimo');
   await library.$('button=Buscar').click();
   await text('.material-library .result-reason', /Encontrado na transcrição/);

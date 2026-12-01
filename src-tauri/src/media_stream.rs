@@ -42,10 +42,23 @@ fn header(name: &str, value: &str) -> PackageResult<Header> {
 
 impl MediaStreams {
     pub fn open(&self, path: &Path) -> PackageResult<String> {
-        let mime = match path.extension().and_then(|s| s.to_str()) {
-            Some("mp3") => "audio/mpeg",
-            Some("mkv") => "video/x-matroska",
-            _ => return Err("Formato não preparado no piloto".into()),
+        let mime = match path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "mp3" => "audio/mpeg",
+            "mkv" => "video/x-matroska",
+            "mp4" | "m4v" => "video/mp4",
+            "mov" => "video/quicktime",
+            "webm" => "video/webm",
+            "m4a" => "audio/mp4",
+            "wav" => "audio/wav",
+            "opus" | "ogg" => "audio/ogg",
+            "flac" => "audio/flac",
+            _ => return Err("Formato de mídia não reconhecido".into()),
         };
         let mut sessions = self.0.lock().map_err(|_| "Player local indisponível")?;
         if sessions.len() >= 8 {

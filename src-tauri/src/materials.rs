@@ -546,7 +546,16 @@ fn values(db: &Connection, sql: &str, args: impl rusqlite::Params) -> PackageRes
 }
 
 pub fn catalog(db: &Connection) -> PackageResult<Value> {
-    let materials=values(db,"SELECT json_object('revision',id,'id',material_id,'title',title,'url',source_url,'notes',json(notes_json),'source',json(source_json),'media',json((SELECT json_group_array(json_object('kind',kind,'size_bytes',size_bytes)) FROM material_media WHERE revision=material_revision.id))) FROM material_revision ORDER BY title,active DESC,id",[])?;
+    let materials = values(db, "
+        SELECT json_object(
+            'revision', id, 'id', material_id, 'title', title, 'url', source_url,
+            'active', json(CASE WHEN active = 1 THEN 'true' ELSE 'false' END),
+            'notes', json(notes_json), 'source', json(source_json),
+            'media', json((SELECT json_group_array(json_object('kind', kind, 'size_bytes', size_bytes))
+                FROM material_media WHERE revision = material_revision.id))
+        )
+        FROM material_revision ORDER BY title, active DESC, id
+    ", [])?;
     let people=values(db,"SELECT json_object('id',p.id,'name',json_extract(p.data,'$.name'),'links',json_extract(p.data,'$.links'),'count',count(DISTINCT r.material_id)) FROM material_person p JOIN material_revision r ON r.id=p.revision AND r.active=1 GROUP BY p.id ORDER BY json_extract(p.data,'$.name')",[])?;
     let books=values(db,"SELECT json_object('id',code,'name',min(title)) FROM book GROUP BY code ORDER BY min(ordinal)",[])?;
     Ok(json!({"materials":materials,"people":people,"books":books}))
@@ -657,34 +666,6 @@ pub fn feedback(
         )?;
     }
     Ok(())
-}
-
-pub fn media(db: &Connection, revision: &str, kind: &str) -> PackageResult<String> {
-    let (path, hash, size): (String, String, i64) = db.query_row(
-        "SELECT path,sha256,size_bytes FROM material_media WHERE revision=?1 AND kind=?2",
-        params![revision, kind],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-    )?;
-    let file = Path::new(&path).canonicalize()?;
-    if fs::metadata(&file)?.len() != u64::try_from(size)? {
-        return Err("Mídia alterada ou indisponível".into());
-    }
-    // Hash em fluxo: não carregar a mídia inteira em memória.
-    use std::io::Read;
-    let mut input = fs::File::open(&file)?;
-    let mut hasher = Sha256::new();
-    let mut buffer = [0u8; 65536];
-    loop {
-        let count = input.read(&mut buffer)?;
-        if count == 0 {
-            break;
-        }
-        hasher.update(&buffer[..count]);
-    }
-    if format!("{:x}", hasher.finalize()) != hash {
-        return Err("Mídia diverge do inventário local".into());
-    }
-    Ok(file.to_string_lossy().into_owned())
 }
 
 #[cfg(test)]

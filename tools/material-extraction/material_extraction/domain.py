@@ -12,12 +12,40 @@ CANDIDATE = re.compile(
 )
 HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
          "youtube-nocookie.com", "www.youtube-nocookie.com", "youtu.be", "www.youtu.be"}
-TRANSCRIPT_LANGUAGES = ("pt", "es", "en")
+TRANSCRIPT_LANGUAGES = ("pt-BR",)
 
 
-def supports_transcript_language(language: str) -> bool:
-    """Aceita os três idiomas escolhidos e suas variantes regionais/de origem."""
-    return re.fullmatch(r"(?:pt|es|en)(?:[-_][A-Za-z0-9]+)*", language, re.IGNORECASE) is not None
+def transcript_language_rank(language: str, video_language: str | None = None) -> int | None:
+    """Resolve códigos da fonte sem renomear português genérico como pt-BR."""
+    normalized = language.lower().replace("_", "-")
+    if normalized == "pt-br":
+        return 0
+    if (video_language or "").lower().replace("_", "-") == "pt-br":
+        return {"pt-orig": 1, "pt": 2}.get(normalized)
+    return None
+
+
+def supports_transcript_language(language: str, video_language: str | None = None) -> bool:
+    return transcript_language_rank(language, video_language) is not None
+
+
+def select_transcript_tracks(tracks: list[dict], video_language: str | None = None) -> list[dict]:
+    """Uma faixa por origem: pt-BR primeiro, original qualificada pelos metadados depois."""
+    selected = {}
+    for track in tracks:
+        rank = transcript_language_rank(track["language"], video_language)
+        kind = track["kind"]
+        if rank is None or kind not in {"published", "automatic"}:
+            continue
+        if rank > 0 and track.get("generation") == "automatic_translation":
+            continue
+        if kind not in selected or rank < selected[kind][0]:
+            selected[kind] = (rank, {**track, "language_selection": {
+                "requested_language": "pt-BR",
+                "basis": "track_language" if rank == 0 else "video_language",
+                "reported_video_language": video_language,
+            }})
+    return [selected[kind][1] for kind in ("published", "automatic") if kind in selected]
 
 
 @dataclass(frozen=True)

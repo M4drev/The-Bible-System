@@ -1,0 +1,19 @@
+.material-extraction { padding: var(--space-5); max-inline-size: 68rem; margin-inline: auto; overflow-wrap: anywhere; }
+.material-extraction h1 { margin-block: .4rem 1rem; }
+.material-extraction header p, .extraction-note { color: var(--color-muted); }
+.material-extraction fieldset { border: 1px solid var(--color-rule); padding: var(--space-4); margin: 0; min-inline-size: 0; display: grid; gap: var(--space-4); }
+.material-extraction label, .material-extraction .extraction-field { display: grid; gap: var(--space-2); }
+.material-extraction textarea { resize: vertical; inline-size: 100%; padding: var(--space-3); background: var(--color-surface); color: var(--color-ink); font: inherit; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); }
+.material-extraction .extraction-check { display: flex; align-items: baseline; gap: var(--space-2); }
+.extraction-check input { min-block-size: auto; flex: 0 0 auto; }
+.extraction-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4); }
+.extraction-path { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.extraction-path input { flex: 1 1 10rem; inline-size: 100%; }
+.extraction-path button { flex: 0 1 auto; }
+.extraction-note { font-size: .8125rem; margin-block: 0; }
+.extraction-summary, .extraction-selection, .extraction-status { border-block-end: 1px solid var(--color-rule); padding-block: var(--space-4); }
+.material-extraction pre { white-space: pre-wrap; font: inherit; font-size: .8125rem; overflow-wrap: anywhere; }
+.extraction-error { color: var(--color-error); }
+.extraction-entries { max-block-size: 24rem; overflow-y: auto; margin-block: var(--space-4); display: grid; gap: var(--space-3); }
+.extraction-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.extraction-status progress { max-inline-size: 100%; }

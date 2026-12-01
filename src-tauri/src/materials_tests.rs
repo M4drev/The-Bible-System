@@ -225,6 +225,54 @@ fn feedback_survives_reinstall_and_reprocessing_without_approving_changed_eviden
 }
 
 #[test]
+fn catalog_identifies_current_materials_and_context_lookup_stays_in_the_selected_revision() {
+    let (root, mut pilot) = fixture();
+    let mut db = database();
+    write_pilot(root.path(), pilot.clone());
+    install(&mut db, root.path()).unwrap();
+
+    pilot["revision_id"] = json!("revision:2");
+    pilot["source"]["title"] = json!("Título atual com outra ordenação");
+    pilot["contexts"][0]["title"] = json!("Contexto atual");
+    write_pilot(root.path(), pilot.clone());
+    install(&mut db, root.path()).unwrap();
+
+    pilot["revision_id"] = json!("revision:other");
+    pilot["source"]["material_id"] = json!("synthetic:other");
+    pilot["contexts"][0]["title"] = json!("Contexto de outra fonte");
+    for link in pilot["person_material_links"].as_array_mut().unwrap() {
+        link["material_id"] = json!("synthetic:other");
+    }
+    write_pilot(root.path(), pilot);
+    install(&mut db, root.path()).unwrap();
+
+    let catalog = catalog(&db).unwrap();
+    let materials = catalog["materials"].as_array().unwrap();
+    assert_eq!(materials.len(), 3);
+    let current: HashSet<_> = materials
+        .iter()
+        .filter(|item| item["active"] == true)
+        .map(|item| item["revision"].as_str().unwrap())
+        .collect();
+    assert_eq!(current, HashSet::from(["revision:2", "revision:other"]));
+
+    for (revision, title) in [
+        ("revision:2", "Contexto atual"),
+        ("revision:1", "Contexto contínuo"),
+    ] {
+        let req = Search {
+            revision: revision.into(),
+            ..Search::default()
+        };
+        let results = search(&db, &req).unwrap();
+        let hits = results["hits"].as_array().unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0]["context"]["title"], title);
+        assert_eq!(hits[0]["material_id"], "synthetic:material");
+    }
+}
+
+#[test]
 fn corruption_and_invalid_dependencies_do_not_replace_previous_library() {
     let (root, mut pilot) = fixture();
     write_pilot(root.path(), pilot.clone());
