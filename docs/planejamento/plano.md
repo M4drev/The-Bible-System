@@ -1,10 +1,24 @@
 # Plano de implementação
 
-**Prioridade atual:** refinar as funcionalidades existentes no PC. O próximo incremento depende de pedido específico do usuário. Cada tarefa conserva o ID original. Abaixo estão os aceites vigentes e as evidências de entregas anteriores.
+**Prioridade atual:** entregar a busca local em pregações com RAG no PC e refinar as funcionalidades desktop existentes. Cada incremento depende de autorização específica do usuário e conserva o ID original. Abaixo estão o checklist único vigente e as evidências de entregas anteriores.
 
 ## PRDs
 
-- [Busca local em pregações com RAG](prds/busca-local-em-pregacoes-com-rag.md) — requisitos registrados para implementação futura, sujeita a autorização específica.
+- [Busca local em pregações com RAG](prds/busca-local-em-pregacoes-com-rag.md) — vinculado aos épicos `E10`–`E12` (`T16`–`T23`).
+
+## Planejado
+
+- [ ] **E10 — Base, ingestão e chunking semântico de pregações** ([PRD](prds/busca-local-em-pregacoes-com-rag.md))
+  - [ ] **T16 — Auditoria de integração, ambiente local e contratos do RAG.** Inspecionar pontos de integração no repositório (Tauri/Rust, contratos TypeScript, UI e worker Python isolado), validar `agy` headless sem TTY com JSON Schema no Fedora 44, preparar ambiente isolado com versões travadas (`lancedb`, `sentence-transformers`, `torch` CPU) e definir contratos e fixtures temporizadas verificáveis (`TranscriptSegment`, `Chunk`, `BibleReference`, `SearchHit`, `Citation`, `Answer`).
+  - [ ] **T17 — Ingestão de transcrições, original imutável e montador de chunks.** Ler `.vtt` e `manifest.json` das extrações locais (obtendo `video_id`, `video_title` e `preacher_name` automaticamente do canal/publicador), rejeitar timestamps inválidos, preservar `text_original` separado de `text_clean`, calcular `source_hash` para idempotência, pré-agrupar micro-legendas em segmentos numerados (`s1..sN`) e implementar o montador por IDs com `overlap` (30–60 tokens), trava de teto e perda zero (incluindo modo determinístico isolado para baseline de benchmark).
+  - [ ] **T18 — Chunking semântico, contextualização e referências bíblicas via `agy`.** Enviar lotes deslizantes numerados ao `agy` headless para separar subtópicos/argumentos autocontidos (`segment_start_id`, `segment_end_id`), gerar `topic`, `context_description` curta (~30–60 tokens) e extrair `bible_references` (`book_id` USFM compatível com a BLIVRE, capítulo, versículos e `mention_type`). Validar continuidade sem lacunas e existência real das passagens no cânon bíblico, com cache por hash de lote, timeout, retries e falha explícita retomável sem fallback silencioso.
+- [ ] **E11 — Indexação híbrida local e recuperação em pregações** ([PRD](prds/busca-local-em-pregacoes-com-rag.md))
+  - [ ] **T19 — Embeddings locais 768D (`EmbeddingGemma 300M`) e persistência no LanceDB.** Integrar `google/embeddinggemma-300m` em CPU com prefixos oficiais de documento/consulta, pequenos lotes compatíveis com 15 GiB de RAM e zero truncamento silencioso, mantendo versionamento de índice (`index_version`). Gravar metadados, vetores 768D e índice FTS/BM25 em português (*stemming* e *ASCII folding* sobre `text_search`) no LanceDB embutido, com atualização e remoção atômicas por `video_id`.
+  - [ ] **T20 — Recuperação híbrida (BM25 + vetor + RRF) e deduplicação.** Executar busca léxica e similaridade vetorial em paralelo, fundir rankings por RRF, deduplicar trechos vizinhos sobrepostos pelo overlap e retornar os top-k chunks com proveniência completa (`video_id`, `video_title`, `preacher_name`, `start_sec`, `end_sec`, `bible_references` e `text_original`), testando cada rota isolada e combinada.
+- [ ] **E12 — Síntese verificada, interface de busca e avaliação do RAG** ([PRD](prds/busca-local-em-pregacoes-com-rag.md))
+  - [ ] **T21 — Síntese via `agy` headless, validador determinístico de citações e recusa.** Enviar somente os `text_original` recuperados ao `agy` com JSON Schema estrito, sem ferramentas externas nem loops agênticos. Validar todos os `chunk_id` citados contra o lote enviado, resolver `start_sec` e `end_sec` diretamente do banco, permitir no máximo uma tentativa controlada de correção sem nova busca e recusar explicitamente quando faltar evidência ou persistir falha.
+  - [ ] **T22 — Integração da busca e indexação ao aplicativo desktop.** Integrar ao aplicativo Tauri no Fedora (seguindo [DESIGN.md](../../DESIGN.md) e a fronteira `UI → contrato → adaptador`) a indexação sob demanda e cancelável de gravações locais, a interface de busca com resposta/citações verificadas (ou recusa) e a abertura do trecho temporizado correspondente, cumprindo as verificações obrigatórias e a automação funcional no WebKitGTK.
+  - [ ] **T23 — Conjunto de avaliação, benchmarks comparativos e documentação do fluxo.** Construir dataset versionado de 30–50 perguntas anotadas (buscas literais, paráfrases, temas implícitos, referências bíblicas e perguntas sem resposta no acervo), medir Recall@5/10, MRR@10, precisão de citação, taxa de recusa, latência p50/p95, CPU/RAM e consumo de tokens nos cenários `(A) BM25`, `(B) vetor 768D`, `(C) híbrido RRF` e `(D) com/sem contextualização LLM`, registrando evidências e guia do fluxo.
 
 ## Entregas em uso
 
