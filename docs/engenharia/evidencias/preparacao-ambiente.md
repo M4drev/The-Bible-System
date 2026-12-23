@@ -1,6 +1,6 @@
 # Preparação do ambiente
 
-> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../planejamento/plano.md) para o estado das tarefas.
 
 Data: 10/11/2026. Incremento autorizado: instalar dependências, gerar lockfiles e
 verificar o esqueleto existente, sem iniciar funcionalidades ou baixar acervos.
@@ -168,7 +168,7 @@ ADB_MDNS_AUTO_CONNECT=0 \
 
 As leituras no aparelho se limitaram a modelo, nome, Android/API, arquiteturas, pacote WebView e resolução. O volume MTP não foi usado para abrir arquivos pessoais. O acesso USB e os sockets do ADB exigiram execução fora do sandbox da sessão; `lsusb` dentro dele falhou ao inicializar libusb.
 
-Na primeira conferência, foi verificada somente a conexão de desenvolvimento. Em seguida, o usuário escolheu um APK separado para testar o player com mídia demonstrativa, em vez de antecipar a adaptação completa dos materiais. Os resultados no M32 são adicionais e não substituem a futura validação no Galaxy A20. [Etapa móvel T05](../../plano.md).
+Na primeira conferência, foi verificada somente a conexão de desenvolvimento. Em seguida, o usuário escolheu um APK separado para testar o player com mídia demonstrativa, em vez de antecipar a adaptação completa dos materiais. Os resultados no M32 são adicionais e não substituem a futura validação no Galaxy A20. [Etapa móvel T05](../../planejamento/plano.md).
 
 ## Preparação do APK demonstrativo do player
 

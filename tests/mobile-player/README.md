@@ -53,6 +53,6 @@ node tests/mobile-player/android-test.mjs
 
 O Appium pode instalar seus auxiliares `io.appium.settings` e `io.appium.uiautomator2.server`, além da instrumentação `.test`. Manter o aparelho desbloqueado durante a preparação e o teste. Os logs ficam em `/tmp/tbs-android/mobile-player-appium.log`; as capturas, quando o fluxo alcançar essas etapas, em `/tmp/tbs-m32-player-portrait.png` e `/tmp/tbs-m32-player-landscape.png`.
 
-Este recorte não valida o aplicativo completo, importação de gravações do celular, exportação, downloads ou o desempenho mínimo no Galaxy A20. A T05 permanece pendente no [plano](../../docs/plano.md).
+Este recorte não valida o aplicativo completo, importação de gravações do celular, exportação, downloads ou o desempenho mínimo no Galaxy A20. A T05 permanece pendente no [plano](../../docs/planejamento/plano.md).
 
 O fluxo Appium passou no M32 real em 01/12/2026. [Resultados, capturas e limites](../../docs/engenharia/evidencias/teste-player-m32.md).

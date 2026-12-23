@@ -4,7 +4,8 @@ O app baixa palestras do YouTube, reproduz gravações locais com legendas, expo
 
 ## Como iniciar uma tarefa
 
-- Identifique a entrega e os critérios de aceite no pedido do usuário e na tarefa do [plano](docs/plano.md). Uma tarefa listada depende de autorização para começar. Resolva escolhas críticas com o usuário antes do trabalho dependente.
+- Identifique a entrega e os critérios de aceite no pedido do usuário e na tarefa do [plano](docs/planejamento/plano.md). Uma tarefa listada depende de autorização para começar. Resolva escolhas críticas com o usuário antes do trabalho dependente.
+- Antes de implementar uma nova funcionalidade de grande porte ou uma mudança ampla em um fluxo, crie ou atualize seu PRD (documento de requisitos do produto) em `docs/planejamento/prds/`. Descreva objetivo, escopo, requisitos e critérios de aceite. Vincule o PRD à tarefa correspondente no plano quando ela for aberta. Correções pontuais, refatorações pequenas e ajustes básicos dispensam PRD.
 - Abra o guia do fluxo afetado: [baixar mídia](docs/guias/baixar-midia.md), [player e cortes](docs/guias/player-e-cortes.md) ou [Bíblia](docs/guias/biblia-blivre.md).
 - Para limites de produto, consulte o [escopo](docs/escopo.md). Para fronteiras técnicas, a [arquitetura](docs/engenharia/arquitetura.md). Para mudanças visuais, siga [DESIGN.md](DESIGN.md) e os tokens existentes.
 - Consulte o [registro de decisões](docs/decisoes.md) e o histórico quando precisar investigar a origem de uma escolha. Os pilotos arquivados descrevem versões anteriores.
@@ -41,7 +42,7 @@ O app baixa palestras do YouTube, reproduz gravações locais com legendas, expo
 ## Atualização e encerramento
 
 1. Ao aprovar uma mudança de direção com o usuário, registre data, decisão, motivo e impacto em [decisoes.md](docs/decisoes.md) antes de executar o trabalho dependente.
-2. Sempre que o escopo aprovado mudar, atualize `docs/escopo.md` no mesmo incremento. Diferencie o que já está disponível do que ainda depende de implementação. Ajuste as tarefas e os critérios de aceite afetados no [plano](docs/plano.md), preservando os IDs.
+2. Sempre que o escopo aprovado mudar, atualize `docs/escopo.md` no mesmo incremento. Diferencie o que já está disponível do que ainda depende de implementação. Ajuste as tarefas e os critérios de aceite afetados no [plano](docs/planejamento/plano.md), preservando os IDs.
 3. Ao alterar um fluxo, a arquitetura ou um diretório principal, atualize o guia correspondente, a referência técnica ou o mapa acima.
 4. Ao encerrar cada tarefa, registre as evidências e limitações da entrega e atualize o checklist único do plano. Marque a tarefa `[x]` quando todos os critérios de aceite e verificações aplicáveis estiverem cumpridos. Se estiver parcial ou bloqueada, mantenha `[ ]` e indique a pendência. Marque o épico `[x]` somente após concluir todas as suas tarefas.
 

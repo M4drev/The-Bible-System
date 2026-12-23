@@ -1,6 +1,6 @@
 # Obtenção de materiais — T14
 
-> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../planejamento/plano.md) para o estado das tarefas.
 
 Entrega em 12/11/2026, antecipada por pedido explícito do usuário antes de T08/T09.
 O ponto de partida foi o script `yt_mp3_gui.py` em

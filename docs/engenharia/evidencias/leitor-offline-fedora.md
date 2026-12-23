@@ -1,10 +1,10 @@
 # Leitor offline no Fedora 44 — E02/T03
 
-> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../planejamento/plano.md) para o estado das tarefas.
 
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](../../historico/acervo-inicial.md) e o [plano vigente](../../plano.md).
+> [acervo atual](../../historico/acervo-inicial.md) e o [plano vigente](../../planejamento/plano.md).
 
 A primeira abertura instala BLIVRE e BPM no SQLite local. O usuário escolhe o
 cânon e a passagem. O leitor recupera o último capítulo carregado com sucesso e
@@ -35,7 +35,7 @@ declarada e identificação da fonte ficam disponíveis na leitura.
   [Resolução de passagens](../../../src/features/bible/application/resolvePassage.ts)
 - O painel de materiais mostra a passagem atual e o estado vazio da biblioteca
   local. Backup, NVA, ingestão geral, APK e distribuição ficam nas
-  [etapas próprias](../../plano.md).
+  [etapas próprias](../../planejamento/plano.md).
 
 ## Reprodução no Fedora
 

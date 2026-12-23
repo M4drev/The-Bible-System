@@ -1,6 +1,6 @@
 # Teste do player no Samsung M32
 
-> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../planejamento/plano.md) para o estado das tarefas.
 
 O APK demonstrativo **Teste do player** foi compilado, instalado e exercitado no **M32 de Nathalie**, modelo **SM-M325FV**, em 01/12/2026. A automação Appium/UiAutomator2 passou no aparelho real. O recorte foi escolhido pelo usuário: player com vídeo sintético, legendas e tela cheia horizontal. Não é o APK do aplicativo completo.
 
@@ -37,7 +37,7 @@ O protocolo de assets retornou 200 a um pedido de intervalo do MP4 e expôs áre
 
 Passaram `npm run check`, `npm run build`, a tipagem do demonstrador, formatação Rust dos dois projetos, compilação do APK ARM64, as quatro suítes Node e a regressão de cortes no Tauri/Fedora com rede externa isolada. A regressão desktop confirmou que a opção usada pelo demonstrador não removeu a edição, prévia ou exportação do fluxo normal. O teste móvel utilizou conteúdo empacotado, mas não alterou a conectividade global do aparelho nem mediu qualidade do alto-falante, bateria, memória ou taxa de quadros.
 
-A abertura de gravações do celular, downloads, exportação e o restante do aplicativo não foram validados neste APK. O Galaxy A20 e Windows não foram exercitados. A T05 permanece pendente no [plano](../../plano.md).
+A abertura de gravações do celular, downloads, exportação e o restante do aplicativo não foram validados neste APK. O Galaxy A20 e Windows não foram exercitados. A T05 permanece pendente no [plano](../../planejamento/plano.md).
 
 ## Abrir novamente o APK já instalado
 

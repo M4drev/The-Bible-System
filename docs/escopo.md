@@ -10,4 +10,4 @@ O The Bible System serve para acompanhar palestras bíblicas e consultar a Bíbl
 
 O download requer internet. Depois da preparação, leitura, reprodução e exportação funcionam com recursos locais. O manifesto da gravação guarda metadados técnicos e créditos. A categorização por IA, a consulta por JSON, os hubs de professores e os vínculos entre gravações e versículos foram retirados em favor do player local.
 
-O desenvolvimento desktop é conferido no Fedora 44. Windows segue como alvo de distribuição. A adaptação Android está pausada desde 21/12/2026. A evidência móvel disponível cobre o demonstrador do player no M32. O plano registra o que falta testar no aplicativo completo e no Galaxy A20. [Estado das entregas](plano.md)
+O desenvolvimento desktop é conferido no Fedora 44. Windows segue como alvo de distribuição. A adaptação Android está pausada desde 21/12/2026. A evidência móvel disponível cobre o demonstrador do player no M32. O plano registra o que falta testar no aplicativo completo e no Galaxy A20. [Estado das entregas](planejamento/plano.md)

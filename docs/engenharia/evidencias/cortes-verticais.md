@@ -1,6 +1,6 @@
 # Assistir a um material e exportar um corte
 
-> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../planejamento/plano.md) para o estado das tarefas.
 
 Na revisão de 30/11/2026, a aba **Materiais** passa a abrir a pasta de uma gravação do PC. O fluxo funciona com o vídeo, o áudio e a legenda local. A Bíblia continua disponível em seu painel.
 

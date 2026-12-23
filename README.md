@@ -20,4 +20,4 @@ As dependências de download e exportação incluem Python, yt-dlp, Pillow e FFm
 | Materiais | Abra a pasta de uma gravação, assista, marque o intervalo e exporte o MP4 legendado. [Player e cortes](docs/guias/player-e-cortes.md) |
 | Bíblia | Escolha a passagem, busque palavras e retome a leitura local. [Leitor BLIVRE](docs/guias/biblia-blivre.md) |
 
-Para contribuir, comece pelas [instruções do projeto](AGENTS.md). O [escopo](docs/escopo.md) define o produto e o [plano](docs/plano.md) registra o estado das entregas e plataformas.
+Para contribuir, comece pelas [instruções do projeto](AGENTS.md). O [escopo](docs/escopo.md) define o produto e o [plano](docs/planejamento/plano.md) registra o estado das entregas e plataformas.

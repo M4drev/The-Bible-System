@@ -12,3 +12,4 @@ Registre mudanças de direção em ordem cronológica. Uma entrada contém a dec
 | 21/12/2026 | Pausar a adaptação e a validação Android para refinar o que já existe no PC. [Registro da pausa](historico/decisoes-de-escopo.md#interrupção-da-validação-móvel-para-refino-no-pc--21122026) |
 | 23/12/2026 | Concentrar regras de trabalho e testes no AGENTS.md. Manter escopo, plano e decisões em docs/, com guias por fluxo e histórico fora da leitura de rotina. [Instruções para agentes](../AGENTS.md) |
 | 23/12/2026 | Adotar regras para acesso a arquivos, publicação de cortes e consumo de mídia. Elas orientam mudanças no downloader e no player para preservar gravações e limitar o uso de memória. [Regras de mídia](engenharia/arquitetura.md#regras-para-operações-de-mídia) |
+| 23/12/2026 | Reunir o [plano](planejamento/plano.md) e os PRDs em `docs/planejamento/` para ligar requisitos de grandes mudanças às tarefas. Correções e ajustes pequenos seguem o fluxo habitual. |

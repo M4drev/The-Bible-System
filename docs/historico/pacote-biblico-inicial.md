@@ -4,7 +4,7 @@
 
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](acervo-inicial.md) e o [plano vigente](../plano.md).
+> [acervo atual](acervo-inicial.md) e o [plano vigente](../planejamento/plano.md).
 > A receita atual prepara apenas BLIVRE; o pacote arquivado não é regenerado por ela.
 
 Versão documental 1, 10/11/2026. Complementa [referências](referencias-e-versificacao.md)

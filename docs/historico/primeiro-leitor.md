@@ -4,7 +4,7 @@
 
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](acervo-inicial.md) e o [plano vigente](../plano.md).
+> [acervo atual](acervo-inicial.md) e o [plano vigente](../planejamento/plano.md).
 
 Data: 10/11/2026. O usuário solicitou executar o E02 e confirmou na conversa:
 
