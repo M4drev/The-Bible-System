@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlparse
@@ -37,10 +38,14 @@ def progress(data):
 
 
 def base_options():
-    return {"logger": Logger(), "noprogress": True, "socket_timeout": 20,
+    options = {"logger": Logger(), "noprogress": True, "socket_timeout": 20,
             "retries": 2, "fragment_retries": 2, "extractor_retries": 2,
             "windowsfilenames": True, "noplaylist": True,
             "overwrites": False, "continuedl": True, "cachedir": False}
+    if os.environ.get("TBS_ANDROID_RUNTIME"):
+        options["js_runtimes"] = {"quickjs": {"path": str(Path(os.environ["TBS_ANDROID_RUNTIME"]) / "bin/qjs")}}
+        options["merge_output_format"] = "mp4"
+    return options
 
 
 def tracks_from(info):
@@ -128,7 +133,13 @@ def execute(request):
             if chosen.audio != "Não baixar áudio":
                 media["audio"] = selected_summary(info)
             if chosen.video != "Não baixar vídeo":
-                video_options = base_options() | {"format": video_selector(chosen.video)}
+                selector = video_selector(chosen.video)
+                if os.environ.get("TBS_ANDROID_RUNTIME"):
+                    # H.264/AAC em MP4 pode ser decodificado por hardware nos aparelhos de referência.
+                    video_part, fallback = selector.split("/")
+                    selector = (video_part.replace("+bestaudio", "[vcodec^=avc1]+bestaudio[acodec^=mp4a]")
+                                + "/" + fallback + "[vcodec^=avc1]/" + selector)
+                video_options = base_options() | {"format": selector}
                 with yt_dlp.YoutubeDL(video_options) as video_ydl:
                     selected = video_ydl.process_ie_result(copy.deepcopy(info), download=False)
                     media["video"] = selected_summary(selected)
@@ -162,7 +173,7 @@ def execute(request):
                            postprocessors=[{"key": "FFmpegSubtitlesConvertor", "format": "vtt"}])
         else:
             options["format"] = request["format_id"]
-            options["merge_output_format"] = "mkv"
+            options["merge_output_format"] = "mp4" if os.environ.get("TBS_ANDROID_RUNTIME") else "mkv"
             audio = request.get("audio", "")
             if request["kind"] == "audio":
                 options["postprocessors"] = [{"key": "FFmpegExtractAudio",

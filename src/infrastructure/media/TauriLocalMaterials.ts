@@ -25,8 +25,13 @@ function material(v: unknown): v is LocalMaterial {
       v.layout === null && v.credits === null : layout(v.layout) && credits(v.credits));
 }
 export const tauriLocalMaterials: LocalMaterials = {
-  async open() {
-    const v: unknown = await invoke('clip_open');
+  ...(/Android/i.test(navigator.userAgent) ? { cancelOpen: (): Promise<void> => invoke('clip_cancel_open') } : {}),
+  async open(onProgress) {
+    const events = new Channel<unknown>();
+    events.onmessage = value => {
+      if (value && typeof value === 'object' && 'message' in value && typeof value.message === 'string') onProgress?.(value.message);
+    };
+    const v: unknown = await invoke('clip_open', { events });
     if (v === null || material(v)) return v;
     throw new Error('Resposta inválida ao abrir a pasta.');
   },
@@ -48,7 +53,7 @@ export const tauriLocalMaterials: LocalMaterials = {
       result.length < 12 * 1024 * 1024) return result;
     throw new Error('Imagem de encerramento inválida.');
   },
-  async render(id, track, start, end, anchor, outro, captionPosition, onProgress) {
+  async render(id, track, start, end, anchor, outro, captionPosition, captionScale, onProgress) {
     const events = new Channel<unknown>();
     events.onmessage = event => {
       if (event && typeof event === 'object' && 'percent' in event && natural(event.percent) && event.percent <= 99 &&
@@ -56,7 +61,7 @@ export const tauriLocalMaterials: LocalMaterials = {
         onProgress({ percent: event.percent, remainingSeconds: event.remainingSeconds });
       }
     };
-    const result: unknown = await invoke('clip_render', { id, track, options: { start, end, anchor, outro, captionPosition }, events });
+    const result: unknown = await invoke('clip_render', { id, track, options: { start, end, anchor, outro, captionPosition, captionScale }, events });
     if (typeof result !== 'string') throw new Error('Destino de exportação inválido.');
     return result;
   },

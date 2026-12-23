@@ -12,6 +12,7 @@ use std::{
     },
 };
 use tauri::{ipc::Channel, Manager, State};
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Default)]
@@ -193,8 +194,13 @@ fn load(app: &tauri::AppHandle, root: PathBuf) -> Result<Material, String> {
     };
     let state = app.state::<Folders>();
     let id = state.next.fetch_add(1, Ordering::Relaxed);
+    #[cfg(target_os = "android")]
+    let selected_name = crate::android::label(app, &root)?;
     let material = Material {
         id,
+        #[cfg(target_os = "android")]
+        name: selected_name,
+        #[cfg(not(target_os = "android"))]
         name: root
             .file_name()
             .unwrap_or_default()
@@ -227,7 +233,20 @@ fn load(app: &tauri::AppHandle, root: PathBuf) -> Result<Material, String> {
 }
 
 #[tauri::command]
-pub async fn clip_open(app: tauri::AppHandle) -> Result<Option<Material>, String> {
+pub async fn clip_open(
+    app: tauri::AppHandle,
+    #[allow(unused_variables)] events: Channel<serde_json::Value>,
+) -> Result<Option<Material>, String> {
+    #[cfg(target_os = "android")]
+    return tauri::async_runtime::spawn_blocking(move || {
+        let _job = crate::android::ActiveJob::start(&app)?;
+        crate::android::pick_folder(&app, true, Some(events))?
+            .map(|p| load(&app, p))
+            .transpose()
+    })
+    .await
+    .map_err(|_| "Falha ao abrir o material.")?;
+    #[cfg(desktop)]
     tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
@@ -341,6 +360,12 @@ pub struct ClipRenderOptions {
     anchor: String,
     outro: ClipOutro,
     caption_position: CaptionPosition,
+    #[serde(default = "default_caption_scale")]
+    caption_scale: u16,
+}
+
+fn default_caption_scale() -> u16 {
+    100
 }
 
 #[tauri::command]
@@ -357,7 +382,11 @@ pub async fn clip_render(
         anchor,
         outro,
         caption_position,
+        caption_scale,
     } = options;
+    if !(50..=200).contains(&caption_scale) {
+        return Err("O tamanho da legenda deve ficar entre 50% e 200%.".into());
+    }
     if !caption_position.x.is_finite()
         || !caption_position.y.is_finite()
         || !(0.0..=100.0).contains(&caption_position.x)
@@ -368,6 +397,8 @@ pub async fn clip_render(
     validate_anchor(&anchor)?;
     outro.validate()?;
     tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(target_os = "android")]
+        let _active = crate::android::ActiveJob::start(&app)?;
         let state = app.state::<Folders>();
         let folders = state.open.lock().unwrap();
         let folder = folders.get(&id).cloned().ok_or("Abra a pasta novamente.")?;
@@ -375,6 +406,8 @@ pub async fn clip_render(
         if job.is_some() {
             return Err("Há uma exportação em andamento.".into());
         }
+        #[cfg(target_os = "android")]
+        crate::android::prepare_publish(&app, &folder.root)?;
         let mut child = python_command(&app)?
             .args(["-B", "-m", "material_extraction.clips", "render"])
             .arg(&folder.root)
@@ -390,6 +423,7 @@ pub async fn clip_render(
             .arg(anchor)
             .arg(serde_json::to_string(&outro).map_err(|_| "Encerramento inválido.")?)
             .arg(serde_json::to_string(&caption_position).map_err(|_| "Posição inválida.")?)
+            .arg(caption_scale.to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -432,6 +466,19 @@ pub async fn clip_render(
                 .flatten()
                 .ok_or_else(|| "O processador de mídia não retornou o caminho do corte.".into())
         });
+        #[cfg(target_os = "android")]
+        let result = result.and_then(|path: String| {
+            let name = crate::android::publish_exports(&app, &folder.root)?;
+            Ok({
+                format!(
+                    "{name}/Cortes/{}",
+                    Path::new(&path)
+                        .file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                )
+            })
+        });
         folder.job.lock().unwrap().take();
         result
     })
@@ -440,11 +487,18 @@ pub async fn clip_render(
 }
 
 #[tauri::command]
-pub fn clip_cancel(state: State<Folders>, id: u64) -> Result<(), String> {
-    if let Some(job) = state.get(id)?.job.lock().unwrap().as_mut() {
-        job.input.take();
-    }
-    Ok(())
+pub async fn clip_cancel(app: tauri::AppHandle, id: u64) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let folder = app.state::<Folders>().get(id)?;
+        if let Some(job) = folder.job.lock().unwrap().as_mut() {
+            job.input.take();
+        }
+        #[cfg(target_os = "android")]
+        crate::android::cancel_publish(&app, &folder.root)?;
+        Ok(())
+    })
+    .await
+    .map_err(|_| "Não foi possível cancelar o corte.")?
 }
 #[tauri::command]
 pub fn clip_close(app: tauri::AppHandle, id: u64) {
@@ -457,25 +511,55 @@ pub fn clip_close(app: tauri::AppHandle, id: u64) {
 }
 
 #[tauri::command]
-pub fn clip_show_exports(state: State<Folders>, id: u64) -> Result<(), String> {
+pub async fn clip_show_exports(app: tauri::AppHandle, id: u64) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        show_exports(app.clone(), app.state::<Folders>(), id)
+    })
+    .await
+    .map_err(|_| "Não foi possível abrir os cortes.")?
+}
+
+fn show_exports(
+    #[allow(unused_variables)] app: tauri::AppHandle,
+    state: State<Folders>,
+    id: u64,
+) -> Result<(), String> {
     let folder = state.get(id)?;
     let path = folder.root.join("Cortes");
     if !path.is_dir() || path.is_symlink() {
         return Err("A pasta do corte já não está disponível.".into());
     }
-    let opener = if cfg!(windows) {
-        "explorer.exe"
-    } else if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
-    let mut child = std::process::Command::new(opener)
-        .arg(path)
-        .spawn()
-        .map_err(|_| "Não foi possível abrir o gerenciador de arquivos.")?;
-    std::thread::spawn(move || {
-        let _ = child.wait();
-    });
-    Ok(())
+    #[cfg(target_os = "android")]
+    return crate::android::show_exports(&app, &folder.root);
+    #[cfg(desktop)]
+    {
+        let opener = if cfg!(windows) {
+            "explorer.exe"
+        } else if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        let mut child = std::process::Command::new(opener)
+            .arg(path)
+            .spawn()
+            .map_err(|_| "Não foi possível abrir o gerenciador de arquivos.")?;
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+        Ok(())
+    }
+}
+
+#[tauri::command]
+pub async fn clip_cancel_open(app: tauri::AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    return tauri::async_runtime::spawn_blocking(move || crate::android::cancel_import(&app))
+        .await
+        .map_err(|_| "Não foi possível cancelar a abertura.")?;
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Ok(())
+    }
 }

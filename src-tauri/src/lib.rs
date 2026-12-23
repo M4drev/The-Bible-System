@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+mod android;
 mod clips;
 mod extraction;
 #[cfg(test)]
@@ -129,7 +131,20 @@ async fn save_preferences(path: State<'_, LibraryPath>, value: Preferences) -> R
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry>::new("native-access")
+            .setup(|app, api| {
+                let handle =
+                    api.register_android_plugin("org.thebiblesystem.app", "NativeAccessPlugin")?;
+                app.manage(android::NativeAccess(handle));
+                app.manage(android::RuntimeEnvironment::default());
+                Ok(())
+            })
+            .build(),
+    );
+    builder
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             app.manage(clips::Folders::default());
@@ -150,6 +165,7 @@ pub fn run() {
             save_preferences,
             clips::clip_show_exports,
             clips::clip_open,
+            clips::clip_cancel_open,
             clips::clip_captions,
             clips::clip_frame,
             clips::clip_outro,
@@ -159,6 +175,7 @@ pub fn run() {
             extraction::extraction_open,
             extraction::extraction_request,
             extraction::extraction_close,
+            extraction::extraction_folder_label,
             extraction::extraction_pick_folder
         ])
         .build(tauri::generate_context!())

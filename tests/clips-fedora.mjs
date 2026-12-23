@@ -53,28 +53,94 @@ try {
   });
   if (layout.width >= 1000) assert.ok(layout.editorLeft >= layout.screenRight, 'Edição lateral');
   if (layout.width <= 400) assert.ok(layout.editorTop >= layout.screenBottom, 'Edição abaixo do player');
+  await browser.waitUntil(() => browser.execute(() => document.querySelector('.clip-studio video').readyState >= 2));
   await browser.execute(() => {
     const video = document.querySelector('.clip-studio video');
-    video.pause(); video.currentTime = 10; video.volume = .5;
-    document.querySelector('.clip-screen').focus();
+    video.pause(); video.currentTime = 10;
+    document.querySelector('.clip-media-shell').focus();
   });
   await browser.waitUntil(() => browser.execute(() => !document.querySelector('.clip-studio video').seeking));
   await browser.keys('ArrowLeft');
   await browser.waitUntil(() => browser.execute(() => Math.abs(document.querySelector('.clip-studio video').currentTime - 5) < .1));
+  await browser.execute(() => {
+    window.testForwardScales = [];
+    document.querySelector('[aria-label="Avançar 5 segundos"]').addEventListener('animationstart', event => {
+      const icon = event.target;
+      setTimeout(() => window.testForwardScales.push(new DOMMatrixReadOnly(getComputedStyle(icon).transform).a), 80);
+    });
+  });
   await browser.keys('ArrowRight');
   await browser.waitUntil(() => browser.execute(() => Math.abs(document.querySelector('.clip-studio video').currentTime - 10) < .1));
+  await browser.waitUntil(() => browser.execute(() => window.testForwardScales[0] < .99));
+  await browser.waitUntil(() => browser.execute(() => getComputedStyle(document.querySelector('[aria-label="Avançar 5 segundos"] svg')).transform === 'none'));
+  await browser.$('[aria-label="Avançar 5 segundos"]').click();
+  await browser.waitUntil(() => browser.execute(() => Math.abs(document.querySelector('.clip-studio video').currentTime - 15) < .1 && window.testForwardScales[1] < .99));
+  await browser.waitUntil(() => browser.execute(() => getComputedStyle(document.querySelector('[aria-label="Avançar 5 segundos"] svg')).transform === 'none'));
+  await browser.execute(() => document.querySelector('.clip-media-shell').focus());
   await browser.keys('ArrowDown');
-  assert.ok(await browser.execute(() => Math.abs(document.querySelector('.clip-studio video').volume - .45) < .01));
+  await browser.waitUntil(() => browser.execute(() => Math.abs(Number(document.querySelector('.clip-volume input').value) - .95) < .001));
   await browser.keys('ArrowUp');
   await browser.keys(' ');
-  await browser.waitUntil(() => browser.execute(() => !document.querySelector('.clip-studio video').paused));
+  await browser.waitUntil(() => browser.execute(() => !document.querySelector('.clip-studio video').paused && document.querySelector('.clip-studio video').volume > .95));
+  await browser.waitUntil(() => browser.$('[aria-label="Pausar"]').isExisting());
   await browser.keys(' ');
   await browser.waitUntil(() => browser.execute(() => document.querySelector('.clip-studio video').paused));
+  // O controle deve refletir o estado nativo depois de cada clique e atalho.
+  for (let i = 0; i < 2; i++) {
+    await browser.$('[aria-label="Reproduzir"]').click();
+    await browser.waitUntil(() => browser.execute(() => {
+      const button = document.querySelector('[aria-label="Pausar"]');
+      return !document.querySelector('.clip-studio video').paused && button?.querySelector('path')?.getAttribute('d') === 'M8 5v14M16 5v14';
+    }));
+    await browser.$('[aria-label="Pausar"]').click();
+    await browser.waitUntil(() => browser.execute(() => {
+      const button = document.querySelector('[aria-label="Reproduzir"]');
+      return document.querySelector('.clip-studio video').paused && button?.querySelector('path')?.getAttribute('d') === 'M8 5 19 12 8 19Z';
+    }));
+  }
+  // Clicar no meio da trilha deve colocar a bolinha e o valor no mesmo ponto.
+  for (const selector of ['.clip-volume input', '.clip-timeline']) {
+    const range = await browser.$(selector);
+    const box = await range.getLocation(), size = await range.getSize();
+    await browser.performActions([{ type: 'pointer', id: 'range', parameters: { pointerType: 'mouse' }, actions: [
+      { type: 'pointerMove', duration: 0, x: Math.round(box.x + size.width / 2), y: Math.round(box.y + size.height / 2) },
+      { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 },
+    ] }]);
+    await browser.releaseActions();
+    await browser.waitUntil(() => browser.execute(target => {
+      const input = document.querySelector(target);
+      const ratio = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+      return Math.abs(ratio - .5) < .03 && getComputedStyle(input).padding === '0px';
+    }, selector));
+  }
+  await browser.$('.clip-player-controls').saveScreenshot('/tmp/tbs-player-ranges.png');
+  await clickEditorButton('Recolher edição');
+  // A altura limitada não deve encolher a largura nem deslocar o quadro à esquerda.
+  await browser.execute(() => { document.querySelector('.clip-media-shell').style.width = '1300px'; });
+  await browser.waitUntil(() => browser.execute(() => {
+    const shell = document.querySelector('.clip-media-shell'), stage = document.querySelector('.clip-stage');
+    return Math.abs(stage.getBoundingClientRect().width - shell.clientWidth) < 1;
+  }));
+  assert.ok(await browser.execute(() => {
+    const stage = document.querySelector('.clip-stage').getBoundingClientRect();
+    const plane = document.querySelector('.clip-caption-plane').getBoundingClientRect();
+    return stage.width > 1200 && plane.width < stage.width - 100 &&
+      Math.abs(plane.left + plane.width / 2 - stage.left - stage.width / 2) < 1 &&
+      Math.abs(plane.top + plane.height / 2 - stage.top - stage.height / 2) < 1;
+  }), 'Imagem e legenda centralizadas quando a altura limita o vídeo');
   await browser.execute(() => {
-    const select = document.querySelector('.clip-screen select');
-    select.value = 'audio'; select.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[aria-label="Só áudio com legenda"]').click();
   });
-  await browser.waitUntil(() => browser.execute(() => !!document.querySelector('.audio-only') && !!document.querySelector('.clip-audio-controls')));
+  await browser.waitUntil(() => browser.execute(() => !!document.querySelector('.audio-only') && !!document.querySelector('.clip-player-controls')));
+  assert.ok(await browser.execute(() => {
+    const stage = document.querySelector('.clip-stage').getBoundingClientRect();
+    const plane = document.querySelector('.clip-caption-plane').getBoundingClientRect();
+    return Math.abs(stage.width - document.querySelector('.clip-media-shell').clientWidth) < 1 &&
+      Math.abs(plane.width - stage.width) < 1 && Math.abs(plane.left - stage.left) < 1 &&
+      getComputedStyle(document.querySelector('.clip-stage video')).visibility === 'hidden';
+  }), 'A superfície de áudio preenche toda a largura');
+  await browser.execute(() => { document.querySelector('.clip-media-shell').style.removeProperty('width'); });
+  await clickEditorButton('Editar corte');
   for (const [time, expected] of [[.75, 'Primeira'], [1.75, 'Primeira linha.'], [.75, 'Primeira']]) {
     await browser.execute(position => {
       const video = document.querySelector('.clip-studio video');
@@ -88,9 +154,45 @@ try {
     }, expected));
   }
   await browser.execute(() => {
-    const select = document.querySelector('.clip-screen select');
-    select.value = 'video'; select.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[aria-label="Mostrar vídeo"]').click();
   });
+  const normalFont = Number.parseFloat((await browser.$('.clip-preview-caption').getCSSProperty('font-size')).value);
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
+  assert.ok(await browser.execute(() => {
+    const panel = document.querySelector('.clip-caption-settings').getBoundingClientRect();
+    const controls = document.querySelector('.clip-player-controls').getBoundingClientRect();
+    return panel.left >= controls.left && panel.right <= controls.right;
+  }), 'Configuração de fonte cabe na largura do player');
+  await browser.saveScreenshot('/tmp/tbs-caption-font-settings.png');
+  await browser.$('[aria-label="Aumentar fonte da legenda"]').click();
+  await browser.waitUntil(() => browser.execute(() => document.querySelector('.clip-caption-settings output')?.textContent === '110%'));
+  const largerFont = Number.parseFloat((await browser.$('.clip-preview-caption').getCSSProperty('font-size')).value);
+  assert.ok(largerFont > normalFont * 1.09, 'A fonte aumenta enquanto a legenda mantém o mesmo texto');
+  await browser.$('[aria-label="Diminuir fonte da legenda"]').click();
+  assert.equal(await browser.$('.clip-caption-settings output').getText(), '100%');
+  await browser.$('[aria-label="Aumentar fonte da legenda"]').click();
+  await browser.$('button=Restaurar 100%').click();
+  assert.equal(await browser.$('.clip-caption-settings output').getText(), '100%');
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
+  assert.equal(await browser.execute(() => document.querySelector('.clip-studio video').controls), false);
+  await browser.$('[aria-label="Mostrar legenda no player"]').click();
+  assert.equal(await browser.execute(() => document.querySelector('.clip-preview-caption').hidden), true);
+  await browser.$('[aria-label="Mostrar legenda no player"]').click();
+  await browser.$('[aria-label="Tela cheia"]').click();
+  await browser.waitUntil(() => browser.execute(() => document.fullscreenElement?.classList.contains('clip-media-shell')));
+  await browser.waitUntil(() => browser.execute(() => {
+    const stage = document.querySelector('.clip-stage').getBoundingClientRect();
+    const plane = document.querySelector('.clip-caption-plane').getBoundingClientRect();
+    return plane.width <= stage.width + 1 && plane.height <= stage.height + 1 && plane.width > stage.width * .7 &&
+      Math.abs(plane.left + plane.width / 2 - stage.left - stage.width / 2) < 1 &&
+      Math.abs(plane.top + plane.height / 2 - stage.top - stage.height / 2) < 1;
+  }));
+  await browser.saveScreenshot('/tmp/tbs-player-fullscreen.png');
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
+  await browser.$('[aria-label="Aumentar fonte da legenda"]').click();
+  assert.equal(await browser.$('.clip-caption-settings output').getText(), '110%');
+  await browser.$('button=Restaurar 100%').click();
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
   const caption = await browser.$('.clip-preview-caption');
   const oldTop = await caption.getCSSProperty('top');
   const location = await caption.getLocation();
@@ -103,8 +205,16 @@ try {
   ] }]);
   await browser.releaseActions();
   assert.notEqual((await caption.getCSSProperty('top')).value, oldTop.value);
+  await browser.$('[aria-label="Sair da tela cheia"]').click();
+  await browser.waitUntil(() => browser.execute(() => !document.fullscreenElement));
+  await browser.waitUntil(() => browser.execute(() => {
+    const stage = document.querySelector('.clip-stage').getBoundingClientRect();
+    const plane = document.querySelector('.clip-caption-plane').getBoundingClientRect();
+    return plane.width <= stage.width + 1 && plane.height <= stage.height + 1;
+  }));
+  await browser.saveScreenshot('/tmp/tbs-player-controls.png');
   await clickEditorButton('Marcar início aqui');
-  assert.equal(await browser.$('.clip-mark input').getValue(), '00:00.750');
+  assert.equal(await browser.$('.clip-mark:first-of-type input').getValue(), '00:00.750');
   await browser.execute(() => {
     const video = document.querySelector('.clip-studio video');
     video.currentTime = 2.25;
@@ -123,6 +233,9 @@ try {
       selects[index].dispatchEvent(new Event('change', { bubbles: true }));
     }
   });
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
+  await browser.$('[aria-label="Aumentar fonte da legenda"]').click();
+  await browser.$('button[aria-label="Tamanho da legenda"]').click();
   await clickEditorButton('Prévia do corte');
   await browser.waitUntil(() => browser.execute(() => {
     const frame = document.querySelector('.clip-preview-frame');
@@ -131,6 +244,11 @@ try {
       frame.querySelector('video').clientHeight < frame.clientHeight / 2;
   }));
   await browser.waitUntil(() => browser.execute(() => document.querySelector('.clip-preview-background')?.naturalWidth === 720));
+  assert.ok(await browser.execute(() => {
+    const frame = document.querySelector('.clip-preview-frame');
+    const font = Number.parseFloat(getComputedStyle(frame.querySelector('.clip-preview-caption')).fontSize);
+    return Math.abs(font - 26 * 1.1 * frame.clientWidth / 720) < .02;
+  }), 'A prévia usa o tamanho de fonte escolhido no player');
   assert.ok(await browser.execute(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 720;
@@ -155,7 +273,7 @@ try {
   await clickEditorButton('Voltar à gravação');
   await browser.waitUntil(() => browser.execute(() => {
     const video = document.querySelector('.clip-studio video');
-    return video.controls && video.paused && !video.seeking && Math.abs(video.currentTime - 2.25) < .08;
+    return !video.controls && video.paused && !video.seeking && Math.abs(video.currentTime - 2.25) < .08;
   }));
   await browser.execute(() => {
     window.testPlayer = document.querySelector('.clip-studio video');
@@ -207,7 +325,7 @@ try {
   execFileSync('python3', ['tests/fixtures/choose_clip_folder.py', 'Áudio de teste'], { env, stdio: 'inherit' });
   await browser.waitUntil(() => browser.execute(() => {
     const player = document.querySelector('.clip-studio video');
-    return player?.readyState >= 2 && player.textTracks[0]?.cues?.[0]?.text === 'Somente áudio.';
+    return !!document.querySelector('.clip-player-controls') && player?.readyState >= 2 && player.textTracks[0]?.cues?.[0]?.text === 'Somente áudio.';
   }));
   assert.equal(await browser.$('button=Exportar MP4 com legenda').isExisting(), false);
   console.log('Tauri Fedora: legendas sincronizadas, prévia 9:16, progresso da renderização e MP4 exportado.');

@@ -1,0 +1,74 @@
+[
+  {
+    "file": "library.aar",
+    "kind": "aar",
+    "url": "https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/library/0.18.1/library-0.18.1.aar",
+    "sha256": "579b5fb480892b1abc2b218c2089699d52759cc8d7ba256bf876453f0365faef"
+  },
+  {
+    "file": "ffmpeg.aar",
+    "kind": "aar",
+    "url": "https://repo.maven.apache.org/maven2/io/github/junkfood02/youtubedl-android/ffmpeg/0.18.1/ffmpeg-0.18.1.aar",
+    "sha256": "0a87ffa6cf912b0fe76c1a99b9107f543ee2f247935fae2c71f0822eb7bc5f49"
+  },
+  {
+    "file": "yt_dlp-2026.8.19-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/69/b2/8cd1613f56eed7ceb64fbd4df3f1c01246bfb098e6f398228bafda22b80b/yt_dlp-2026.8.19-py3-none-any.whl",
+    "sha256": "1d57897e94c6665a0a6f9bc54b34e584284e32c034ffab3a7df25d8f7b24eedf"
+  },
+  {
+    "file": "yt_dlp_ejs-0.8.0-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/e3/bd/520769863744b669440a924271a6159ddd82ad5ae26b4ac4d4b69e9f8d44/yt_dlp_ejs-0.8.0-py3-none-any.whl",
+    "sha256": "79300e5fca7f937a1eeede11f0456862c1b41107ce1d726871e0207424f4bdb4"
+  },
+  {
+    "file": "certifi-2026.7.22-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl",
+    "sha256": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775"
+  },
+  {
+    "file": "requests-2.34.2-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+    "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+  },
+  {
+    "file": "urllib3-2.7.0-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/7f/3e/5db95bcf282c52709639744ca2a8b149baccf648e39c8cc87553df9eae0c/urllib3-2.7.0-py3-none-any.whl",
+    "sha256": "9fb4c81ebbb1ce9531cce37674bbc6f1360472bc18ca9a553ede278ef7276897"
+  },
+  {
+    "file": "charset_normalizer-3.5.0-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/22/c7/754d09943a616937df61e4ba367c409ded2a987e872972098d51a6fcf73b/charset_normalizer-3.5.0-py3-none-any.whl",
+    "sha256": "993dfcbe75a85a3784abb5084f2c41b915767c90546fcc92803cffa28611baea"
+  },
+  {
+    "file": "idna-3.18-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/1e/5e/d4e9f1a599fb8e573b7b87160658329fbf28d19eac2718f51fc3def3aa5a/idna-3.18-py3-none-any.whl",
+    "sha256": "7f952cbe720b688055e3f87de14f5c3e5fdaa8bc3928985c4077ca689de849a2"
+  },
+  {
+    "file": "mutagen-1.48.1-py3-none-any.whl",
+    "kind": "wheel",
+    "url": "https://files.pythonhosted.org/packages/47/d8/a29e4e3991765e7ce4ed1f7e4074fe1ba9da03e0048639734de60f9cadb9/mutagen-1.48.1-py3-none-any.whl",
+    "sha256": "4f077fe87d3fc7fba259aa63d8c026b18382ca6a42ef37c61e16f1b1b5b82fe7"
+  },
+  {
+    "file": "pillow-11.0.0-0-cp312-cp312-android_24_arm64_v8a.whl",
+    "kind": "wheel",
+    "url": "https://chaquo.com/pypi-13.1/pillow/pillow-11.0.0-0-cp312-cp312-android_24_arm64_v8a.whl",
+    "sha256": "5695b83b7e46b68b099c82368196a5a891655f6f56908ccc6c57fb6ea2520416"
+  },
+  {
+    "file": "chaquopy_libjpeg-1.5.3-1-py3-none-android_21_arm64_v8a.whl",
+    "kind": "native",
+    "url": "https://chaquo.com/pypi-13.1/chaquopy-libjpeg/chaquopy_libjpeg-1.5.3-1-py3-none-android_21_arm64_v8a.whl",
+    "sha256": "5555be57a2633fb5a3c0c810e89c8b705c471e3dabd95aa596fc7fdd48322728"
+  }
+]

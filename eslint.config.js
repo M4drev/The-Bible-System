@@ -9,7 +9,7 @@ const restrict = (patterns) => ['error', {
 }];
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'coverage/**', 'src-tauri/target/**', 'src-tauri/gen/**'] },
+  { ignores: ['dist/**', 'coverage/**', 'src-tauri/target/**', 'src-tauri/gen/**', 'tests/mobile-player/dist/**', 'tests/mobile-player/src-tauri/target/**', 'tests/mobile-player/src-tauri/gen/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

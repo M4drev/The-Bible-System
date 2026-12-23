@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { formatPlayerTime, parsePlayerTime } from '../application/playerTime';
 import type { Caption, ClipOutro, ClipProgress, LocalMaterial, LocalMaterials } from '../application/LocalMaterials';
 import { MAX_ANCHOR } from '../application/LocalMaterials';
+import { PlayerControls } from './PlayerControls';
 import './ClipStudio.css';
 
-export function ClipStudio({ service }: { service: LocalMaterials }) {
+export function ClipStudio({ service, allowClips = true }: { service: LocalMaterials; allowClips?: boolean }) {
   const [material, setMaterial] = useState<LocalMaterial | null>(null);
   const [opening, setOpening] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [openingStatus, setOpeningStatus] = useState('Escolha a pasta do material…');
   const current = useRef<LocalMaterial | null>(null), mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; if (current.current) void service.close(current.current.id); };
   }, [service]);
   async function open() {
-    setOpening(true); setError('');
+    setOpening(true); setError(''); setOpeningStatus('Escolha a pasta do material…');
     try {
-      const next = await service.open();
+      const next = await service.open(message => { if (mounted.current) setOpeningStatus(message); });
       if (!next) return;
       if (!mounted.current) { await service.close(next.id); return; }
       const prior = current.current;
@@ -28,17 +30,23 @@ export function ClipStudio({ service }: { service: LocalMaterials }) {
   }
   return <section className="clip-studio">
     <header><h1>Materiais</h1><button type="button" className="primary" disabled={busy || opening} onClick={() => void open()}>{opening ? 'Abrindo…' : 'Abrir pasta…'}</button></header>
+    {opening && <p role="status">{openingStatus} {service.cancelOpen && <button type="button" onClick={() => void service.cancelOpen?.().catch(e => setError(String(e)))}>Cancelar abertura</button>}</p>}
     {error && <p role="alert">{error}</p>}
-    {material ? <Editor key={material.id} material={material} service={service} onBusy={setBusy} /> :
+    {material ? <Editor key={material.id} material={material} service={service} onBusy={setBusy} allowClips={allowClips} /> :
       <p>Abra a pasta que contém o vídeo, o áudio e a legenda VTT. Os arquivos podem estar em subpastas.</p>}
   </section>;
 }
 
-function Editor({ material, service, onBusy }: { material: LocalMaterial; service: LocalMaterials; onBusy(value: boolean): void }) {
+function Editor({ material, service, onBusy, allowClips }: { material: LocalMaterial; service: LocalMaterials; onBusy(value: boolean): void; allowClips: boolean }) {
   const player = useRef<HTMLVideoElement>(null), sidecar = useRef<HTMLAudioElement>(null);
+  const mediaShell = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [captionsVisible, setCaptionsVisible] = useState(true);
+  const [captionScale, setCaptionScale] = useState(100);
+  const [volume, setVolume] = useState(1), [muted, setMuted] = useState(false);
   const [audioOnly, setAudioOnly] = useState(!material.video);
   const [position, setPosition] = useState({ x: 50, y: material.layout ? Math.max(5, 100 - 2000 / material.layout.video_height) : 85 });
-  const [clock, setClock] = useState({ time: 0, duration: material.duration / 1000, volume: 1 });
+  const [clock, setClock] = useState({ time: 0, duration: material.duration / 1000, aspect: material.layout ? material.layout.video_width / material.layout.video_height : 16 / 9 });
   const [track, setTrack] = useState(0);
   const [loaded, setLoaded] = useState<{ track: number; cues: Caption[] } | null>(null);
   const [trackError, setTrackError] = useState(''), [result, setResult] = useState(''), [error, setError] = useState('');
@@ -46,7 +54,7 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<ClipProgress | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  const [editing, setEditing] = useState(true);
+  const [editing, setEditing] = useState(allowClips);
   const [transition, setTransition] = useState('random');
   const [phrase, setPhrase] = useState('random');
   const [selection, setSelection] = useState<ClipOutro>(() => randomOutro());
@@ -61,10 +69,24 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
   const [preparingPreview, setPreparingPreview] = useState(false);
   const [preview, setPreview] = useState<{ start: number; end: number; background: string; outro: string; selection: ClipOutro } | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [forwardPulse, setForwardPulse] = useState(0);
   const beforePreview = useRef<{ time: number; playing: boolean } | null>(null);
   const previewCaption = useRef<HTMLSpanElement>(null);
+  const dragOffset = useRef({ x: 0, y: 0 });
   const previewPlaybackButton = useRef<HTMLButtonElement>(null);
   const textTrack = useRef<TextTrack | null>(null);
+  useEffect(() => {
+    for (const media of [player.current, sidecar.current]) {
+      if (!media) continue;
+      if (media.muted !== muted) media.muted = muted;
+      if (Math.abs(media.volume - volume) > .001) media.volume = volume;
+    }
+  }, [volume, muted]);
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === mediaShell.current);
+    document.addEventListener('fullscreenchange', update);
+    return () => { document.removeEventListener('fullscreenchange', update); };
+  }, []);
   useEffect(() => {
     if (!material.tracks.length) return;
     let active = true;
@@ -77,7 +99,7 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
     if (!player.current || loaded?.track !== track) return;
     const target = textTrack.current ?? player.current.addTextTrack('captions', 'Legenda do material');
     textTrack.current = target;
-    target.mode = 'showing';
+    target.mode = 'hidden';
     for (const [left, right, text] of loaded.cues) {
       const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
       target.addCue(new VTTCue(left / 1000, right / 1000, escaped));
@@ -97,7 +119,7 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
     updateCaption();
     return () => {
       target.removeEventListener('cuechange', updateCaption);
-      target.mode = 'showing';
+      target.mode = 'hidden';
     };
   }, [loaded, track, preview]);
   useEffect(() => {
@@ -144,7 +166,7 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
   const ready = valid && loaded?.track === track && !trackError;
   async function render() {
     onBusy(true); setBusy(true); setError(''); setResult(''); setProgress(null);
-    try { setResult(await service.render(material.id, track, left, right, anchor, resolvedOutro, position, setProgress)); }
+    try { setResult(await service.render(material.id, track, left, right, anchor, resolvedOutro, position, captionScale, setProgress)); }
     catch (e) { setError(String(e)); }
     finally { setBusy(false); setCancelling(false); onBusy(false); }
   }
@@ -208,32 +230,69 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
     const media = player.current, audio = sidecar.current;
     if (!media || !audio) return;
     if (Math.abs(audio.currentTime - media.currentTime) > .15) audio.currentTime = media.currentTime;
-    audio.volume = media.volume; audio.muted = media.muted; audio.playbackRate = media.playbackRate;
+    audio.volume = volume; audio.muted = muted; audio.playbackRate = media.playbackRate;
     if (play) void audio.play().catch(() => setError('Não foi possível reproduzir o áudio separado.'));
   }
   function updateClock() {
     const media = player.current;
-    if (media) setClock({ time: media.currentTime, duration: Number.isFinite(media.duration) ? media.duration : 0, volume: media.volume });
+    if (!media) return;
+    setClock({ time: media.currentTime, duration: Number.isFinite(media.duration) ? media.duration : material.duration / 1000,
+      aspect: media.videoWidth && media.videoHeight ? media.videoWidth / media.videoHeight : 16 / 9 });
+    if (!endingRef.current) setPlaying(!media.paused && !media.ended);
   }
+  function togglePlayback() {
+    const media = player.current;
+    if (!media) return;
+    if (preview) togglePreviewPlayback();
+    else if (media.paused) playVideo(media);
+    else media.pause();
+  }
+  function seekTo(seconds: number) {
+    const media = player.current;
+    if (!media) return;
+    if (endingRef.current) { endingRef.current = false; setEnding(false); setPlaying(false); }
+    const duration = Number.isFinite(media.duration) ? media.duration : clock.duration;
+    if (!duration) return;
+    media.currentTime = Math.max(preview?.start ?? 0, Math.min((preview?.end ?? duration) - .001, seconds));
+    syncAudio();
+    updateClock();
+  }
+  function skipBy(seconds: number) {
+    const media = player.current;
+    if (!media) return;
+    seekTo(media.currentTime + seconds);
+    if (seconds > 0) setForwardPulse(current => current + 1);
+  }
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === mediaShell.current) await document.exitFullscreen();
+      else await mediaShell.current?.requestFullscreen();
+    } catch { setError('Não foi possível abrir o player em tela cheia.'); }
+  }
+  const stageStyle: CSSProperties & { '--picture-aspect': number; '--caption-scale': number } = {
+    '--picture-aspect': clock.aspect,
+    '--caption-scale': captionScale / 100,
+    aspectRatio: preview ? undefined : audioOnly ? '16 / 7' : clock.aspect,
+  };
+  const pictureStyle = preview && material.layout ? {
+    width: `${material.layout.video_width / 7.2}%`, height: `${material.layout.video_height / 12.8}%`,
+  } : undefined;
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target;
-    if (target instanceof HTMLElement && target.closest('input, textarea, select, button, [contenteditable="true"]')) return;
+    if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return;
     const media = player.current;
     if (!media || event.altKey || event.ctrlKey || event.metaKey) return;
     if (![' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    if (event.key === ' ' && target instanceof HTMLElement && target.closest('button')) return;
     event.preventDefault();
     if (event.key === ' ') {
       if (event.repeat) return;
-      if (preview) togglePreviewPlayback();
-      else if (media.paused) playVideo(media);
-      else media.pause();
+      togglePlayback();
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      media.volume = Math.max(0, Math.min(1, media.volume + (event.key === 'ArrowUp' ? .05 : -.05)));
-      media.muted = false;
+      setVolume(current => Math.max(0, Math.min(1, current + (event.key === 'ArrowUp' ? .05 : -.05))));
+      setMuted(false);
     } else {
-      if (endingRef.current) { endingRef.current = false; setEnding(false); setPlaying(false); }
-      const lower = preview?.start ?? 0, upper = preview?.end ?? clock.duration;
-      media.currentTime = Math.max(lower, Math.min(upper - .001, media.currentTime + (event.key === 'ArrowRight' ? 5 : -5)));
+      skipBy(event.key === 'ArrowRight' ? 5 : -5);
     }
   }
   function dragCaption(event: PointerEvent<HTMLDivElement>) {
@@ -243,12 +302,12 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
     const caption = event.currentTarget.getBoundingClientRect();
     const halfWidth = Math.min(45, caption.width / plane.width * 50);
     const height = Math.min(90, caption.height / plane.height * 100);
-    setPosition({ x: Math.max(halfWidth, Math.min(100 - halfWidth, (event.clientX - plane.left) / plane.width * 100)),
-      y: Math.max(height, Math.min(98, (event.clientY - plane.top) / plane.height * 100)) });
+    setPosition({ x: Math.max(halfWidth, Math.min(100 - halfWidth, (event.clientX - dragOffset.current.x - plane.left) / plane.width * 100)),
+      y: Math.max(height, Math.min(98, (event.clientY - dragOffset.current.y - plane.top) / plane.height * 100)) });
   }
   return <>
     <div className="clip-title"><h2>{material.name}</h2>
-      {material.video && <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? 'Recolher edição' : 'Editar corte'}</button>}
+      {allowClips && material.video && <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? 'Recolher edição' : 'Editar corte'}</button>}
     </div>
     {busy && <div className="clip-render-progress">
       <label>Renderizando o corte <progress max={100} value={progress?.percent} /></label>
@@ -259,56 +318,55 @@ function Editor({ material, service, onBusy }: { material: LocalMaterial; servic
         </button>
       </div>
     </div>}
-    <div className={'clip-desk' + (editing && material.video ? ' editing' : '') + (preview ? ' previewing' : '')}><div className="clip-screen" tabIndex={0} role="group" aria-label="Player de mídia" onKeyDownCapture={keyboard}>
-    <div className={preview ? 'clip-preview-frame' + (ending ? ' ending ' + preview.selection.transition : '') : 'clip-player-frame' + (audioOnly ? ' audio-only' : '')}>
+    <div className={'clip-desk' + (editing && material.video ? ' editing' : '') + (preview ? ' previewing' : '')}><div className="clip-screen">
+    <div className="clip-media-shell" ref={mediaShell} tabIndex={0} role="group" aria-label="Player de mídia" onKeyDownCapture={keyboard}
+      onPointerDownCapture={event => {
+        if (event.target instanceof HTMLElement && !event.target.closest('button, input, select, textarea')) mediaShell.current?.focus({ preventScroll: true });
+      }}>
+    <div style={stageStyle} className={preview ? 'clip-stage clip-preview-frame' + (ending ? ' ending ' + preview.selection.transition : '') : 'clip-stage clip-player-frame' + (audioOnly ? ' audio-only' : '')}>
     {preview && <img className="clip-preview-background" src={preview.background} alt="" />}
-    <video ref={player} controls={!preview && !audioOnly} autoPlay playsInline preload="metadata" src={material.video ?? material.audio ?? undefined}
-      style={preview && material.layout ? {
-        inlineSize: `${material.layout.video_width / 7.2}%`,
-        blockSize: `${material.layout.video_height / 12.8}%`,
-      } : undefined}
-      onPlaying={() => { syncAudio(true); setPlaying(true); }} onSeeked={() => syncAudio()} onTimeUpdate={() => { syncAudio(); updateClock(); }} onLoadedMetadata={updateClock}
+    <video ref={player} onClick={togglePlayback} onDoubleClick={() => void toggleFullscreen()} controls={false} disablePictureInPicture autoPlay playsInline preload="metadata" src={material.video ?? material.audio ?? undefined}
+      style={pictureStyle}
+      onPlay={() => { if (!endingRef.current) setPlaying(true); }} onEnded={() => { if (!endingRef.current) setPlaying(false); }}
+      onPlaying={() => { const media = player.current; if (media) { if (media.muted !== muted) media.muted = muted; media.volume = volume; } syncAudio(true); setPlaying(true); }} onSeeked={() => syncAudio()} onTimeUpdate={() => { syncAudio(); updateClock(); }} onLoadedMetadata={updateClock} onDurationChange={updateClock}
       onPause={() => { sidecar.current?.pause(); if (!endingRef.current) setPlaying(false); }} onWaiting={() => sidecar.current?.pause()}
-      onVolumeChange={() => { syncAudio(); updateClock(); }} onRateChange={() => syncAudio()}
+      onRateChange={() => syncAudio()}
       onError={() => setError('O player não conseguiu reproduzir este formato. Confira os codecs de mídia instalados.')} />
-    <div className="clip-caption-plane" style={preview && material.layout ? {
-      inlineSize: `${material.layout.video_width / 7.2}%`, blockSize: `${material.layout.video_height / 12.8}%`,
-    } : undefined}>
-      <div className="clip-preview-caption" title="Arraste para posicionar a legenda"
-        onPointerDown={event => { if (!busy && !ending) { event.currentTarget.setPointerCapture(event.pointerId); event.preventDefault(); } }}
+    <div className="clip-caption-plane" style={pictureStyle}>
+      <div className="clip-preview-caption" hidden={!captionsVisible} title="Arraste para posicionar a legenda"
+        onPointerDown={event => {
+          if (busy || ending) return;
+          const box = event.currentTarget.getBoundingClientRect();
+          dragOffset.current = { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.bottom };
+          event.currentTarget.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        }}
         onPointerMove={dragCaption} onPointerUp={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
-        style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize: preview && material.layout ? `${material.layout.caption_size / 7.2}cqw` : undefined }}>
+        style={{ left: `${position.x}%`, top: `${position.y}%`, fontSize: preview && material.layout ? `${material.layout.caption_size * captionScale / 720}cqw` : undefined }}>
         <span ref={previewCaption} />
       </div>
     </div>
     {preview && ending && <OutroPreview image={preview.outro} transition={preview.selection.transition}
       playing={playing} onDone={() => setPlaying(false)} />}
     </div>
+    <PlayerControls playing={playing} time={clock.time} duration={clock.duration} minTime={preview?.start ?? 0} maxTime={preview?.end ?? clock.duration} volume={volume} muted={muted}
+      audioOnly={audioOnly} canShowVideo={!!material.video && !preview} captions={captionsVisible} tracks={material.tracks}
+      track={track} fullscreen={fullscreen} lockTrack={busy || preparingPreview || !!preview}
+      captionScale={captionScale} lockCaptionScale={busy || preparingPreview} onCaptionScale={setCaptionScale}
+      forwardPulse={forwardPulse} onPlay={togglePlayback} onSeek={seekTo} onSkip={skipBy} onVolume={value => { setVolume(value); setMuted(false); }}
+      onMute={() => { if (volume === 0) { setVolume(.5); setMuted(false); } else setMuted(!muted); }}
+      onAudioOnly={() => setAudioOnly(!audioOnly)} onCaptions={() => setCaptionsVisible(!captionsVisible)}
+      onTrack={value => { setTrack(value); setTrackError(''); }} onFullscreen={() => void toggleFullscreen()} />
+    </div>
     {preview && <div className="clip-preview-actions">
       <button ref={previewPlaybackButton} type="button" onClick={togglePreviewPlayback}>{playing ? 'Pausar prévia' : 'Reproduzir prévia'}</button>
       <button type="button" onClick={closePreview}>Voltar à gravação</button>
     </div>}
-    {!preview && <>
-      {material.video && <label>Reprodução<select value={audioOnly ? 'audio' : 'video'} onChange={event => setAudioOnly(event.target.value === 'audio')}>
-        <option value="video">Vídeo com legenda</option><option value="audio">Só áudio com legenda</option>
-      </select></label>}
-      {audioOnly && <div className="clip-audio-controls">
-        <button type="button" onClick={() => { const media = player.current; if (media) { if (media.paused) playVideo(media); else media.pause(); } }}>{playing ? 'Pausar' : 'Reproduzir'}</button>
-        <label>Posição<input type="range" min={0} max={clock.duration || 1} step={.1} value={clock.time}
-          onChange={event => { if (player.current) player.current.currentTime = Number(event.target.value); }} /></label>
-        <output>{formatPlayerTime(clock.time * 1000)} / {formatPlayerTime(clock.duration * 1000)}</output>
-        <label>Volume<input type="range" min={0} max={1} step={.05} value={clock.volume}
-          onChange={event => { if (player.current) { player.current.volume = Number(event.target.value); player.current.muted = false; } }} /></label>
-      </div>}
-      <small>Espaço pausa ou reproduz · ← → 5 s · ↑ ↓ volume · arraste a legenda para posicionar</small>
-    </>}
     {material.video && material.audio && !material.embedded_audio && <audio ref={sidecar} src={material.audio} preload="auto" />}
-    {material.tracks.length > 0 ? <label>Legenda<select disabled={busy || preparingPreview || !!preview} value={track} onChange={e => { setTrack(Number(e.target.value)); setTrackError(''); }}>
-      {material.tracks.map((name, i) => <option key={name} value={i}>{name}</option>)}</select></label> :
-      <p>Para exportar com legendas, inclua a faixa VTT na pasta e abra o material novamente.</p>}
+    {material.tracks.length === 0 && <p>Inclua uma faixa VTT na pasta para acompanhar e exportar legendas.</p>}
     {trackError && <p role="alert">{trackError}</p>}
     </div>
-    {material.video && <aside className="clip-editor" hidden={!editing} aria-label="Edição do corte"><fieldset disabled={busy || preparingPreview}><legend>Corte vertical</legend>
+    {allowClips && material.video && <aside className="clip-editor" hidden={!editing} aria-label="Edição do corte"><fieldset disabled={busy || preparingPreview}><legend>Corte vertical</legend>
       <p>MP4 · 720 × 1280 · imagem inteira centralizada</p>
       {([{ label: 'Início', value: start, set: setStart }, { label: 'Fim', value: end, set: setEnd }]).map(field =>
         <div className="clip-mark" key={field.label}><label>{field.label} (min:seg)<input disabled={!!preview} placeholder="00:00.000" type="text" value={field.value} onChange={e => field.set(e.target.value)} /></label>

@@ -10,12 +10,17 @@ use std::{
     },
 };
 use tauri::{ipc::Channel, Manager, State};
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Default)]
 pub struct Sessions {
     next: AtomicU64,
     inputs: Mutex<HashMap<u64, ChildStdin>>,
+    #[cfg(target_os = "android")]
+    destinations: Mutex<HashMap<u64, std::path::PathBuf>>,
+    #[cfg(target_os = "android")]
+    jobs: Mutex<HashMap<u64, crate::android::ActiveJob>>,
 }
 
 fn send(input: &mut ChildStdin, request: &Value) -> Result<(), String> {
@@ -25,6 +30,12 @@ fn send(input: &mut ChildStdin, request: &Value) -> Result<(), String> {
         .map_err(|_| "A sessão de extração foi encerrada. Feche e reabra a aba.".to_owned())
 }
 
+#[cfg(target_os = "android")]
+pub fn python_command(app: &tauri::AppHandle) -> Result<Command, String> {
+    crate::android::python_command(app)
+}
+
+#[cfg(not(target_os = "android"))]
 pub fn python_command(app: &tauri::AppHandle) -> Result<Command, String> {
     let root = app
         .path()
@@ -49,12 +60,20 @@ pub fn python_command(app: &tauri::AppHandle) -> Result<Command, String> {
 }
 
 #[tauri::command]
-pub fn extraction_open(
+pub async fn extraction_open(app: tauri::AppHandle, events: Channel<Value>) -> Result<u64, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        open_session(app.clone(), app.state::<Sessions>(), events)
+    })
+    .await
+    .map_err(|_| "Não foi possível iniciar o extrator.")?
+}
+
+fn open_session(
     app: tauri::AppHandle,
     state: State<'_, Sessions>,
     events: Channel<Value>,
 ) -> Result<u64, String> {
-    if cfg!(target_os = "android") || cfg!(target_os = "ios") {
+    if cfg!(target_os = "ios") {
         return Err("A extração está disponível no aplicativo de computador.".into());
     }
     let mut child = python_command(&app)?
@@ -81,6 +100,28 @@ pub fn extraction_open(
         for line in BufReader::new(output).lines() {
             let Ok(line) = line else { break };
             if let Ok(value) = serde_json::from_str::<Value>(&line) {
+                #[cfg(target_os = "android")]
+                let value = {
+                    let event = value.get("event").and_then(Value::as_str).unwrap_or("");
+                    if ["complete", "cancelled", "error", "prepared"].contains(&event) {
+                        let state = app.state::<Sessions>();
+                        let destination = state
+                            .destinations
+                            .lock()
+                            .ok()
+                            .and_then(|d| d.get(&id).cloned());
+                        if let Some(path) = destination.filter(|_| event != "prepared") {
+                            let _ = events.send(json!({"event": "status", "value": "Salvando os arquivos na pasta selecionada…"}));
+                            if let Err(error) = crate::android::publish(&app, &path) {
+                                let _ = events.send(json!({"event": "error", "value": format!("Os arquivos ficaram salvos no aplicativo, mas a cópia para a pasta escolhida falhou: {error}. Renove o acesso à pasta e tente novamente.")}));
+                                state.jobs.lock().ok().map(|mut j| j.remove(&id));
+                                continue;
+                            }
+                        }
+                        state.jobs.lock().ok().map(|mut j| j.remove(&id));
+                    }
+                    value
+                };
                 if events.send(value).is_err() {
                     // EOF no canal de entrada solicita cancelamento e encerra FFmpeg.
                     if let Ok(mut inputs) = app.state::<Sessions>().inputs.lock() {
@@ -91,6 +132,16 @@ pub fn extraction_open(
             }
         }
         let status = child.wait();
+        #[cfg(target_os = "android")]
+        {
+            let state = app.state::<Sessions>();
+            if let Ok(mut jobs) = state.jobs.lock() {
+                jobs.remove(&id);
+            }
+            if let Ok(mut destinations) = state.destinations.lock() {
+                destinations.remove(&id);
+            };
+        }
         if let Ok(mut inputs) = app.state::<Sessions>().inputs.lock() {
             inputs.remove(&id);
         }
@@ -103,7 +154,20 @@ pub fn extraction_open(
 }
 
 #[tauri::command]
-pub fn extraction_request(
+pub async fn extraction_request(
+    app: tauri::AppHandle,
+    id: u64,
+    request: Value,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        request_session(app.clone(), app.state::<Sessions>(), id, request)
+    })
+    .await
+    .map_err(|_| "Não foi possível comunicar com o extrator.")?
+}
+
+fn request_session(
+    #[allow(unused_variables)] app: tauri::AppHandle,
     state: State<'_, Sessions>,
     id: u64,
     request: Value,
@@ -116,6 +180,45 @@ pub fn extraction_request(
         || request.to_string().len() > 200_000
     {
         return Err("Solicitação de extração inválida.".into());
+    }
+    #[cfg(target_os = "android")]
+    if action == "prepare" {
+        let destination = request
+            .get("destination")
+            .and_then(Value::as_str)
+            .ok_or("Escolha o destino.")?;
+        crate::android::label(&app, std::path::Path::new(destination))?;
+        state
+            .destinations
+            .lock()
+            .map_err(|_| "Controle de pastas indisponível.")?
+            .insert(id, destination.into());
+    }
+    #[cfg(target_os = "android")]
+    if ["prepare", "download"].contains(&action) {
+        let mut jobs = state
+            .jobs
+            .lock()
+            .map_err(|_| "Controle de operações indisponível.")?;
+        if !jobs.contains_key(&id) {
+            jobs.insert(id, crate::android::ActiveJob::start(&app)?);
+        }
+    }
+    #[cfg(target_os = "android")]
+    if ["download", "cancel"].contains(&action) {
+        let destination = state
+            .destinations
+            .lock()
+            .map_err(|_| "Controle de pastas indisponível.")?
+            .get(&id)
+            .cloned();
+        if let Some(path) = destination {
+            if action == "download" {
+                crate::android::prepare_publish(&app, &path)?;
+            } else {
+                crate::android::cancel_publish(&app, &path)?;
+            }
+        }
     }
     let mut inputs = state
         .inputs
@@ -148,6 +251,14 @@ pub fn close_all(app: &tauri::AppHandle) {
 
 #[tauri::command]
 pub async fn extraction_pick_folder(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    #[cfg(target_os = "android")]
+    return tauri::async_runtime::spawn_blocking(move || {
+        crate::android::pick_folder(&app, false, None)
+            .map(|p| p.map(|p| p.to_string_lossy().into_owned()))
+    })
+    .await
+    .map_err(|_| "Não foi possível escolher o destino.")?;
+    #[cfg(desktop)]
     tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
@@ -162,4 +273,22 @@ pub async fn extraction_pick_folder(app: tauri::AppHandle) -> Result<Option<Stri
     })
     .await
     .map_err(|_| "Não foi possível abrir a seleção de pasta.".to_owned())?
+}
+
+#[tauri::command]
+pub async fn extraction_folder_label(
+    app: tauri::AppHandle,
+    path: String,
+) -> Result<String, String> {
+    #[cfg(target_os = "android")]
+    return tauri::async_runtime::spawn_blocking(move || {
+        crate::android::label(&app, std::path::Path::new(&path))
+    })
+    .await
+    .map_err(|_| "Não foi possível consultar a pasta.")?;
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Ok(path)
+    }
 }

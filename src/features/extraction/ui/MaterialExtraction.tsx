@@ -7,6 +7,7 @@ function message(error: unknown): string { return error instanceof Error ? error
 
 export function MaterialExtraction({ extractor }: { extractor: MaterialExtractor }) {
   const id = useId();
+  const [destinationName, setDestinationName] = useState('');
   const session = useRef<ExtractionSession | null>(null);
   const [phase, setPhase] = useState<Phase>('connecting');
   const [links, setLinks] = useState(''), [destination, setDestination] = useState('');
@@ -42,6 +43,16 @@ export function MaterialExtraction({ extractor }: { extractor: MaterialExtractor
     return () => { disposed = true; session.current = null; void opened.then(value => value.close()).catch(() => {}); };
   // A sessão pertence à aba; mudar os campos não deve reiniciá-la.
   }, [extractor]);
+  useEffect(() => {
+    if (!extractor.folderSelectionOnly || !extractor.describeFolder || !destination) return;
+    let disposed = false;
+    void extractor.describeFolder(destination).then(name => {
+      if (!disposed) setDestinationName(name);
+    }).catch(() => {
+      if (!disposed) { setDestination(''); setDestinationName(''); }
+    });
+    return () => { disposed = true; };
+  }, [destination, extractor]);
   const locked = phase !== 'idle';
   const busy = ['working', 'downloading', 'playlist', 'prepared', 'cancelling'].includes(phase);
   async function request(value: ExtractionRequest, next: Phase) {
@@ -67,7 +78,8 @@ export function MaterialExtraction({ extractor }: { extractor: MaterialExtractor
           <label>Vídeo<select value={video} onChange={e => setVideo(e.target.value)}>{videoOptions.map(v => <option key={v}>{v}</option>)}</select></label></div>
         <p className="extraction-note">O vídeo inclui áudio e ocupa espaço adicional. Aumentar o bitrate do MP3 não recupera qualidade da fonte.</p>
         <p className="extraction-note">Legendas VTT em Português (Brasil) incluídas quando disponíveis, com faixas publicadas e automáticas em pastas separadas.</p>
-        <div className="extraction-field"><label htmlFor={id + 'destination'}>Pasta de destino</label><div className="extraction-path"><input id={id + 'destination'} required value={destination} onChange={e => setDestination(e.target.value)} /><button type="button" onClick={() => void pickFolder()}>Escolher pasta…</button></div></div>
+        <div className="extraction-field"><label htmlFor={id + 'destination'}>Pasta de destino</label><div className="extraction-path"><input id={id + 'destination'} required readOnly={extractor.folderSelectionOnly} value={extractor.folderSelectionOnly ? destinationName : destination} placeholder={extractor.folderSelectionOnly ? 'Escolha uma pasta no celular' : undefined} onChange={e => setDestination(e.target.value)} /><button type="button" onClick={() => void pickFolder()}>Escolher pasta…</button></div></div>
+        {extractor.folderSelectionOnly && <p className="extraction-note">Escolha ou crie uma subpasta em Downloads ou Documentos. O aplicativo mantém uma cópia local para reprodução e processamento offline; reserve espaço para as duas cópias.</p>}
         <button className="primary" type="submit">Consultar links e formatos</button>
       </fieldset>
     </form>

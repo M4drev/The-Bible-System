@@ -1,0 +1,3 @@
+.mobile-player-test { height: 100%; container: study-panel / inline-size; padding-top: env(safe-area-inset-top); }
+.test-notice { margin: 0; padding: .6rem 1rem; font-size: .75rem; color: var(--color-text-secondary); }
+.mobile-player-test .clip-studio { height: calc(100% - 3rem); }

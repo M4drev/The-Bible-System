@@ -11,6 +11,8 @@ export type ExtractionRequest =
   | { action: 'download' | 'cancel' };
 export interface ExtractionSession { request(value: ExtractionRequest): Promise<void>; close(): Promise<void> }
 export interface MaterialExtractor {
+  readonly folderSelectionOnly?: boolean;
+  describeFolder?(path: string): Promise<string>;
   open(receive: (event: ExtractionEvent) => void): Promise<ExtractionSession>;
   pickFolder(): Promise<string | null>;
 }

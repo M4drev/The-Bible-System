@@ -17,6 +17,12 @@ function event(x: unknown): x is ExtractionEvent {
   }
 }
 export const tauriMaterialExtractor: MaterialExtractor = {
+  folderSelectionOnly: /Android/i.test(navigator.userAgent),
+  async describeFolder(path) {
+    const result: unknown = await invoke('extraction_folder_label', { path });
+    if (typeof result !== 'string') throw new Error('Nome de pasta inválido.');
+    return result;
+  },
   async open(receive) {
     if (!isTauri()) throw new Error('Abra o aplicativo Tauri para extrair materiais.');
     const events = new Channel<unknown>();

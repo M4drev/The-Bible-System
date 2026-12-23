@@ -39,11 +39,12 @@ export interface LocalMaterial {
 }
 export type Caption = [startMs: number, endMs: number, text: string];
 export interface LocalMaterials {
-  open(): Promise<LocalMaterial | null>;
+  open(onProgress?: (message: string) => void): Promise<LocalMaterial | null>;
+  cancelOpen?(): Promise<void>;
   captions(id: number, track: number): Promise<Caption[]>;
   frame(id: number, anchor: string): Promise<string>;
   outro(outro: ClipOutro): Promise<string>;
-  render(id: number, track: number, start: number, end: number, anchor: string, outro: ClipOutro, captionPosition: CaptionPosition,
+  render(id: number, track: number, start: number, end: number, anchor: string, outro: ClipOutro, captionPosition: CaptionPosition, captionScale: number,
     onProgress: (progress: ClipProgress) => void): Promise<string>;
   cancel(id: number): Promise<void>;
   showExports(id: number): Promise<void>;

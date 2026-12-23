@@ -179,9 +179,11 @@ def run_encoder(cmd, work, cancelled, notify, duration):
             process.stdout.close()
 
 
-def render(root, video, audio, track, start, end, cancelled, notify=lambda percent, remaining: None, anchor="", outro=None, caption_position=None):
+def render(root, video, audio, track, start, end, cancelled, notify=lambda percent, remaining: None, anchor="", outro=None, caption_position=None, caption_scale=100):
     from .clip_design import HEIGHT, WIDTH, clip_frame
 
+    if type(caption_scale) is not int or not 50 <= caption_scale <= 200:
+        raise ValueError("O tamanho da legenda deve ficar entre 50% e 200%.")
     if outro is not None:
         from .clip_outro import validate
         validate(outro)
@@ -202,13 +204,13 @@ def render(root, video, audio, track, start, end, cancelled, notify=lambda perce
     with tempfile.TemporaryDirectory(dir=destination) as tmp:
         work = Path(tmp)
         clip_frame(root, anchor).save(work / "frame.png")
-        foreground = f"[0:v:0]fps=30,scale={layout['video_width']}:{layout['video_height']}:reset_sar=1[video]"
+        foreground = f"[0:v:0]fps=30,scale={layout['video_width']}:{layout['video_height']},setsar=1[video]"
         compose = "[{background}:v:0][video]overlay=(W-w)/2:(H-h)/2:shortest=1"
         if subtitles:
             (work / "captions.vtt").write_text(subtitles, encoding="utf-8")
             margin = layout["caption_margin"]
             # Com Noto Sans, a unidade ASS corresponde à altura da linha, usada também na prévia.
-            font_size = layout["caption_size"] * 1.5
+            font_size = layout["caption_size"] * 1.5 * caption_scale / 100
             style = (f"PlayResX={WIDTH},PlayResY={HEIGHT},FontName=Noto Sans,"
                      f"FontSize={font_size:g},MarginL={margin},MarginR={margin},"
                      f"MarginV={layout['caption_bottom']},Alignment=2,WrapStyle=1,"
@@ -317,7 +319,7 @@ def main():
         sheet.save(image, format="PNG")
         result = "data:image/png;base64," + b64encode(image.getvalue()).decode("ascii")
     elif action == "render":
-        root, video, audio, track, start, end, anchor, outro, caption_position = args
+        root, video, audio, track, start, end, anchor, outro, caption_position, caption_scale = args
         cancelled = threading.Event()
         def watch():
             # Fechar o pipe ao cancelar, fechar a aba ou sair encerra a renderização.
@@ -328,7 +330,7 @@ def main():
             print(json.dumps({"event": "progress", "percent": percent, "remainingSeconds": remaining}), flush=True)
 
         result = render(Path(root), Path(video), Path(audio) if audio else None,
-                        Path(track), int(start), int(end), cancelled, notify, anchor, json.loads(outro), json.loads(caption_position))
+                        Path(track), int(start), int(end), cancelled, notify, anchor, json.loads(outro), json.loads(caption_position), int(caption_scale))
         result = {"event": "result", "path": result}
     else:
         raise ValueError("Operação desconhecida.")

@@ -149,6 +149,26 @@ class ClipTests(unittest.TestCase):
         self.assertGreater(min(rows), 510)
         self.assertLess(max(rows), 600)
 
+    def test_caption_font_scale_changes_the_text_in_the_export(self):
+        source = self.root / 'font-size.mkv'
+        subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=320x180:d=1',
+                        '-c:v', 'ffv1', str(source)], check=True)
+        self.vtt.write_text('WEBVTT\n\n00:00.000 --> 00:01.000\nPraticar\n', encoding='utf-8')
+        heights = {}
+        for scale in (50, 100, 150):
+            output = render(self.root, source, None, self.vtt, 0, 900, threading.Event(),
+                            caption_position={'x': 50, 'y': 50}, caption_scale=scale)
+            frame = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', '0.5', '-i', output,
+                        '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', '-'])
+            rows = [y for y in range(470, 810) if max(frame[y * 720 + 80:y * 720 + 640]) > 200]
+            self.assertTrue(rows)
+            heights[scale] = max(rows) - min(rows) + 1
+        self.assertLess(heights[50], heights[100] * .7)
+        self.assertGreater(heights[150], heights[100] * 1.35)
+        for invalid in (0, 49, 201, True, 100.5, '100', float('nan')):
+            with self.subTest(scale=invalid), self.assertRaisesRegex(ValueError, 'tamanho da legenda'):
+                render(self.root, source, None, self.vtt, 0, 900, threading.Event(), caption_scale=invalid)
+
     def test_james_reference_stays_close_to_the_quote(self):
         from material_extraction.clip_outro import card, validate
         image = card({'transition': 'wipe', 'phrase': 0, 'verse': 0})

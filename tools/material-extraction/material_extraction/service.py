@@ -170,7 +170,8 @@ def check_tools(options: Options) -> None:
         raise ValueError('Instale as dependências: python3 -m pip install -r requirements.txt')
     if options.video != "Não baixar vídeo" and importlib.util.find_spec("PIL") is None:
         raise ValueError("Instale o Pillow para baixar a miniatura: python3 -m pip install -r requirements.txt")
-    needed = ["deno"]
+    import os
+    needed = ["qjs" if os.environ.get("TBS_ANDROID_RUNTIME") else "deno"]
     if options.audio.startswith("MP3") or options.video != "Não baixar vídeo" or options.subtitles:
         needed += ["ffmpeg", "ffprobe"]
     missing = [name for name in needed if shutil.which(name) is None]
