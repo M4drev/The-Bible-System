@@ -1,6 +1,6 @@
 # Requisitos — The Bible System
 
-**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
 
 Atualizado em 13/11/2026. O escopo atual prioriza encontrar conteúdos dos materiais
 e consultar suas fontes a partir de passagens, palavras e professores.
@@ -25,7 +25,7 @@ essa cobertura será avaliada na T13, após o fluxo de consulta dos materiais.
 Ver [acervo atual](acervo-inicial.md), [relações e importação](relacoes-e-importacao.md),
 [categorização dos materiais](categorizacao-materiais.md),
 [referências](referencias-e-versificacao.md), [arquitetura](pesquisas/pesquisa-arquitetura.md) e
-[DESIGN.md](../DESIGN.md).
+[DESIGN.md](../../DESIGN.md).
 
 ## 2. Decisões confirmadas
 

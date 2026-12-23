@@ -1,5 +1,7 @@
 # T08 — Processamento de uma transcrição
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Atualização de 13/11/2026: Assuntos foi removido da skill e do aplicativo, e o
 conteúdo de `tests/pastor-daniel-arquivos` foi apagado a pedido do usuário.
 As execuções, contagens e referências ao piloto abaixo são registros históricos.
@@ -12,9 +14,9 @@ essa pregação, sem obtenção de novos materiais ou implementação da T09.
 
 ## Entrega e contrato
 
-A [skill categorize-transcript](../skills/categorize-transcript/SKILL.md) é a fonte
-versionada das instruções de processamento. O [contrato v2](../skills/categorize-transcript/references/output-v2.md)
-e o [JSON Schema](../skills/categorize-transcript/references/output-v2.schema.json)
+A [skill categorize-transcript](../../skills/categorize-transcript/SKILL.md) é a fonte
+versionada das instruções de processamento. O [contrato v2](../../skills/categorize-transcript/references/output-v2.md)
+e o [JSON Schema](../../skills/categorize-transcript/references/output-v2.schema.json)
 definem o arquivo que será consumido na T09. A skill está no repositório para revisão
 e invocação por caminho; não foi instalada globalmente nem alterou diretórios de
 configuração do Codex. Metadados de descoberta estão em `agents/openai.yaml`.
@@ -162,7 +164,7 @@ reexecutados `npm run check`, `npm run build` ou testes do aplicativo nesta revi
 
 ## Verificações e limites
 
-Os 17 testes em [tests/categorization](../tests/categorization/test_validation.py) usam
+Os 17 testes em [tests/categorization](../../tests/categorization/test_validation.py) usam
 dados sintéticos autorais e cobrem integridade, referências alternativas, repetições,
 relatos sem alvo, referências inexistentes, seleção inválida, cobertura incompleta,
 ciclos, cópia indevida de fala, feedback indevido e arquivos adulterados. A preparação

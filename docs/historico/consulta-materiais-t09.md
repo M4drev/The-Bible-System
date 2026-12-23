@@ -1,5 +1,7 @@
 # T09 — Consulta local dos materiais
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Atualização de 13/11/2026: Assuntos foi removido da skill e do aplicativo, e o
 conteúdo de `tests/pastor-daniel-arquivos` foi apagado a pedido do usuário.
 As execuções, contagens e referências ao piloto abaixo são registros históricos.
@@ -104,8 +106,8 @@ aprovação pessoal tampouco transforma uma candidata em citação confirmada.
 
 ## Revisão rastreável do piloto
 
-[revise_pilot.py](../tools/transcript-categorization/revise_pilot.py) aplica somente
-as [correções auditadas](../tools/transcript-categorization/pilot-corrections.json),
+[revise_pilot.py](../../tools/transcript-categorization/revise_pilot.py) aplica somente
+as [correções auditadas](../../tools/transcript-categorization/pilot-corrections.json),
 vinculadas ao SHA-256 do JSON da T08. Outro arquivo é recusado, sem aplicar correções
 por coincidência de ordinais. O diretório de destino deve ser novo.
 
@@ -149,7 +151,7 @@ python3 tools/transcript-categorization/validate.py \
 
 ## Integração e comportamento
 
-A [migração 0004](../src-tauri/migrations/0004_material_consultation.sql) acrescenta
+A [migração 0004](../../src-tauri/migrations/0004_material_consultation.sql) acrescenta
 materiais/revisões, cues, contextos, marcações, ocorrências, alvos, professores,
 temas, vínculos e mídias ao mesmo SQLite do leitor. Preferências e BLIVRE são
 preservadas. O feedback pessoal fica em tabela separada dos dados do pacote.
@@ -202,7 +204,7 @@ dessa observação está abaixo. A faixa preparada identifica idioma e natureza,
 separando publicada, automática e origem desconhecida.
 
 O WebKitGTK recusou o protocolo `asset://` com erro de mídia 4. Foi adotado um
-[adaptador local](../src-tauri/src/media_stream.rs) que abre sob demanda um endpoint
+[adaptador local](../../src-tauri/src/media_stream.rs) que abre sob demanda um endpoint
 HTTP em `127.0.0.1`, porta aleatória e token aleatório por sessão, expondo apenas
 o arquivo escolhido e previamente conferido por hash. Não aceita caminhos pela
 URL, limita sessões/requisições e suporta GET/HEAD e um intervalo de bytes.
@@ -226,11 +228,11 @@ e solicitou a operação de intuitividade descrita no
 [registro de UX](operacao-intuitividade-t09.md). Essa é uma observação manual
 do piloto; não é reconhecimento automático de fala nem certificação de cada cue.
 
-O [auxiliar de correlação](../tools/transcript-categorization/check_media_alignment.py)
+O [auxiliar de correlação](../../tools/transcript-categorization/check_media_alignment.py)
 compara as faixas de áudio das duas mídias em janelas de 30 s, a 8 kHz mono, com
 faixa de deslocamento de ±2 s. Processamento sequencial, memória limitada à janela,
 cancelável por Ctrl+C; depende de ffmpeg/ffprobe e NumPy 2.4.6, já disponível neste
-ambiente. A [dependência opcional](../tools/transcript-categorization/requirements-alignment.txt)
+ambiente. A [dependência opcional](../../tools/transcript-categorization/requirements-alignment.txt)
 não integra o aplicativo nem a preparação estrutural da T08.
 
 Resultado local: `tests/pastor-daniel-arquivos/t09-media-correlation.json`.
@@ -281,7 +283,7 @@ e build foram conferidos. Os testes gráficos finais e seus limites estão no re
 de UX; resultados anteriores não substituem sua execução.
 
 O WebDriver não redimensiona a janela neste ambiente. A regressão estreita utiliza
-o mesmo código compilado com a [configuração de 380 px](../tests/tauri-narrow.conf.json),
+o mesmo código compilado com a [configuração de 380 px](../../tests/tauri-narrow.conf.json),
 sem emular o viewport em um navegador. Ao final, o executável usual é recompilado
 com a configuração normal.
 

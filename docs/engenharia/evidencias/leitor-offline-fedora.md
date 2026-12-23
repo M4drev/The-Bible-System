@@ -1,8 +1,10 @@
 # Leitor offline no Fedora 44 — E02/T03
 
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](acervo-inicial.md) e o [plano vigente](plano-implementacao.md).
+> [acervo atual](../../historico/acervo-inicial.md) e o [plano vigente](../../plano.md).
 
 A primeira abertura instala BLIVRE e BPM no SQLite local. O usuário escolhe o
 cânon e a passagem. O leitor recupera o último capítulo carregado com sucesso e
@@ -15,25 +17,25 @@ declarada e identificação da fonte ficam disponíveis na leitura.
   fixados no código. A instalação valida inventário, hashes, UTF-8, tipos, cobertura,
   ordem, rótulos, notas e chaves estrangeiras. A leitura do JSONL é incremental.
   A transação inclui o índice FTS5 e preserva a biblioteca anterior em caso de falha.
-  [Instalador](../src-tauri/src/package.rs) · [Contrato](pacote-biblico-inicial.md)
+  [Instalador](../../../src-tauri/src/package.rs) · [Contrato](../../historico/pacote-biblico-inicial.md)
 - O SQLite 3.54.1 é compilado com o aplicativo. A migração inicial usa
   `PRAGMA user_version`. O banco `library.sqlite3` fica no diretório local de
   dados da aplicação. As preferências ocupam uma tabela própria e guardam
   snapshot, cânon, livro, capítulo e tamanho da fonte.
-  [Migração](../src-tauri/migrations/0001_reader.sql)
+  [Migração](../../../src-tauri/migrations/0001_reader.sql)
 - O leitor consulta um capítulo ou uma página de busca por vez. A busca usa termos
   inteiros do tokenizer `unicode61` do FTS5, com caixa e diacríticos normalizados.
   Os termos devem ocorrer no mesmo versículo, em qualquer ordem. Títulos e notas
   ficam fora do índice. Cada página traz até 20 resultados em ordem de leitura.
-  [Consultas](../src-tauri/src/reader.rs)
+  [Consultas](../../../src-tauri/src/reader.rs)
 - Os perfis preservam os códigos de origem. Na BPM, a troca de cânon em Ester ou Daniel
   pede nova seleção quando o texto de origem muda. BLIVRE e BPM têm versificações
   próprias e nenhum mapeamento publicado. Na troca de edição, o leitor mantém a
   passagem de origem visível enquanto o usuário escolhe a passagem na nova edição.
-  [Resolução de passagens](../src/features/bible/application/resolvePassage.ts)
+  [Resolução de passagens](../../../src/features/bible/application/resolvePassage.ts)
 - O painel de materiais mostra a passagem atual e o estado vazio da biblioteca
   local. Backup, NVA, ingestão geral, APK e distribuição ficam nas
-  [etapas próprias](plano-implementacao.md).
+  [etapas próprias](../../plano.md).
 
 ## Reprodução no Fedora
 
@@ -64,7 +66,7 @@ O WebdriverIO abriu o executável Tauri de depuração com frontend empacotado.
 O Bubblewrap isolou o driver, o aplicativo e seus subprocessos em um namespace
 com apenas a interface de loopback e sem rota externa. A automação usou esse
 loopback e um diretório temporário próprio para os dados do aplicativo.
-[Suíte Fedora](../tests/reader-fedora.mjs)
+[Suíte Fedora](../../../tests/reader-fedora.mjs)
 
 ## Cenários verificados
 

@@ -1,5 +1,7 @@
 # Acervo bíblico atual
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Atualizado em 11/11/2026. O aplicativo distribui somente **Bíblia Livre — BLIVRE**,
 edição Textus Receptus identificada como 2018 no eBible (`porbr2018`), com 66 livros.
 Seu estado editorial é publicado; isso não equivale a uma auditoria integral da tradução.
@@ -10,14 +12,14 @@ Idioma, revisão e versão exata serão confirmados nessa tarefa, sem compra ou 
 ## Fonte, condições e pacote ativo
 
 - [Fonte eBible](https://ebible.org/porbr2018/) e [créditos da edição](https://ebible.org/porbr2018/copyright.htm).
-- Original [USFX](../content/sources/porbr2018_usfx.zip), 1.542.519 bytes,
+- Original [USFX](../../content/sources/porbr2018_usfx.zip), 1.542.519 bytes,
   SHA-256 `cf13631e6f9f1378d2298d300862d38dfa5bce02deef1eeb1c5006c1c5084597`.
-- [Manifesto](../content/packages/blivre/manifest.json): 66 livros, 1.189 capítulos,
+- [Manifesto](../../content/packages/blivre/manifest.json): 66 livros, 1.189 capítulos,
   31.102 unidades de verso e 1.456 notas. Créditos e aviso de origem disponíveis offline.
 - O snapshot declara **CC BY 4.0**; preservar a atribuição a Diego Santos, Mario Sérgio
   e Marco Teles, edição Textus Receptus de fevereiro de 2018. A licença do código não
   concede direitos sobre outros conteúdos.
-- Preparação reproduzível em [prepare_initial_bibles.py](../tools/prepare_initial_bibles.py),
+- Preparação reproduzível em [prepare_initial_bibles.py](../../tools/prepare_initial_bibles.py),
   com o original fixado e sem rede. A receita atual gera somente BLIVRE.
 
 ## Cânones e cobertura
@@ -27,7 +29,7 @@ católico em BLIVRE não cria os livros ausentes: Tobit, Judite, Sabedoria, Ecle
 Baruc e 1/2 Macabeus ficam indisponíveis. Não misturar traduções para preencher lacunas.
 Uma edição consolidada com essa cobertura é uma decisão da T13.
 
-Os perfis são [mapeamentos de livros](../content/packages/blivre/canon-profiles.json),
+Os perfis são [mapeamentos de livros](../../content/packages/blivre/canon-profiles.json),
 sem equivalência implícita entre versificações. A identidade inclui snapshot, sistema
 de versificação e referência. Não fixar 66 como limite do código.
 
@@ -37,8 +39,8 @@ Esta seção preserva as evidências históricas da preparação; não é o cat�
 
 | Fonte histórica | Situação atual |
 | --- | --- |
-| BPM (`porbrbsl`) | Retirada do aplicativo por ser rascunho em revisão. O [pacote arquivado](../content/archive/bpm/manifest.json) e o [original USFX](../content/sources/porbrbsl_usfx.zip) permanecem para rastreabilidade e teste da remoção em bancos existentes; não entram no executável distribuído. |
-| NVA | Continua adiada, sem pacote no app. Os originais e [revisões/hashes](../content/sources/nva-snapshots.json) foram preservados. |
+| BPM (`porbrbsl`) | Retirada do aplicativo por ser rascunho em revisão. O [pacote arquivado](../../content/archive/bpm/manifest.json) e o [original USFX](../../content/sources/porbrbsl_usfx.zip) permanecem para rastreabilidade e teste da remoção em bancos existentes; não entram no executável distribuído. |
+| NVA | Continua adiada, sem pacote no app. Os originais e [revisões/hashes](../../content/sources/nva-snapshots.json) foram preservados. |
 
 A BPM arquivada declara domínio público, cobre 81 entradas, 1.402 capítulos,
 38.058 unidades de verso e 2.315 notas; 29 unidades contêm só nota. SHA-256 do original:

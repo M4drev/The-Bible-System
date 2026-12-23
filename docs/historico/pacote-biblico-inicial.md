@@ -1,8 +1,10 @@
 # Pacote bíblico inicial — contrato v1 da T02
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](acervo-inicial.md) e o [plano vigente](plano-implementacao.md).
+> [acervo atual](acervo-inicial.md) e o [plano vigente](../plano.md).
 > A receita atual prepara apenas BLIVRE; o pacote arquivado não é regenerado por ela.
 
 Versão documental 1, 10/11/2026. Complementa [referências](referencias-e-versificacao.md)
@@ -35,7 +37,7 @@ recursos, sem ZIP ou SQL/scripts fornecidos pelo conteúdo. T10 trata entrada ar
 
 Hashes verificam integridade relativa ao manifesto, não autoria. A T03 deve vincular
 os recursos esperados ao build/distribuição; um manifesto arbitrário não vira confiável
-só por conter hashes. O [registro da T03](leitor-offline-fedora.md) descreve o build e os testes.
+só por conter hashes. O [registro da T03](../engenharia/evidencias/leitor-offline-fedora.md) descreve o build e os testes.
 Preferências ficam separadas logicamente do acervo substituível;
 biblioteca no diretório de dados da aplicação, sem escrever ao lado do executável.
 
@@ -96,8 +98,8 @@ substituir dados; não apagar snapshots referenciados sem política explícita.
 
 Dados sintéticos terão namespace `fixture:` e texto explicitamente artificial, sem
 atribuição a uma tradução. Amostras reais precisam de fonte e condições de uso.
-Fixtures de conversão em [tests/preparation](../tests/preparation) e receita em
-[tools/prepare_initial_bibles.py](../tools/prepare_initial_bibles.py). Os testes de
+Fixtures de conversão em [tests/preparation](../../tests/preparation) e receita em
+[tools/prepare_initial_bibles.py](../../tools/prepare_initial_bibles.py). Os testes de
 instalação, mapeamento, FTS e retomada são da T03. Consultar o [registro dos snapshots](acervo-inicial.md).
 
 ```sh

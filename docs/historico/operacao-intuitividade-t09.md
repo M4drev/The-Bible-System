@@ -1,5 +1,7 @@
 # Área de estudo — operação de intuitividade da T09
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Atualização de 13/11/2026: Assuntos foi removido da skill e do aplicativo, e o
 conteúdo de `tests/pastor-daniel-arquivos` foi apagado a pedido do usuário.
 As execuções, contagens e referências ao piloto abaixo são registros históricos.
@@ -7,7 +9,7 @@ O contrato ativo é v2; ver [simplificação e verificações](simplificacao-ass
 
 Em 13/11/2026, após testar o piloto e confirmar que o texto acompanha o áudio,
 o usuário solicitou substituir a navegação empilhada por um espaço organizável.
-Autorizou aplicar o novo [DESIGN.md](../DESIGN.md), preservar as funcionalidades
+Autorizou aplicar o novo [DESIGN.md](../../DESIGN.md), preservar as funcionalidades
 e escolher a composição sem novas perguntas. A entrega pertence à T09; não inicia
 importação geral, novas edições ou novas etapas do plano.
 
@@ -62,7 +64,7 @@ claro usa papel `#f4f4f2`, com azul `#1348dc` nas ações. Os nomes de fonte do 
 usam alternativas locais disponíveis, sem download ou CDN. Elementos promocionais
 do documento não foram inseridos no fluxo de estudo.
 
-O domínio de [workspace](../src/features/workspace/domain/workspace.ts) contém
+O domínio de [workspace](../../src/features/workspace/domain/workspace.ts) contém
 as operações de abas/divisões e validação. A UI calcula retângulos a partir da
 árvore e mantém os conteúdos como irmãos com identidade estável. Assim o movimento
 não remonta o player. A persistência passa por uma porta e adaptador local;

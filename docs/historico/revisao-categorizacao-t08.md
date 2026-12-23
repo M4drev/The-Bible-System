@@ -1,5 +1,7 @@
 # Revisão do piloto de categorização — T08
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Conferência em 13/11/2026 do arquivo local
 `tests/pastor-daniel-arquivos/categorization.t08.json`, fornecido pelo usuário após
 execução do Codex em outro terminal com contexto zerado. O arquivo não foi alterado.
@@ -9,7 +11,7 @@ SHA-256: `35bd1789bde7aa72c2026fce05dc629d68b342938eef0dbcce43ca3fe62c2a3d`.
 A T08 permanece aberta; este resultado não libera automaticamente a T09.
 Os critérios vêm de [categorização dos materiais](categorizacao-materiais.md),
 [contrato de relações](relacoes-e-importacao.md) e
-[skill](../skills/categorize-transcript/SKILL.md).
+[skill](../../skills/categorize-transcript/SKILL.md).
 
 A análise do arquivo posterior, gerado com a skill atualizada e outro hash, está
 na [revisão r2](revisao-categorizacao-t08-r2.md). Os achados abaixo descrevem

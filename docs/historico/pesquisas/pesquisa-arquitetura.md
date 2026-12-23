@@ -1,5 +1,7 @@
 # Stack consolidada e pesquisa de arquitetura
 
+> Registro histórico. O [escopo vigente](../../escopo.md) orienta o trabalho atual.
+
 Data: 10/11/2026. **Stack consolidada: Tauri 2 + React + TypeScript + Vite + SQLite.**
 O usuário pediu consolidar no início e testar conforme as implementações, primeiro
 no Fedora 44 durante os incrementos; a validação mobile no Galaxy A20 fica por último. Não há prova técnica prévia condicionando a escolha.
@@ -293,7 +295,7 @@ para depois. Recorte e critérios em [primeiro leitor](../primeiro-leitor.md); c
 proposto em [pacote inicial](../pacote-biblico-inicial.md). A composição e os tons da
 [proposta visual](../design/leitor-proposta.png) foram aprovados pelo usuário. Os [snapshots, perfis e limites](../acervo-inicial.md#snapshots-e-conferência-t02) foram
 conferidos e o usuário adiou a NVA. A instalação nativa de BLIVRE e BPM no
-primeiro leitor está registrada na [entrega da T03](../leitor-offline-fedora.md).
+primeiro leitor está registrada na [entrega da T03](../../engenharia/evidencias/leitor-offline-fedora.md).
 
 `AGENTS.md` é a convenção reconhecida pelo Codex para orientações do projeto; o arquivo
 criado aqui mantém as regras; o checklist único fica no [plano de implementação](../plano-implementacao.md).

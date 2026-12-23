@@ -1,5 +1,7 @@
 # Pesquisa para a consulta de materiais — T09
 
+> Registro histórico. O [escopo vigente](../../escopo.md) orienta o trabalho atual.
+
 Consulta em 13/11/2026, após a stack consolidada e antes da integração dependente.
 Complementa a [pesquisa inicial](pesquisa-projetos-abertos.md). As conclusões de
 engenharia abaixo não significam execução ou benchmark dos projetos externos.

@@ -1,5 +1,7 @@
 # Relações explícitas e importação futura
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Contrato arquitetural de 10/11/2026, refinado em 12/11/2026 pelas decisões de
 [categorização e consulta dos materiais](categorizacao-materiais.md). Nenhum
 importador ou pipeline de IA está sendo implementado neste refinamento documental.

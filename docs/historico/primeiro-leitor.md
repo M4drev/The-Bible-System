@@ -1,8 +1,10 @@
 # Primeiro leitor offline — E02/T02
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 > Registro histórico da entrega T02/T03. Desde a revisão de 11/11/2026, o app usa
 > somente BLIVRE; o pacote BPM está arquivado e não é distribuído. Consulte o
-> [acervo atual](acervo-inicial.md) e o [plano vigente](plano-implementacao.md).
+> [acervo atual](acervo-inicial.md) e o [plano vigente](../plano.md).
 
 Data: 10/11/2026. O usuário solicitou executar o E02 e confirmou na conversa:
 
@@ -13,7 +15,7 @@ Data: 10/11/2026. O usuário solicitou executar o E02 e confirmou na conversa:
 
 A [proposta visual](design/leitor-proposta.png) é documentação; não demonstra um leitor
 implementado, acervo instalado ou validação no Fedora/A20. O [plano](plano-implementacao.md)
-permanece como checklist único. A implementação está documentada no [registro da T03](leitor-offline-fedora.md).
+permanece como checklist único. A implementação está documentada no [registro da T03](../engenharia/evidencias/leitor-offline-fedora.md).
 
 ## Recorte
 

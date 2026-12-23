@@ -1,5 +1,7 @@
 # Categorização e consulta dos materiais
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Atualização de 13/11/2026: a classificação de Assuntos foi retirada por solicitação
 do usuário. A skill e o contrato v2 preservam os demais critérios abaixo.
 
@@ -79,7 +81,7 @@ as transcrições. Reprodução e consulta posteriores continuam disponíveis ao
 Registrar método, processamento e versão da transcrição, sem declarar que a fala
 foi conferida no áudio. Modelo, prompt definitivo e schema final serão detalhados
 na T08. A obtenção é independente dessa análise; a T14 foi antecipada posteriormente
-por autorização do usuário e está descrita em [obtenção de materiais](obtencao-materiais.md).
+por autorização do usuário e está descrita em [obtenção de materiais](../engenharia/evidencias/obtencao-materiais.md).
 
 ## 4. Contexto completo e marcações internas
 

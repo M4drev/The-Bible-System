@@ -3,7 +3,7 @@
 Núcleo Python da feature **Baixar mídia** do The Bible System. A interface
 principal fica no aplicativo Tauri, que inicia o serviço automaticamente. Não faz
 categorização por IA nem importa os arquivos para consulta automaticamente.
-Ver [integração](../../docs/integracao-extracao-t14.md).
+Ver [integração](../../docs/guias/baixar-midia.md).
 
 ## Abrir no aplicativo
 
@@ -21,7 +21,7 @@ No Fedora deste desenvolvimento, Python, Tkinter, yt-dlp, FFmpeg/ffprobe e Deno
 já estão disponíveis. Execute:
 
 ```sh
-cd "/home/matheus/Documents/Projects/material-extraction"
+cd "/home/matheus/Documents/Projects/The Bible System/tools/material-extraction"
 python3 -m material_extraction
 ```
 

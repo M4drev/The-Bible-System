@@ -1,5 +1,7 @@
 # Pesquisa de projetos abertos — E02/T02
 
+> Registro histórico. O [escopo vigente](../../escopo.md) orienta o trabalho atual.
+
 Consulta em 10/11/2026, após a consolidação da stack. Foram lidos documentos oficiais,
 árvores de repositórios e os arquivos indicados abaixo. Nenhum desses aplicativos foi
 instalado ou executado; testes de terceiros e desempenho não foram reproduzidos.

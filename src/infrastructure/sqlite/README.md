@@ -10,9 +10,4 @@ nativa. O aplicativo guarda a biblioteca e as preferências no diretório local
 de dados da aplicação. O React recebe o catálogo do perfil e carrega um capítulo
 ou uma página de resultados por consulta.
 
-O [adaptador de materiais](TauriMaterialRepository.ts) implementa
-[MaterialRepository](../../features/materials/application/ports/MaterialRepository.ts).
-Valida respostas de catálogo, busca, contextos e timeline recebidas por IPC.
-O transporte de mídia e a persistência de conferência pessoal são operações
-nativas; os componentes recebem o contrato pela composição. Ver
-[registro da T09](../../../docs/consulta-materiais-t09.md).
+O [adaptador de materiais](TauriMaterialRepository.ts) pertence ao piloto de consulta anterior. A aba Materiais atual abre gravações pelo [adaptador de mídia](../media/TauriLocalMaterials.ts). [Registro da T09](../../../docs/historico/consulta-materiais-t09.md)

@@ -1,6 +1,6 @@
 # Extração de materiais integrada — T14
 
-**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
 
 Em 13/11/2026, o usuário solicitou integrar `tools/material-extraction` como feature
 do aplicativo e baixar somente transcrições em Português (Brasil), preservando a
@@ -161,7 +161,7 @@ GDK_BACKEND=x11 TBS_NARROW_BINARY=src-tauri/target/debug/the-bible-system-extrac
   node tests/reader-fedora.mjs
 ```
 
-O [plano](plano-implementacao.md) registra a entrega e seus limites. Seleção de arquivos
+O [plano](../../plano.md) registra a entrega e seus limites. Seleção de arquivos
 por caminho foi automatizada; a interação com o diálogo nativo fica para conferência
 manual. Windows, APK e Galaxy A20 não foram validados; os testes de 380 px continuam
 sendo desktop. Não houve execução de IA, commit ou push. O teste real da correção está registrado abaixo.
@@ -208,5 +208,5 @@ cargo tauri build --debug --no-bundle
 ```
 
 Em outro PC, use Node conforme `.nvmrc`, os pré-requisitos Tauri e as dependências
-Python no [guia do núcleo](../tools/material-extraction/README.md). O caminho de
+Python no [guia do núcleo](../../../tools/material-extraction/README.md). O caminho de
 Node em `/tmp` acima pertence somente a este ambiente.

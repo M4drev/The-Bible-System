@@ -1,5 +1,7 @@
 # Identificação de passagens e correspondência entre edições
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 ## Estado
 
 O leitor T03 consulta capítulos no SQLite pelo contrato `BibleRepository`.
@@ -7,7 +9,7 @@ A cobertura é conferida pelo código de livro da fonte, inclusive quando dois
 perfis usam o mesmo identificador de catálogo para textos distintos. O caso de
 uso aceita correspondências explícitas com evidência, incluindo 1:N e N:1. Os
 snapshots BLIVRE e BPM têm versificações próprias e nenhum mapeamento publicado.
-A implementação e as verificações estão no [registro da T03](leitor-offline-fedora.md).
+A implementação e as verificações estão no [registro da T03](../engenharia/evidencias/leitor-offline-fedora.md).
 
 ## Como sabemos o número de um versículo
 

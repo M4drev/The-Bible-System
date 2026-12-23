@@ -1,16 +1,18 @@
 # Simplificação de Assuntos — 13/11/2026
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 O usuário autorizou retirar somente a categorização de Assuntos da skill e da
 aplicação e apagar o conteúdo de `tests/pastor-daniel-arquivos`, para fornecer novos
 arquivos. As demais propostas discutidas na reflexão não foram implementadas.
 
 ## Alterações
 
-A [skill](../skills/categorize-transcript/SKILL.md) mantém leitura integral,
+A [skill](../../skills/categorize-transcript/SKILL.md) mantém leitura integral,
 contextos contínuos, marcações, citações explícitas/indiretas, candidatas,
 repetições, professores, proveniência e a auditoria final. A instrução de gerar
-Assuntos foi retirada. O [contrato v2](../skills/categorize-transcript/references/output-v2.md)
-e seu [schema](../skills/categorize-transcript/references/output-v2.schema.json)
+Assuntos foi retirada. O [contrato v2](../../skills/categorize-transcript/references/output-v2.md)
+e seu [schema](../../skills/categorize-transcript/references/output-v2.schema.json)
 removem `themes` e `theme_links`; novas saídas com esses campos são recusadas.
 Os arquivos v1 anteriores continuam disponíveis no histórico do Git.
 
@@ -24,7 +26,7 @@ por coincidência de nome/ordinal a um material novo.
 
 O aplicativo remove filtro, hub, aba, modelos de dados e consultas de Assuntos.
 Busca textual em VTT, títulos, resumos e professores continua disponível. A migração
-[0005](../src-tauri/migrations/0005_remove_material_topics.sql) remove tabelas temáticas
+[0005](../../src-tauri/migrations/0005_remove_material_topics.sql) remove tabelas temáticas
 e reconstrói o índice de metadados conservando título, professor e resumo, para que
 aliases antigos não continuem produzindo resultados. O schema SQLite passa a 5.
 A migração preserva Bíblias, materiais, cues, contextos, marcações, ocorrências,
@@ -69,11 +71,11 @@ permaneceram iguais. Essa limpeza local não faz parte do pacote de código.
   a ausência do filtro/hub/aba de Assuntos e preservou busca textual, professores,
   citações, feedback, áudio/vídeo, seek, comparação, abas, redimensionamento e reabertura.
 
-A [fixture da consulta](../tests/fixtures/create_material_pilot.py) produz VTT autoral,
+A [fixture da consulta](../../tests/fixtures/create_material_pilot.py) produz VTT autoral,
 125 cues, citações repetidas e um relato, com MP3 de tom contínuo e vídeo AV1/Opus de
 cor sólida. Serve aos testes de reprodução, seek e navegação; não é uma pregação
 nem certifica correspondência de palavras com áudio. Os arquivos ficam em diretório
-temporário e não recompõem a pasta apagada. A [automação da área de estudo](../tests/workspace-fedora.mjs)
+temporário e não recompõem a pasta apagada. A [automação da área de estudo](../../tests/workspace-fedora.mjs)
 usa essa fixture quando `TBS_MATERIAL_PILOT` não é informado.
 
 Os testes gráficos usam o executável Tauri no Fedora 44, com SQLite temporário e

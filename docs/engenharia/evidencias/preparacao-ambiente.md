@@ -1,5 +1,7 @@
 # Preparação do ambiente
 
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
+
 Data: 10/11/2026. Incremento autorizado: instalar dependências, gerar lockfiles e
 verificar o esqueleto existente, sem iniciar funcionalidades ou baixar acervos.
 
@@ -92,7 +94,7 @@ permanecem fora desta verificação. O design documentado não foi aplicado à i
 O plano foi simplificado para consulta de materiais. A base executável mantém
 somente BLIVRE e o schema 3 retira edições em rascunho de instalações anteriores.
 A migração preserva preferências e sinaliza passagem removida, sem remapeá-la.
-Os resultados desta revisão estão em [decisões de escopo](decisoes-de-escopo.md);
+Os resultados desta revisão estão em [decisões de escopo](../../historico/decisoes-de-escopo.md);
 os resultados anteriores deste arquivo são registros históricos.
 
 O Node padrão do terminal era 24.18.0. Para as verificações finais, foi preparado
@@ -113,8 +115,8 @@ O transporte de mídia exige `tiny_http = 0.12.0`, `http-range = 0.1.6` e
 `getrandom = 0.4.3`, fixados no manifesto Rust e lockfile. A obtenção inicial
 precisou de rede; a reprodução usa somente o loopback local. O experimento
 `asset://` falhou no WebKitGTK e foi substituído; ver o
-[registro da T09](consulta-materiais-t09.md) e a
-[pesquisa de integração](pesquisas/pesquisa-consulta-materiais.md).
+[registro da T09](../../historico/consulta-materiais-t09.md) e a
+[pesquisa de integração](../../historico/pesquisas/pesquisa-consulta-materiais.md).
 
 ffmpeg/ffprobe e NumPy 2.4.6 já estavam disponíveis e foram usados para a
 conferência separada de mídias. Nenhum modelo de reconhecimento de fala foi
@@ -130,7 +132,7 @@ as mídias nos arquivos conferidos. O transporte admite até oito sessões de
 mídia para os painéis, mantendo os limites de requisições por sessão.
 O build de teste estreito usa `tests/tauri-narrow.conf.json` e é copiado para
 `/tmp/tbs-t09-narrow`; o executável padrão é recompilado com a janela normal.
-Resultados, comandos e limites em [operação de intuitividade](operacao-intuitividade-t09.md).
+Resultados, comandos e limites em [operação de intuitividade](../../historico/operacao-intuitividade-t09.md).
 
 
 ## Remoção de Assuntos — 13/11/2026
@@ -138,4 +140,44 @@ Resultados, comandos e limites em [operação de intuitividade](operacao-intuiti
 Nenhuma dependência nova foi instalada. O contrato de categorização e consulta
 passa a v2; o schema SQLite a 5. A automação agora pode criar dados autorais em
 `/tmp`, com os codecs ffmpeg já disponíveis, sem depender do piloto apagado.
-Ver [simplificação e verificações](simplificacao-assuntos.md).
+Ver [simplificação e verificações](../../historico/simplificacao-assuntos.md).
+
+## Conexão USB com o Samsung M32
+
+Em 01/12/2026, o usuário solicitou antecipar o teste no **M32 de Nathalie** e ativou as opções do desenvolvedor e a depuração USB. O ADB confirmou o estado `device`, com autorização de depuração aceita no aparelho. A leitura de metadados confirmou:
+
+| Campo | Resultado |
+| --- | --- |
+| Modelo | Samsung SM-M325FV |
+| Nome do dispositivo | M32 de Nathalie |
+| Android | 13, API 33 |
+| Arquiteturas | arm64-v8a, armeabi-v7a, armeabi |
+| Android System WebView | com.google.android.webview 157.0.8103.50 |
+| Resolução física | 1080 × 2400 |
+
+O ADB não estava no PATH. As [Android Platform-Tools oficiais](https://developer.android.com/tools/releases/platform-tools) foram baixadas de `https://dl.google.com/android/repository/platform-tools-latest-linux.zip` para `/tmp/tbs-android/` e extraídas nessa pasta. A versão executada é ADB 1.0.41, Platform-Tools 37.0.3-16887417. Não houve instalação global.
+
+Foi gerada uma chave de teste em `/tmp/tbs-android/user/adbkey`, e o servidor foi iniciado na porta local **5038**, com conexão automática por mDNS desativada. Para conferir novamente enquanto essa preparação temporária existir:
+
+```bash
+ANDROID_USER_HOME=/tmp/tbs-android/user \
+ADB_VENDOR_KEYS=/tmp/tbs-android/user/adbkey \
+ADB_MDNS_AUTO_CONNECT=0 \
+/tmp/tbs-android/platform-tools/adb -P 5038 devices -l
+```
+
+As leituras no aparelho se limitaram a modelo, nome, Android/API, arquiteturas, pacote WebView e resolução. O volume MTP não foi usado para abrir arquivos pessoais. O acesso USB e os sockets do ADB exigiram execução fora do sandbox da sessão; `lsusb` dentro dele falhou ao inicializar libusb.
+
+Na primeira conferência, foi verificada somente a conexão de desenvolvimento. Em seguida, o usuário escolheu um APK separado para testar o player com mídia demonstrativa, em vez de antecipar a adaptação completa dos materiais. Os resultados no M32 são adicionais e não substituem a futura validação no Galaxy A20. [Etapa móvel T05](../../plano.md).
+
+## Preparação do APK demonstrativo do player
+
+Para o recorte escolhido, foram preparados JDK Eclipse Temurin `21.0.13.1+2`, SDK Platforms `37.0` e `36`, Build-Tools `37.0.0` e `36.0.0`, Platform-Tools `37.0.3` e NDK `29.0.14206865`. O alvo `aarch64-linux-android` foi adicionado ao Rust 1.99.1 existente. As Command-line Tools `15859902` tiveram o SHA-256 conferido contra a página do Google; o JDK teve o SHA-256 conferido contra os metadados oficiais da Adoptium. Os dados públicos de origem do JDK estão em `src-tauri/target/android-tools/jdk-source.json`.
+
+As ferramentas e o cache Gradle ficam em `src-tauri/target/android-tools/`, já ignorado pelo Git, com um atalho `/tmp/tbs-android-tools` para evitar espaços nos caminhos das ferramentas. O arquivo local `env.sh` dessa pasta configura `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`, `GRADLE_USER_HOME`, Node 24.22.1 e a conexão ADB na porta 5038. Não foi alterado o Java padrão do sistema. O Gradle 9.6.1 e o Android Gradle Plugin 9.3.1 vêm do projeto gerado pela CLI Tauri 2.12.4.
+
+Appium `4.0.2` e UiAutomator2 `10.4.1` foram instalados localmente nessa pasta de ferramentas; `APPIUM_HOME` é `/tmp/tbs-android-tools/appium-home`. Os auxiliares Android são os do driver oficial. O servidor UiAutomator2 `11.6.1` excedeu o prazo inicial de instalação enquanto a tela estava em repouso. Com o M32 desbloqueado, sua instalação direta por ADB com `--no-streaming` foi concluída. A automação mantém os toques limitados ao pacote do APK de teste.
+
+O projeto separado está em [tests/mobile-player](../../../tests/mobile-player/README.md), com Tauri 2.12.5 e Wry 0.57.2, esta última fixada no lockfile para acompanhar a versão do aplicativo principal. O APK `org.thebiblesystem.playertest` foi compilado para ARM64 e instalado no M32. O host nativo de tela cheia é exclusivo da demonstração. O aplicativo completo e sua abertura de pastas não foram substituídos por esse adaptador de teste.
+
+O primeiro carregamento direto do MP4 empacotado revelou um limite do protocolo de assets no aparelho: o pedido `Range: bytes=0-31` recebeu 200, sem `Content-Range`, e a mídia informou área de busca `0–0`. O adaptador demonstrativo passou a carregar o vídeo sintético de aproximadamente 3,2 MB como Blob local, revogado ao fechar o material. Isso não adapta nem valida o transporte de gravações grandes no aplicativo completo.

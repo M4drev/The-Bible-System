@@ -1,6 +1,6 @@
 # Obtenção de materiais — T14
 
-**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+> Registro da entrega e das verificações à época. Consulte o [plano atual](../../plano.md) para o estado das tarefas.
 
 Entrega em 12/11/2026, antecipada por pedido explícito do usuário antes de T08/T09.
 O ponto de partida foi o script `yt_mp3_gui.py` em
@@ -19,7 +19,7 @@ verificações estão em [integração da T14](integracao-extracao-t14.md).
 
 ## Entrega e localização
 
-A fonte versionável está em [tools/material-extraction](../tools/material-extraction/README.md).
+A fonte versionável está em [tools/material-extraction](../../../tools/material-extraction/README.md).
 O caminho `/home/matheus/Documents/Projects/material-extraction` é um link simbólico
 para essa pasta: ambos abrem exatamente o mesmo código, sem cópias divergentes.
 O diretório anterior foi preservado como cópia de segurança temporária em
@@ -71,7 +71,7 @@ Os idiomas fora desse recorte não geram solicitações de arquivos.
 
 ## Preparação de VTT para leitura
 
-O usuário comparou `docs/others/3RCNEcRH89o.vtt` com a faixa automática `content.pt.vtt`
+O usuário comparou `docs/engenharia/evidencias/amostras-vtt/3RCNEcRH89o.vtt` com a faixa automática `content.pt.vtt`
 obtida em `20261112T220041Z-cd028eb22438`. A referência tem 1.935 cues; a fonte obtida
 tem 3.869 cues, marcações por palavra e linhas progressivas, incluindo transições
 de 10 ms. A [especificação WebVTT](https://www.w3.org/TR/webvtt1/#webvtt-cue-text)
@@ -192,7 +192,7 @@ manifestos; repetir o lote cria outra revisão sem modificar a anterior.
 Abra `*.readable.vtt` para a conferência do texto; `*.vtt` sem esse sufixo é a
 fonte preservada. Para um arquivo já baixado, use **Preparar VTT local…** em vez de
 iniciar outro download; confira a cópia e o JSON de proveniência no destino escolhido.
-O [guia da ferramenta](../tools/material-extraction/README.md) detalha a instalação
+O [guia da ferramenta](../../../tools/material-extraction/README.md) detalha a instalação
 em outro ambiente e o significado de arquivos parciais. O usuário fará a conferência
 manual com seus próprios links. Commit/push da T14 autorizados explicitamente pelo usuário em 12/11/2026,
-conforme [AGENTS.md](../AGENTS.md).
+conforme [AGENTS.md](../../../AGENTS.md).

@@ -1,5 +1,7 @@
 # Revisão da nova categorização — T08, execução r2
 
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
+
 Revisão em 13/11/2026 do JSON fornecido pelo usuário após o uso da skill atualizada:
 `tests/pastor-daniel-arquivos/categorization.t08.json`.
 SHA-256: `c1120dc1c33b6b82960081044b215b56de97cdd014685c12cb88096b6c1201f8`.
@@ -12,6 +14,8 @@ A [primeira revisão](revisao-categorizacao-t08.md) corresponde ao JSON anterior
 com outro hash. O [registro de processamento](processamento-transcricoes.md)
 documenta a geração e a autorização dada no outro terminal para terminar sem
 ter o manifesto correto disponível. Esta revisão mantém essa limitação explícita.
+
+O campo `basis` das [correções do piloto](../../tools/transcript-categorization/pilot-corrections.json) preserva o caminho original deste registro, `docs/revisao-categorizacao-t08-r2.md`.
 
 ## Verificações executadas
 

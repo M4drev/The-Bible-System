@@ -1,6 +1,6 @@
 # Revisão de escopo — 11/11/2026
 
-**Escopo vigente desde 30/11/2026.** Materiais abre uma pasta do PC para assistir a uma gravação e exportar cortes verticais legendados durante a reprodução. Baixar mídia oferece vídeo ou somente áudio, com as faixas VTT disponíveis. A categorização por IA, a consulta por JSON e os vínculos de materiais descritos no histórico saíram do aplicativo. Ver [player e cortes](cortes-verticais.md).
+> Registro histórico. O [escopo vigente](../escopo.md) orienta o trabalho atual.
 
 ## Antecipação autorizada da T14 — 12/11/2026
 
@@ -13,7 +13,7 @@ e destino escolhido com uma pasta por vídeo. A ferramenta fica separada do leit
 e da categorização por IA. O usuário autorizou testes com materiais descartáveis,
 a apagar após a verificação, e fará sua própria conferência manual.
 
-A entrega e os testes estão em [obtenção de materiais](obtencao-materiais.md).
+A entrega e os testes estão em [obtenção de materiais](../engenharia/evidencias/obtencao-materiais.md).
 Essa antecipação não autoriza iniciar as demais tarefas nem incluir um novo acervo.
 
 Depois do teste manual, o usuário relatou HTTP 429 nas legendas e restringiu a
@@ -67,7 +67,7 @@ Antes da limpeza das tabelas dessa etapa, foi feita cópia de segurança SQLite 
 `/tmp/tbs-antes-simplificacao-eer0pqhw/library.sqlite3`; Bíblias e preferências foram
 preservadas. É um backup temporário, não um recurso do app nem um backup permanente.
 O schema 2 não teve distribuição: a numeração fica reservada, e a migração
-[0003](../src-tauri/migrations/0003_published_editions.sql) aceita as bases anteriores
+[0003](../../src-tauri/migrations/0003_published_editions.sql) aceita as bases anteriores
 1/2, retira conteúdos em rascunho e mantém as preferências sem remapear passagens.
 
 ## Verificação desta revisão
@@ -134,3 +134,12 @@ arquivos. A mudança remove cadastros, aliases, vínculos, filtros e hub temáti
 contextos, citações, relatos, professores, auditoria e busca textual permanecem.
 Não implementar outras propostas discutidas na reflexão. Registro técnico e
 verificações em [simplificação](simplificacao-assuntos.md).
+
+
+## Interrupção da validação móvel para refino no PC — 21/12/2026
+
+O usuário decidiu interromper a validação final nos dispositivos móveis (`E03` /
+`T05`), incluindo a adaptação móvel em andamento, para refinar antes o que já
+existe no PC. O trabalho já verificado no demonstrador do M32 e as pendências do
+A20 permanecem registrados em [plano de implementação](plano-implementacao.md)
+para retomada posterior.
