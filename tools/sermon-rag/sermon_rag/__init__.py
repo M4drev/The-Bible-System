@@ -1,5 +1,16 @@
-"""Núcleo isolado de contratos, indexação híbrida e síntese verificada para busca em pregações."""
+"""Núcleo isolado de contratos, ingestão, chunking, indexação híbrida e síntese verificada."""
 
+from .chunking import (
+    BoundaryProvider,
+    SermonChunkingService,
+    TokenCounter,
+    assemble_chunks_from_boundaries,
+    estimate_subword_tokens,
+    format_text_embedding,
+    format_text_search,
+    make_hf_token_counter,
+    reconstruct_segments_without_overlap,
+)
 from .contracts import (
     BASELINE_EMBEDDING_MODEL,
     DEFAULT_EMBEDDING_MODEL,
@@ -22,26 +33,59 @@ from .contracts import (
     load_schema,
     validate_against_schema,
 )
+from .ingestion import (
+    LocalExtractionTranscriptSource,
+    extract_manifest_metadata,
+    resolve_extraction_revision_dir,
+)
+from .vtt import (
+    RawVttCue,
+    clean_transcript_text,
+    decode_vtt_line,
+    group_cues_into_segments,
+    parse_vtt_timestamp_ms,
+    parse_vtt_to_segments,
+    parse_webvtt_bytes,
+)
 
 __all__ = [
     "Answer",
     "BASELINE_EMBEDDING_MODEL",
     "BibleReference",
+    "BoundaryProvider",
     "Chunk",
     "ChunkDraft",
     "Citation",
     "DEFAULT_EMBEDDING_MODEL",
     "EMBEDDING_DIMENSION",
     "LlmChunkBoundary",
+    "LocalExtractionTranscriptSource",
     "REFUSAL_MESSAGE",
     "RawLlmCitation",
     "RawSynthesisOutput",
+    "RawVttCue",
     "SearchHit",
     "SearchLatency",
+    "SermonChunkingService",
+    "TokenCounter",
     "TokenUsage",
     "TranscriptDocument",
     "TranscriptSegment",
     "USFM_BOOK_IDS",
+    "assemble_chunks_from_boundaries",
+    "clean_transcript_text",
+    "decode_vtt_line",
+    "estimate_subword_tokens",
+    "extract_manifest_metadata",
+    "format_text_embedding",
+    "format_text_search",
+    "group_cues_into_segments",
     "load_schema",
+    "make_hf_token_counter",
+    "parse_vtt_timestamp_ms",
+    "parse_vtt_to_segments",
+    "parse_webvtt_bytes",
+    "reconstruct_segments_without_overlap",
+    "resolve_extraction_revision_dir",
     "validate_against_schema",
 ]

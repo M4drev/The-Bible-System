@@ -21,5 +21,11 @@ tools/sermon-rag/.venv/bin/python -m pip install --only-binary=:all: -r tools/se
 ## Executar testes do worker
 
 ```sh
-PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest discover -s tools/sermon-rag/tests
+PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest discover -v -s tools/sermon-rag/tests
+```
+
+## Inspecionar ingestão e chunking baseline manualmente
+
+```sh
+PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, sermon_rag as sr; doc = sr.LocalExtractionTranscriptSource().load_from_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X")); print(json.dumps({"video_id": doc.video_id, "video_title": doc.video_title, "preacher_name": doc.preacher_name, "segments": [s.to_dict() for s in doc.segments]}, ensure_ascii=False, indent=2))'
 ```
