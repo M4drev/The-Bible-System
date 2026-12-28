@@ -18,3 +18,6 @@ src-tauri/gen/
 # Piloto T08 fornecido pelo usuário; permissão de redistribuição não confirmada.
 /tests/pastor-daniel-arquivos/
 __pycache__/
+.venv/
+*.lancedb/
+tools/sermon-rag/*.egg-info/

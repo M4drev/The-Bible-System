@@ -36,6 +36,7 @@ npm run desktop:build -- --debug --no-bundle -- --locked -j 2
 | Download | `PYTHONPATH=tools/material-extraction python3 -B -m unittest discover -s tools/material-extraction/tests`, [automação Tauri com fonte controlada](evidencias/integracao-extracao-t14.md#verificações) |
 | Bíblia | `node --test tests/resolve-passage.test.mjs`, testes Rust do leitor e [automação offline no Fedora](evidencias/leitor-offline-fedora.md#reprodução-no-fedora). Para preparação do pacote, `python3 -B -m unittest discover -s tests/preparation` |
 | Organização das abas | `node --test tests/workspace.test.mjs` e fluxo da funcionalidade afetada no Tauri |
+| Busca em pregações (RAG) | `node --test tests/sermon-rag-contracts.test.mjs`, `PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest discover -s tools/sermon-rag/tests` ([ambiente do worker](../../tools/sermon-rag/README.md)) |
 
 As suítes funcionais no Fedora usam uma sessão gráfica. O WebdriverIO envia ações ao tauri-driver, que usa o WebKitWebDriver para controlar o WebView WebKitGTK do executável Tauri. Os testes de domínio em Node, de mídia em Python e de banco em Rust podem rodar separadamente. Para o player em um executável recém-compilado, com as ferramentas no PATH e Bubblewrap disponível:
 

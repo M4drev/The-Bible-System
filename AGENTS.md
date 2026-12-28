@@ -16,11 +16,12 @@ O app baixa palestras do YouTube, reproduz gravações locais com legendas, expo
 | Caminho | Responsabilidade |
 | --- | --- |
 | `src/app/` | Entrada e composição dos adaptadores e telas |
-| `src/features/` | Bíblia, download, player/cortes e área de trabalho |
+| `src/features/` | Bíblia, download, player/cortes, busca RAG e área de trabalho |
 | `src/infrastructure/` | Adaptadores de mídia, extração, SQLite e preferências |
 | `src/shared/` | Componentes reutilizados e tokens visuais |
 | `src-tauri/src/`, `src-tauri/migrations/` | Integração nativa, arquivos e banco versionado |
 | `tools/material-extraction/` | Núcleo Python do downloader e da exportação |
+| `tools/sermon-rag/` | Worker Python isolado de indexação híbrida e RAG |
 | `content/` | Fontes, pacotes bíblicos e créditos |
 | `tests/` | Testes de comportamento, fixtures e automação do aplicativo |
 

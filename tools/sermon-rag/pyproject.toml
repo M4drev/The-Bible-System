@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sermon-rag"
+version = "0.1.0"
+description = "Indexação híbrida local (LanceDB + embeddings 768D) e síntese verificada de pregações"
+requires-python = ">=3.11"
+dependencies = [
+  "lancedb==0.42.1",
+  "pyarrow==27.0.0",
+  "numpy==2.5.5",
+  "torch==2.16.0",
+  "sentence-transformers==6.3.0",
+  "jsonschema==4.26.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["sermon_rag*"]
+
+[tool.setuptools.package-data]
+sermon_rag = ["schemas/*.json"]
