@@ -24,8 +24,16 @@ tools/sermon-rag/.venv/bin/python -m pip install --only-binary=:all: -r tools/se
 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest discover -v -s tools/sermon-rag/tests
 ```
 
-## Inspecionar ingestão e chunking baseline manualmente
+## Inspecionar ingestão e chunking manualmente
+
+Extração de segmentos (`s1..sN`) a partir do `.vtt` e `manifest.json`:
 
 ```sh
 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, sermon_rag as sr; doc = sr.LocalExtractionTranscriptSource().load_from_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X")); print(json.dumps({"video_id": doc.video_id, "video_title": doc.video_title, "preacher_name": doc.preacher_name, "segments": [s.to_dict() for s in doc.segments]}, ensure_ascii=False, indent=2))'
+```
+
+Chunking semântico, contextualização e referências USFM via `agy` headless (com cache local por hash de lote):
+
+```sh
+PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, tempfile, sermon_rag as sr; from sermon_rag.ports import ChunkingOptions; doc = sr.LocalExtractionTranscriptSource().load_from_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X")); svc = sr.SermonChunkingService.with_agy(cache_dir=pathlib.Path(tempfile.gettempdir()) / "tbs-rag-cache"); chunks = svc.build_chunks(doc, ChunkingOptions(mode="llm_contextual", index_version="v1", target_min_tokens=40, target_max_tokens=90)); print(json.dumps({"telemetry": svc.last_telemetry.__dict__ if svc.last_telemetry else None, "chunks": [{"chunk_id": c.chunk_id, "segment_ids": list(c.segment_ids), "topic": c.topic, "context_description": c.context_description, "bible_references": [r.to_dict() for r in c.bible_references]} for c in chunks]}, default=lambda o: o.__dict__, ensure_ascii=False, indent=2))'
 ```

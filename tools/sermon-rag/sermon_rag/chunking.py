@@ -545,6 +545,34 @@ class SermonChunkingService:
         self._boundary_provider = boundary_provider
         self._clock = clock
 
+    @classmethod
+    def with_agy(
+        cls,
+        *,
+        cache_dir: Any = None,
+        token_counter: TokenCounter = estimate_subword_tokens,
+        clock: Callable[[], str] | None = None,
+        **agy_config_kwargs: Any,
+    ) -> SermonChunkingService:
+        """Cria o serviço já conectado ao provedor de lotes deslizantes via `agy`."""
+        from .llm_chunking import AgyChunkBoundaryProvider, AgyChunkingConfig
+
+        config = AgyChunkingConfig(cache_dir=cache_dir, **agy_config_kwargs)
+        provider = AgyChunkBoundaryProvider(
+            config,
+            token_counter=token_counter,
+            clock=clock,
+        )
+        return cls(
+            token_counter=token_counter,
+            boundary_provider=provider,
+            clock=clock,
+        )
+
+    @property
+    def last_telemetry(self) -> Any:
+        return getattr(self._boundary_provider, "last_telemetry", None)
+
     def build_chunks(
         self,
         document: TranscriptDocument,
