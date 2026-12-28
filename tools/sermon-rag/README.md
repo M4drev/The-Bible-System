@@ -20,8 +20,16 @@ tools/sermon-rag/.venv/bin/python -m pip install --only-binary=:all: -r tools/se
 
 ## Executar testes do worker
 
+Suíte determinística rápida (sem rede):
+
 ```sh
 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest discover -v -s tools/sermon-rag/tests
+```
+
+Smoke test real do `google/embeddinggemma-300m` em CPU + LanceDB (requer aceite prévio da licença Gemma em `https://huggingface.co/google/embeddinggemma-300m` e login via `tools/sermon-rag/.venv/bin/hf auth login` na primeira execução):
+
+```sh
+TBS_RUN_LIVE_EMBEDDING_TESTS=1 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -m unittest -v tools/sermon-rag/tests/test_embeddings_and_lancedb.py
 ```
 
 ## Inspecionar ingestão e chunking manualmente
@@ -36,4 +44,10 @@ Chunking semântico, contextualização e referências USFM via `agy` headless (
 
 ```sh
 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, tempfile, sermon_rag as sr; from sermon_rag.ports import ChunkingOptions; doc = sr.LocalExtractionTranscriptSource().load_from_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X")); svc = sr.SermonChunkingService.with_agy(cache_dir=pathlib.Path(tempfile.gettempdir()) / "tbs-rag-cache"); chunks = svc.build_chunks(doc, ChunkingOptions(mode="llm_contextual", index_version="v1", target_min_tokens=40, target_max_tokens=90)); print(json.dumps({"telemetry": svc.last_telemetry.__dict__ if svc.last_telemetry else None, "chunks": [{"chunk_id": c.chunk_id, "segment_ids": list(c.segment_ids), "topic": c.topic, "context_description": c.context_description, "bible_references": [r.to_dict() for r in c.bible_references]} for c in chunks]}, default=lambda o: o.__dict__, ensure_ascii=False, indent=2))'
+```
+
+## Indexar embeddings 768D (`EmbeddingGemma 300M`) e consultar no LanceDB
+
+```sh
+PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, tempfile, sermon_rag as sr; from sermon_rag.ports import ChunkingOptions; prov = sr.SentenceTransformerEmbeddingProvider(batch_size=4); svc = sr.SermonChunkingService(token_counter=prov.make_token_counter()); repo = sr.LanceDbSearchRepository.open_versioned(pathlib.Path(tempfile.gettempdir()) / "tbs-lancedb-demo", index_version="v1"); idx = sr.SermonVideoIndexer(repository=repo, embedding_provider=prov, chunking_service=svc); res = idx.index_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X"), ChunkingOptions(mode="deterministic_baseline", index_version="v1", target_min_tokens=60, target_max_tokens=140)); q_vec = prov.embed_query("O que significa o filho pródigo cair em si?"); print(json.dumps({"index_result": res.__dict__, "fts_top1": repo.probe_fts("prodigos arrependimentos")[0].chunk_id, "vec_top1": repo.probe_vector(q_vec)[0].chunk_id}, ensure_ascii=False, indent=2))'
 ```
