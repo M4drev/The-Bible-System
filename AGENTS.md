@@ -4,8 +4,9 @@ O app baixa palestras do YouTube, reproduz gravações locais com legendas, expo
 
 ## Como iniciar uma tarefa
 
-- Identifique a entrega e os critérios de aceite no pedido do usuário e na tarefa do [plano](docs/planejamento/plano.md). Uma tarefa listada depende de autorização para começar. Resolva escolhas críticas com o usuário antes do trabalho dependente.
-- Antes de implementar uma nova funcionalidade de grande porte ou uma mudança ampla em um fluxo, crie ou atualize seu PRD (documento de requisitos do produto) em `docs/planejamento/prds/`. Descreva objetivo, escopo, requisitos e critérios de aceite. Vincule o PRD à tarefa correspondente no plano quando ela for aberta. Correções pontuais, refatorações pequenas e ajustes básicos dispensam PRD.
+- Execute **somente uma tarefa (`task`) por vez**. Se o prompt não especificar qual tarefa executar, consulte sempre o [plano](docs/planejamento/plano.md) para identificar a próxima tarefa pendente (`[ ]`), seus critérios de aceite e dependências. Uma tarefa listada depende de autorização para começar.
+- Antes de implementar qualquer tarefa vinculada a um PRD, **leia obrigatoriamente o PRD correspondente** em `docs/planejamento/prds/`. Antes de uma nova funcionalidade de grande porte ou mudança ampla ainda sem PRD, crie ou atualize seu PRD (objetivo, escopo, requisitos e critérios de aceite) e vincule-o à tarefa no plano quando ela for aberta. Correções pontuais, refatorações pequenas e ajustes básicos dispensam PRD.
+- Antes de executar a implementação de uma tarefa, apresente de forma concisa e direta: (1) as **7 possíveis coisas que podem dar errado** naquela entrega e **como fazer o certo** para evitá-las; e (2) o **passo a passo exato, lógico e eficiente em sequência** para concluir a tarefa. Aguarde a aprovação (ou ajustes) do usuário e, após aprovado, siga esse passo a passo na implementação. Resolva escolhas críticas antes do trabalho dependente.
 - Abra o guia do fluxo afetado: [baixar mídia](docs/guias/baixar-midia.md), [player e cortes](docs/guias/player-e-cortes.md) ou [Bíblia](docs/guias/biblia-blivre.md).
 - Para limites de produto, consulte o [escopo](docs/escopo.md). Para fronteiras técnicas, a [arquitetura](docs/engenharia/arquitetura.md). Para mudanças visuais, siga [DESIGN.md](DESIGN.md) e os tokens existentes.
 - Consulte o [registro de decisões](docs/decisoes.md) e o histórico quando precisar investigar a origem de uma escolha. Os pilotos arquivados descrevem versões anteriores.
@@ -46,5 +47,6 @@ O app baixa palestras do YouTube, reproduz gravações locais com legendas, expo
 3. Ao alterar um fluxo, a arquitetura ou um diretório principal, atualize o guia correspondente, a referência técnica ou o mapa acima.
 4. Ao encerrar cada tarefa, registre as evidências e limitações da entrega e atualize o checklist único do plano. Marque a tarefa `[x]` quando todos os critérios de aceite e verificações aplicáveis estiverem cumpridos. Se estiver parcial ou bloqueada, mantenha `[ ]` e indique a pendência. Marque o épico `[x]` somente após concluir todas as suas tarefas.
 
-- Ao entregar implementação, informe o resultado, as verificações, as pendências e o comando exato para testar manualmente, com diretório, preparação necessária e local do recurso no app.
-- Ao concluir a tarefa, pare e peça autorização específica para commit e push. Quando já concedida para aquela tarefa, faça e verifique ambos antes de iniciar outra.
+- Ao finalizar a implementação de uma tarefa (depois de executar os testes aplicáveis), inclua sempre no chat um resumo explicativo **"O que acabou de ser feito"**: didático, conciso e direto, citando os **arquivos e linhas** principais alterados/criados para manter o desenvolvedor na mesma página que a IA tarefa a tarefa.
+- Informe também o resultado, as verificações executadas, as pendências e o comando exato para testar manualmente, com diretório, preparação necessária e local do recurso no app.
+- Ao concluir a tarefa atual, pare (não avance para a próxima tarefa na mesma execução) e peça autorização específica para commit e push. Quando já concedida para aquela tarefa, faça e verifique ambos antes de iniciar outra.
