@@ -35,6 +35,11 @@ export const tauriLocalMaterials: LocalMaterials = {
     if (v === null || material(v)) return v;
     throw new Error('Resposta inválida ao abrir a pasta.');
   },
+  async openIndexedVideo(videoId) {
+    const v: unknown = await invoke('clip_open_indexed_video', { videoId });
+    if (material(v)) return v;
+    throw new Error('Resposta inválida ao abrir a gravação citada.');
+  },
   async captions(id, track) {
     const v: unknown = await invoke('clip_captions', { id, track });
     if (Array.isArray(v) && v.every((c, i): c is Caption => Array.isArray(c) && c.length === 3 && natural(c[0]) &&

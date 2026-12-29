@@ -552,6 +552,9 @@ class SermonChunkingService:
         cache_dir: Any = None,
         token_counter: TokenCounter = estimate_subword_tokens,
         clock: Callable[[], str] | None = None,
+        agy_runner: Any = None,
+        cancel_event: Any = None,
+        on_batch_progress: Any = None,
         **agy_config_kwargs: Any,
     ) -> SermonChunkingService:
         """Cria o serviço já conectado ao provedor de lotes deslizantes via `agy`."""
@@ -561,7 +564,10 @@ class SermonChunkingService:
         provider = AgyChunkBoundaryProvider(
             config,
             token_counter=token_counter,
+            agy_runner=agy_runner,
             clock=clock,
+            cancel_event=cancel_event,
+            on_batch_progress=on_batch_progress,
         )
         return cls(
             token_counter=token_counter,

@@ -1,0 +1,413 @@
+.sermon-search {
+  padding: var(--space-5);
+  max-inline-size: 68rem;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.sermon-search-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.sermon-search h1 {
+  margin-block: .25rem .5rem;
+  font-size: clamp(1.35rem, 1.2rem + .8vw, 1.75rem);
+}
+
+.sermon-search h2 {
+  margin-block: .2rem .35rem;
+  font-size: 1.2rem;
+}
+
+.sermon-search h3 {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+.sermon-search-header p {
+  margin: 0;
+  max-inline-size: 56ch;
+  color: var(--color-muted);
+  font-size: .9375rem;
+}
+
+.sermon-note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: .8125rem;
+}
+
+.sermon-note code {
+  font-family: ui-monospace, monospace;
+  font-size: .78rem;
+}
+
+/* Contiguous ruled ledger cells (DESIGN.md: Capability grid / inline-stat) */
+.sermon-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+}
+
+.sermon-ledger-cell {
+  padding: .65rem .9rem;
+  display: grid;
+  gap: .15rem;
+  min-inline-size: 0;
+  border-inline-end: 1px solid var(--color-rule);
+}
+
+.sermon-ledger-cell:last-child {
+  border-inline-end: 0;
+}
+
+.sermon-ledger-cell strong {
+  font-size: .875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sermon-indexer,
+.sermon-query-section {
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  background: var(--color-canvas);
+}
+
+.sermon-section-head {
+  display: grid;
+  gap: .15rem;
+}
+
+.sermon-index-form fieldset,
+.sermon-query-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sermon-field,
+.sermon-options-grid label:not(.sermon-checkbox) {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.sermon-field input,
+.sermon-options-grid select {
+  inline-size: 100%;
+}
+
+.sermon-path-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sermon-path-row input {
+  flex: 1 1 12rem;
+}
+
+.sermon-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.sermon-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-min-height);
+}
+
+.sermon-checkbox input {
+  min-block-size: auto;
+  flex: 0 0 auto;
+}
+
+.sermon-action-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+
+.sermon-progress-box,
+.sermon-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-rule);
+}
+
+.sermon-progress-box label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 14rem;
+}
+
+.sermon-progress-box progress {
+  flex: 1 1 8rem;
+  max-inline-size: 100%;
+  accent-color: var(--color-blue);
+}
+
+.sermon-status-bar p {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--color-muted);
+}
+
+.sermon-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: .875rem;
+}
+
+.sermon-indexed-list {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-rule);
+}
+
+.sermon-indexed-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+}
+
+.sermon-indexed-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: .5rem .75rem;
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.sermon-indexed-row:last-child {
+  border-block-end: 0;
+}
+
+.sermon-indexed-meta {
+  display: grid;
+  gap: .1rem;
+  min-inline-size: 0;
+}
+
+.sermon-indexed-meta strong {
+  font-family: var(--font-family-heading);
+  font-weight: 400;
+  font-size: .92rem;
+}
+
+.sermon-indexed-meta span {
+  font-size: .75rem;
+  color: var(--color-muted);
+}
+
+/* Proof paper surface (DESIGN.md: Proof paper + Ruled proof matrix) */
+.sermon-proof-sheet {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-inline-start: 2px solid var(--color-blue);
+  border-radius: 4px;
+  padding: var(--space-4);
+  box-shadow: 6px 6px 0 0 rgba(7, 77, 207, 0.06);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sermon-proof-header {
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.sermon-answer-body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.625;
+  max-inline-size: 68ch;
+  white-space: pre-line;
+}
+
+.sermon-telemetry {
+  margin: 0;
+  font-size: .75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sermon-citations {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sermon-citation-matrix,
+.sermon-hits-list {
+  display: grid;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-canvas);
+}
+
+.sermon-citation-cell,
+.sermon-hit-cell {
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.sermon-citation-cell:last-child,
+.sermon-hit-cell:last-child {
+  border-block-end: 0;
+}
+
+.sermon-citation-cell.is-highlighted {
+  background: color-mix(in srgb, var(--color-accent-surface) 38%, var(--color-canvas));
+}
+
+.sermon-citation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.sermon-preacher {
+  display: block;
+  font-size: .75rem;
+  color: var(--color-muted);
+}
+
+.sermon-timestamp {
+  font: 400 .75rem/1.4 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  padding: .15rem .45rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-link);
+  white-space: nowrap;
+}
+
+.sermon-quote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--color-rule);
+  font-size: .875rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+  white-space: pre-line;
+}
+
+.sermon-bible-refs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.sermon-bible-refs li {
+  font: 400 .6875rem/1.4 ui-monospace, monospace;
+  padding: .1rem .4rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.sermon-citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sermon-refusal-sheet {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-inline-start: 2px solid var(--color-warning);
+  border-radius: 4px;
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sermon-refusal-message {
+  margin: 0;
+  font-size: .95rem;
+  color: var(--color-ink);
+}
+
+.sermon-hits-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sermon-hits-details {
+  border: 1px solid var(--color-rule);
+  border-radius: 2px;
+  padding: var(--space-3);
+  background: var(--color-surface);
+}
+
+.sermon-hits-details summary {
+  font-size: .8125rem;
+  color: var(--color-link);
+}
+
+.sermon-hits-details .sermon-hits-list {
+  margin-block-start: var(--space-3);
+}
+
+@container study-panel (max-width: 34rem) {
+  .sermon-search {
+    padding: var(--space-3);
+  }
+  .sermon-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sermon-ledger-cell {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--color-rule);
+  }
+  .sermon-ledger-cell:last-child {
+    border-block-end: 0;
+  }
+}

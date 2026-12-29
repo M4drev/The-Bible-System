@@ -10,6 +10,7 @@ from pathlib import Path
 import signal
 import subprocess
 import tempfile
+import threading
 from typing import Any
 
 from .contracts import SchemaName, TokenUsage, _schema_path, validate_against_schema
@@ -19,6 +20,10 @@ DEFAULT_AGY_MODEL = "gemini-helium-low"
 
 class AgyCliError(RuntimeError):
     """Erro explícito de invocação, timeout ou violação de schema na CLI `agy`."""
+
+
+class RagOperationCancelled(RuntimeError):
+    """Operação RAG cancelada explicitamente pelo usuário ou encerramento da sessão."""
 
 
 @dataclass(frozen=True)
@@ -146,8 +151,11 @@ def run_agy_headless(
     sandbox: bool = True,
     cwd: Path | None = None,
     isolate_cwd: bool = True,
+    cancel_event: threading.Event | None = None,
 ) -> AgyEnvelope:
     """Executa `agy` sem TTY e, por padrão, em diretório temporário vazio sem regras do workspace."""
+    if cancel_event is not None and cancel_event.is_set():
+        raise RagOperationCancelled("Operação cancelada antes de iniciar o subprocesso 'agy'.")
     cmd = build_agy_headless_command(
         prompt,
         schema_name,
@@ -177,15 +185,43 @@ def run_agy_headless(
         except OSError as err:
             raise AgyCliError(f"Não foi possível executar '{agy_executable}': {err}") from err
 
+        watcher_stop = threading.Event()
+        watcher_thread: threading.Thread | None = None
+        if cancel_event is not None:
+            def _watch_cancel() -> None:
+                while not watcher_stop.wait(0.05):
+                    if cancel_event.is_set():
+                        _terminate_process_group(proc)
+                        return
+
+            watcher_thread = threading.Thread(
+                target=_watch_cancel,
+                name="tbs-agy-cancel-watcher",
+                daemon=True,
+            )
+            watcher_thread.start()
+            if cancel_event.is_set():
+                _terminate_process_group(proc)
+
         try:
             stdout, stderr = proc.communicate(timeout=hard_timeout)
         except subprocess.TimeoutExpired as err:
             _terminate_process_group(proc)
+            if cancel_event is not None and cancel_event.is_set():
+                raise RagOperationCancelled("Subprocesso 'agy' cancelado pelo usuário.") from err
             raise AgyCliError(
                 f"Subprocesso agy excedeu o limite rígido de {hard_timeout}s."
             ) from err
         except BaseException:
             _terminate_process_group(proc)
             raise
+        finally:
+            watcher_stop.set()
+            if watcher_thread is not None:
+                watcher_thread.join(timeout=1.0)
+
+        if cancel_event is not None and cancel_event.is_set():
+            _terminate_process_group(proc)
+            raise RagOperationCancelled("Subprocesso 'agy' cancelado pelo usuário.")
 
     return parse_agy_json_envelope(stdout, proc.returncode, stderr, schema_name)

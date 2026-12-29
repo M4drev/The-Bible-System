@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import inspect
 from pathlib import Path
+import threading
 import time
 from typing import Literal, Sequence
 
+from .agy_client import RagOperationCancelled
 from .contracts import (
     EMBEDDING_DIMENSION,
     Chunk,
@@ -62,8 +65,12 @@ def adapt_chunking_options_for_provider(
 def embed_chunk_drafts(
     drafts: Sequence[ChunkDraft],
     provider: EmbeddingProvider,
+    *,
+    cancel_event: threading.Event | None = None,
 ) -> tuple[Chunk, ...]:
     """Gera vetores 768D para `ChunkDraft`s e retorna `Chunk`s imutáveis validados."""
+    if cancel_event is not None and cancel_event.is_set():
+        raise RagOperationCancelled("Indexação cancelada antes dos embeddings.")
     if not isinstance(drafts, (list, tuple)) or not drafts:
         raise ValueError("embed_chunk_drafts exige sequência não vazia de ChunkDraft.")
     for idx, draft in enumerate(drafts):
@@ -75,7 +82,14 @@ def embed_chunk_drafts(
             f"Provedor '{provider.model_id}' retornou dimensão {provider.dimension}, esperado {EMBEDDING_DIMENSION}."
         )
 
-    vectors = provider.embed_documents([draft.text_embedding for draft in drafts])
+    texts = [draft.text_embedding for draft in drafts]
+    params = inspect.signature(provider.embed_documents).parameters
+    if cancel_event is not None and "cancel_event" in params:
+        vectors = provider.embed_documents(texts, cancel_event=cancel_event)  # type: ignore[call-arg]
+    else:
+        vectors = provider.embed_documents(texts)
+    if cancel_event is not None and cancel_event.is_set():
+        raise RagOperationCancelled("Indexação cancelada após os embeddings.")
     if len(vectors) != len(drafts):
         raise RuntimeError(
             f"Quantidade de vetores gerados ({len(vectors)}) diverge da quantidade de chunks ({len(drafts)})."
@@ -158,7 +172,10 @@ class SermonVideoIndexer:
         drafts: Sequence[ChunkDraft],
         *,
         force: bool = False,
+        cancel_event: threading.Event | None = None,
     ) -> VideoIndexingResult:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Indexação cancelada.")
         started = time.perf_counter()
         clean_id = validate_safe_identifier(video_id, "video_id")
         if not isinstance(drafts, (list, tuple)) or not drafts:
@@ -197,8 +214,11 @@ class SermonVideoIndexer:
             )
 
         t_emb = time.perf_counter()
-        chunks = embed_chunk_drafts(drafts, self._embedding_provider)
+        chunks = embed_chunk_drafts(drafts, self._embedding_provider, cancel_event=cancel_event)
         embedding_ms = (time.perf_counter() - t_emb) * 1000.0
+
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Indexação cancelada antes da gravação no LanceDB.")
 
         t_db = time.perf_counter()
         self._repository.upsert_video_chunks(clean_id, chunks)
@@ -223,7 +243,10 @@ class SermonVideoIndexer:
         options: ChunkingOptions,
         *,
         force: bool = False,
+        cancel_event: threading.Event | None = None,
     ) -> VideoIndexingResult:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Indexação cancelada.")
         started = time.perf_counter()
         clean_id = validate_safe_identifier(document.video_id, "video_id")
         if options.index_version != self._repository.index_version:
@@ -259,7 +282,9 @@ class SermonVideoIndexer:
             )
 
         drafts = self._chunking_service.build_chunks(document, options)
-        res = self.index_chunk_drafts(clean_id, drafts, force=True)
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Indexação cancelada após a montagem de chunks.")
+        res = self.index_chunk_drafts(clean_id, drafts, force=True, cancel_event=cancel_event)
         total_ms = (time.perf_counter() - started) * 1000.0
         return replace(res, total_ms=total_ms)
 
@@ -269,6 +294,14 @@ class SermonVideoIndexer:
         options: ChunkingOptions,
         *,
         force: bool = False,
+        cancel_event: threading.Event | None = None,
     ) -> VideoIndexingResult:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Indexação cancelada.")
         document = self._transcript_source.load_from_extraction_folder(Path(folder_path))
-        return self.index_document(document, options, force=force)
+        return self.index_document(
+            document,
+            options,
+            force=force,
+            cancel_event=cancel_event,
+        )

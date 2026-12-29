@@ -552,6 +552,20 @@ fn show_exports(
 }
 
 #[tauri::command]
+pub async fn clip_open_indexed_video(
+    app: tauri::AppHandle,
+    video_id: String,
+) -> Result<Material, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let data_dir = crate::sermon_rag::rag_data_dir(&app)?;
+        let folder = crate::sermon_rag::resolve_authorized_video_folder(&data_dir, &video_id)?;
+        load(&app, folder)
+    })
+    .await
+    .map_err(|_| "Falha ao abrir a gravação citada.".to_owned())?
+}
+
+#[tauri::command]
 pub async fn clip_cancel_open(app: tauri::AppHandle) -> Result<(), String> {
     #[cfg(target_os = "android")]
     return tauri::async_runtime::spawn_blocking(move || crate::android::cancel_import(&app))

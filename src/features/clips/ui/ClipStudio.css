@@ -12,6 +12,7 @@
 
 .clip-title { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-block: var(--space-4) var(--space-2); }
 .clip-title h2 { margin: 0; }
+.clip-jump-banner { margin-block: 0 var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-rule); border-inline-start: 2px solid var(--color-blue); border-radius: 2px; background: var(--color-surface); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .clip-screen { min-width: 0; }
 .clip-editor fieldset { margin-top: 0; }
 .clip-composition {

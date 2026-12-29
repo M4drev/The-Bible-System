@@ -26,6 +26,14 @@ export interface ClipProgress {
   remainingSeconds: number | null;
 }
 
+export interface ClipJumpRequest {
+  readonly requestId: number;
+  readonly videoId: string;
+  readonly videoTitle: string;
+  readonly startSec: number;
+  readonly endSec: number;
+}
+
 export interface LocalMaterial {
   id: number;
   name: string;
@@ -40,6 +48,7 @@ export interface LocalMaterial {
 export type Caption = [startMs: number, endMs: number, text: string];
 export interface LocalMaterials {
   open(onProgress?: (message: string) => void): Promise<LocalMaterial | null>;
+  openIndexedVideo?(videoId: string): Promise<LocalMaterial>;
   cancelOpen?(): Promise<void>;
   captions(id: number, track: number): Promise<Caption[]>;
   frame(id: number, anchor: string): Promise<string>;

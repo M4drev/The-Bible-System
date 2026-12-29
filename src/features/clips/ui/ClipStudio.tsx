@@ -1,20 +1,81 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { formatPlayerTime, parsePlayerTime } from '../application/playerTime';
-import type { Caption, ClipOutro, ClipProgress, LocalMaterial, LocalMaterials } from '../application/LocalMaterials';
+import type { Caption, ClipJumpRequest, ClipOutro, ClipProgress, LocalMaterial, LocalMaterials } from '../application/LocalMaterials';
 import { MAX_ANCHOR } from '../application/LocalMaterials';
 import { PlayerControls } from './PlayerControls';
 import './ClipStudio.css';
 
-export function ClipStudio({ service, allowClips = true }: { service: LocalMaterials; allowClips?: boolean }) {
-  const [material, setMaterial] = useState<LocalMaterial | null>(null);
+interface ActiveJumpSpan {
+  readonly requestId: number;
+  readonly startSec: number;
+  readonly endSec: number;
+  readonly videoTitle: string;
+}
+
+export function ClipStudio({ service, allowClips = true, jumpRequest }: {
+  service: LocalMaterials;
+  allowClips?: boolean;
+  jumpRequest?: ClipJumpRequest;
+}) {
+  const [loadedEntry, setLoadedEntry] = useState<{ material: LocalMaterial; videoId: string | null } | null>(null);
   const [opening, setOpening] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [openingStatus, setOpeningStatus] = useState('Escolha a pasta do material…');
   const current = useRef<LocalMaterial | null>(null), mounted = useRef(false);
+  const loadedVideoId = useRef<string | null>(null), handledJumpId = useRef(0);
+  const material = loadedEntry?.material ?? null;
+  const jumpSpan: ActiveJumpSpan | null =
+    jumpRequest && loadedEntry?.videoId === jumpRequest.videoId
+      ? {
+          requestId: jumpRequest.requestId,
+          startSec: jumpRequest.startSec,
+          endSec: jumpRequest.endSec,
+          videoTitle: jumpRequest.videoTitle,
+        }
+      : null;
+
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; if (current.current) void service.close(current.current.id); };
   }, [service]);
+
+  useEffect(() => {
+    if (!jumpRequest || jumpRequest.requestId === handledJumpId.current) return;
+    handledJumpId.current = jumpRequest.requestId;
+    if (loadedVideoId.current === jumpRequest.videoId && current.current !== null) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      await Promise.resolve();
+      if (!mounted.current || cancelled) return;
+      if (!service.openIndexedVideo) {
+        setError('A abertura automática de trechos citados não está disponível neste ambiente.');
+        return;
+      }
+      setOpening(true);
+      setError('');
+      setOpeningStatus(`Abrindo gravação citada: ${jumpRequest.videoTitle}…`);
+      try {
+        const next = await service.openIndexedVideo(jumpRequest.videoId);
+        if (!mounted.current || cancelled) {
+          await service.close(next.id);
+          return;
+        }
+        const prior = current.current;
+        current.current = next;
+        loadedVideoId.current = jumpRequest.videoId;
+        setLoadedEntry({ material: next, videoId: jumpRequest.videoId });
+        if (prior) await service.close(prior.id);
+      } catch (e) {
+        if (mounted.current && !cancelled) setError(String(e));
+      } finally {
+        if (mounted.current && !cancelled) setOpening(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [jumpRequest, service]);
+
   async function open() {
     setOpening(true); setError(''); setOpeningStatus('Escolha a pasta do material…');
     try {
@@ -23,7 +84,8 @@ export function ClipStudio({ service, allowClips = true }: { service: LocalMater
       if (!mounted.current) { await service.close(next.id); return; }
       const prior = current.current;
       current.current = next;
-      setMaterial(next);
+      loadedVideoId.current = null;
+      setLoadedEntry({ material: next, videoId: null });
       if (prior) await service.close(prior.id);
     } catch (e) { setError(String(e)); }
     finally { setOpening(false); }
@@ -32,12 +94,18 @@ export function ClipStudio({ service, allowClips = true }: { service: LocalMater
     <header><h1>Materiais</h1><button type="button" className="primary" disabled={busy || opening} onClick={() => void open()}>{opening ? 'Abrindo…' : 'Abrir pasta…'}</button></header>
     {opening && <p role="status">{openingStatus} {service.cancelOpen && <button type="button" onClick={() => void service.cancelOpen?.().catch(e => setError(String(e)))}>Cancelar abertura</button>}</p>}
     {error && <p role="alert">{error}</p>}
-    {material ? <Editor key={material.id} material={material} service={service} onBusy={setBusy} allowClips={allowClips} /> :
+    {material ? <Editor key={material.id} material={material} service={service} onBusy={setBusy} allowClips={allowClips} jumpSpan={jumpSpan} /> :
       <p>Abra a pasta que contém o vídeo, o áudio e a legenda VTT. Os arquivos podem estar em subpastas.</p>}
   </section>;
 }
 
-function Editor({ material, service, onBusy, allowClips }: { material: LocalMaterial; service: LocalMaterials; onBusy(value: boolean): void; allowClips: boolean }) {
+function Editor({ material, service, onBusy, allowClips, jumpSpan }: {
+  material: LocalMaterial;
+  service: LocalMaterials;
+  onBusy(value: boolean): void;
+  allowClips: boolean;
+  jumpSpan: ActiveJumpSpan | null;
+}) {
   const player = useRef<HTMLVideoElement>(null), sidecar = useRef<HTMLAudioElement>(null);
   const mediaShell = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -75,6 +143,38 @@ function Editor({ material, service, onBusy, allowClips }: { material: LocalMate
   const dragOffset = useRef({ x: 0, y: 0 });
   const previewPlaybackButton = useRef<HTMLButtonElement>(null);
   const textTrack = useRef<TextTrack | null>(null);
+  const [seenJumpId, setSeenJumpId] = useState(0);
+  if (jumpSpan && jumpSpan.requestId !== seenJumpId) {
+    setSeenJumpId(jumpSpan.requestId);
+    const startMs = Math.max(0, Math.round(jumpSpan.startSec * 1000));
+    const rawEndMs = Math.max(startMs + 500, Math.round(jumpSpan.endSec * 1000));
+    const clampedEndMs = material.duration > startMs ? Math.min(rawEndMs, material.duration) : rawEndMs;
+    setStart(formatPlayerTime(startMs));
+    setEnd(formatPlayerTime(clampedEndMs));
+    setPreview(null);
+    setEnding(false);
+  }
+  const appliedJumpRef = useRef(0);
+  const syncMediaToJump = useCallback(() => {
+    const media = player.current;
+    if (!jumpSpan || !media || media.readyState < 1 || appliedJumpRef.current === jumpSpan.requestId) return;
+    appliedJumpRef.current = jumpSpan.requestId;
+    endingRef.current = false;
+    beforePreview.current = null;
+    const maxDurationSec = Number.isFinite(media.duration) && media.duration > 0
+      ? media.duration
+      : material.duration / 1000;
+    const targetSec = maxDurationSec > 0
+      ? Math.min(Math.max(0, jumpSpan.startSec), Math.max(0, maxDurationSec - 0.001))
+      : Math.max(0, jumpSpan.startSec);
+    media.currentTime = targetSec;
+    if (sidecar.current && Math.abs(sidecar.current.currentTime - targetSec) > .15) {
+      sidecar.current.currentTime = targetSec;
+    }
+  }, [jumpSpan, material.duration]);
+  useEffect(() => {
+    syncMediaToJump();
+  }, [syncMediaToJump]);
   useEffect(() => {
     for (const media of [player.current, sidecar.current]) {
       if (!media) continue;
@@ -306,9 +406,10 @@ function Editor({ material, service, onBusy, allowClips }: { material: LocalMate
       y: Math.max(height, Math.min(98, (event.clientY - dragOffset.current.y - plane.top) / plane.height * 100)) });
   }
   return <>
-    <div className="clip-title"><h2>{material.name}</h2>
+    <div className="clip-title"><h2>{jumpSpan ? jumpSpan.videoTitle : material.name}</h2>
       {allowClips && material.video && <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? 'Recolher edição' : 'Editar corte'}</button>}
     </div>
+    {jumpSpan && <p className="clip-jump-banner" role="status">Trecho citado posicionado em <strong>{formatPlayerTime(Math.round(jumpSpan.startSec * 1000))} – {formatPlayerTime(Math.round(jumpSpan.endSec * 1000))}</strong></p>}
     {busy && <div className="clip-render-progress">
       <label>Renderizando o corte <progress max={100} value={progress?.percent} /></label>
       <div>
@@ -328,7 +429,7 @@ function Editor({ material, service, onBusy, allowClips }: { material: LocalMate
     <video ref={player} onClick={togglePlayback} onDoubleClick={() => void toggleFullscreen()} controls={false} disablePictureInPicture autoPlay playsInline preload="metadata" src={material.video ?? material.audio ?? undefined}
       style={pictureStyle}
       onPlay={() => { if (!endingRef.current) setPlaying(true); }} onEnded={() => { if (!endingRef.current) setPlaying(false); }}
-      onPlaying={() => { const media = player.current; if (media) { if (media.muted !== muted) media.muted = muted; media.volume = volume; } syncAudio(true); setPlaying(true); }} onSeeked={() => syncAudio()} onTimeUpdate={() => { syncAudio(); updateClock(); }} onLoadedMetadata={updateClock} onDurationChange={updateClock}
+      onPlaying={() => { const media = player.current; if (media) { if (media.muted !== muted) media.muted = muted; media.volume = volume; } syncAudio(true); setPlaying(true); }} onSeeked={() => syncAudio()} onTimeUpdate={() => { syncAudio(); updateClock(); }} onLoadedMetadata={() => { updateClock(); syncMediaToJump(); }} onDurationChange={updateClock}
       onPause={() => { sidecar.current?.pause(); if (!endingRef.current) setPlaying(false); }} onWaiting={() => sidecar.current?.pause()}
       onRateChange={() => syncAudio()}
       onError={() => setError('O player não conseguiu reproduzir este formato. Confira os codecs de mídia instalados.')} />

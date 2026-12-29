@@ -170,6 +170,105 @@ export type Answer =
       readonly latency_ms?: SearchLatency;
     };
 
+export interface IndexedVideoSummary {
+  readonly video_id: string;
+  readonly video_title: string;
+  readonly preacher_name: string;
+  readonly language: string;
+  readonly chunk_count: number;
+  readonly indexed_at: string;
+  readonly folder_available: boolean;
+}
+
+export interface RagIndexState {
+  readonly index_version: string;
+  readonly embedding_model: string;
+  readonly total_videos: number;
+  readonly total_chunks: number;
+  readonly last_folder: string;
+  readonly videos: readonly IndexedVideoSummary[];
+}
+
+export interface RagIndexProgress {
+  readonly current: number;
+  readonly total: number;
+  readonly percent: number;
+  readonly video_title: string;
+  readonly stage: string;
+}
+
+export interface RagIndexComplete {
+  readonly indexed: number;
+  readonly skipped: number;
+  readonly total_discovered: number;
+  readonly chunks_indexed: number;
+  readonly state: RagIndexState;
+}
+
+export interface RagVideoRemoved {
+  readonly video_id: string;
+  readonly state: RagIndexState;
+}
+
+export interface RagSearchComplete {
+  readonly query: string;
+  readonly mode: SearchMode;
+  readonly hits: readonly SearchHit[];
+  readonly latency_ms: SearchLatency;
+}
+
+export interface RagAskComplete {
+  readonly question: string;
+  readonly mode: SearchMode;
+  readonly answer: Answer;
+  readonly hits: readonly SearchHit[];
+}
+
+export type RagBridgeEvent =
+  | { readonly event: 'ready'; readonly value: RagIndexState }
+  | { readonly event: 'state'; readonly value: RagIndexState }
+  | { readonly event: 'index_progress'; readonly value: RagIndexProgress }
+  | { readonly event: 'index_complete'; readonly value: RagIndexComplete }
+  | { readonly event: 'video_removed'; readonly value: RagVideoRemoved }
+  | { readonly event: 'search_status'; readonly value: string }
+  | { readonly event: 'search_complete'; readonly value: RagSearchComplete }
+  | { readonly event: 'ask_complete'; readonly value: RagAskComplete }
+  | { readonly event: 'cancelled'; readonly value: string }
+  | { readonly event: 'error'; readonly value: string }
+  | { readonly event: 'closed'; readonly value: string };
+
+export interface RagQueryFilterInput {
+  readonly video_ids?: readonly string[];
+  readonly preacher_names?: readonly string[];
+  readonly book_id?: UsfmBookId;
+  readonly chapter?: number;
+}
+
+export type RagBridgeRequest =
+  | { readonly action: 'status' }
+  | { readonly action: 'cancel' }
+  | {
+      readonly action: 'index';
+      readonly folder: string;
+      readonly mode: ChunkingMode;
+      readonly force?: boolean;
+    }
+  | { readonly action: 'remove_video'; readonly video_id: string }
+  | {
+      readonly action: 'search';
+      readonly query: string;
+      readonly mode: SearchMode;
+      readonly top_k?: number;
+      readonly filters?: RagQueryFilterInput;
+    }
+  | {
+      readonly action: 'ask';
+      readonly question: string;
+      readonly mode: SearchMode;
+      readonly top_k?: number;
+      readonly filters?: RagQueryFilterInput;
+    };
+
 const USFM_SET: ReadonlySet<string> = new Set<string>(USFM_BOOK_IDS);
 const SEGMENT_ID_PATTERN = /^s([1-9]\d*)$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
@@ -390,4 +489,122 @@ export function validateAnswer(value: unknown): value is Answer {
     return typeof value.refusal_reason === 'string' && REFUSAL_REASONS.has(value.refusal_reason);
   }
   return false;
+}
+
+const SEARCH_MODES: ReadonlySet<string> = new Set<SearchMode>([
+  'hybrid_rrf',
+  'lexical_bm25',
+  'vector',
+]);
+
+export function isSearchMode(value: unknown): value is SearchMode {
+  return typeof value === 'string' && SEARCH_MODES.has(value);
+}
+
+export function validateIndexedVideoSummary(value: unknown): value is IndexedVideoSummary {
+  if (!isObject(value)) return false;
+  return (
+    isNonEmptyText(value.video_id) &&
+    isNonEmptyText(value.video_title) &&
+    isNonEmptyText(value.preacher_name) &&
+    isNonEmptyText(value.language) &&
+    isNonNegativeInt(value.chunk_count) &&
+    isNonEmptyText(value.indexed_at) &&
+    typeof value.folder_available === 'boolean'
+  );
+}
+
+export function validateRagIndexState(value: unknown): value is RagIndexState {
+  if (!isObject(value)) return false;
+  if (
+    !isNonEmptyText(value.index_version) ||
+    !isNonEmptyText(value.embedding_model) ||
+    !isNonNegativeInt(value.total_videos) ||
+    !isNonNegativeInt(value.total_chunks) ||
+    typeof value.last_folder !== 'string' ||
+    !Array.isArray(value.videos)
+  ) {
+    return false;
+  }
+  return (
+    value.videos.length === value.total_videos &&
+    value.videos.every(validateIndexedVideoSummary)
+  );
+}
+
+export function validateRagBridgeEvent(value: unknown): value is RagBridgeEvent {
+  if (!isObject(value) || typeof value.event !== 'string') return false;
+  const payload = value.value;
+  switch (value.event) {
+    case 'ready':
+    case 'state':
+      return validateRagIndexState(payload);
+    case 'index_progress':
+      return (
+        isObject(payload) &&
+        isPositiveInt(payload.current) &&
+        isPositiveInt(payload.total) &&
+        payload.current <= payload.total &&
+        typeof payload.percent === 'number' &&
+        Number.isFinite(payload.percent) &&
+        payload.percent >= 0 &&
+        payload.percent <= 100 &&
+        typeof payload.video_title === 'string' &&
+        typeof payload.stage === 'string'
+      );
+    case 'index_complete':
+      return (
+        isObject(payload) &&
+        isNonNegativeInt(payload.indexed) &&
+        isNonNegativeInt(payload.skipped) &&
+        isNonNegativeInt(payload.total_discovered) &&
+        isNonNegativeInt(payload.chunks_indexed) &&
+        validateRagIndexState(payload.state)
+      );
+    case 'video_removed':
+      return (
+        isObject(payload) &&
+        isNonEmptyText(payload.video_id) &&
+        validateRagIndexState(payload.state)
+      );
+    case 'search_status':
+    case 'cancelled':
+    case 'error':
+    case 'closed':
+      return typeof payload === 'string';
+    case 'search_complete':
+      return (
+        isObject(payload) &&
+        isNonEmptyText(payload.query) &&
+        isSearchMode(payload.mode) &&
+        Array.isArray(payload.hits) &&
+        payload.hits.every(validateSearchHit) &&
+        validateSearchLatency(payload.latency_ms)
+      );
+    case 'ask_complete':
+      return (
+        isObject(payload) &&
+        isNonEmptyText(payload.question) &&
+        isSearchMode(payload.mode) &&
+        validateAnswer(payload.answer) &&
+        Array.isArray(payload.hits) &&
+        payload.hits.every(validateSearchHit)
+      );
+    default:
+      return false;
+  }
+}
+
+export function formatSpanClock(seconds: number): string {
+  const clamped = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const hrs = Math.floor(clamped / 3600);
+  const mins = Math.floor((clamped % 3600) / 60);
+  const secs = clamped % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function formatSpanRange(startSec: number, endSec: number): string {
+  return `${formatSpanClock(startSec)} – ${formatSpanClock(endSec)}`;
 }

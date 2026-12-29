@@ -7,6 +7,7 @@ mod materials;
 mod media_stream;
 mod package;
 mod reader;
+mod sermon_rag;
 
 use std::path::PathBuf;
 
@@ -149,6 +150,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(clips::Folders::default());
             app.manage(extraction::Sessions::default());
+            app.manage(sermon_rag::Sessions::default());
             app.manage(media_stream::MediaStreams::default());
             app.manage(LibraryPath(
                 app.path().app_local_data_dir()?.join("library.sqlite3"),
@@ -165,6 +167,7 @@ pub fn run() {
             save_preferences,
             clips::clip_show_exports,
             clips::clip_open,
+            clips::clip_open_indexed_video,
             clips::clip_cancel_open,
             clips::clip_captions,
             clips::clip_frame,
@@ -176,13 +179,18 @@ pub fn run() {
             extraction::extraction_request,
             extraction::extraction_close,
             extraction::extraction_folder_label,
-            extraction::extraction_pick_folder
+            extraction::extraction_pick_folder,
+            sermon_rag::rag_open,
+            sermon_rag::rag_request,
+            sermon_rag::rag_close,
+            sermon_rag::rag_pick_folder
         ])
         .build(tauri::generate_context!())
         .expect("Não foi possível iniciar The Bible System")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 extraction::close_all(app);
+                sermon_rag::close_all(app);
             }
         });
 }

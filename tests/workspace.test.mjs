@@ -63,6 +63,15 @@ test('aba de extração pode ser movida e restaurada sem perder sua identidade',
   assert.ok(parseWorkspace(closeTab(state, tab.id)));
 });
 
+test('aba de busca em pregações pode ser movida e restaurada sem perder sua identidade', () => {
+  const tab = { id: 'sermon-search-1', kind: 'sermon-search', title: 'Buscar pregações' };
+  let state = addTab(initialWorkspace(), tab, 'pane-materials');
+  state = moveTab(state, tab.id, 'pane-bible', 'bottom', 'pane-rag', 'split-rag');
+  assert.equal(state.tabs.find(t => t.id === tab.id), tab);
+  assert.deepEqual(parseWorkspace(JSON.parse(JSON.stringify(state))), state);
+  assert.ok(parseWorkspace(closeTab(state, tab.id)));
+});
+
 test('restaurar um contexto antigo abre Materiais e preserva o painel e a Bíblia', () => {
   const legacy = addTab(initialWorkspace(), { id: 'legacy', title: 'Contexto antigo', kind: 'context',
     selection: { revision: 'r', contextId: 'c', startMs: 900, passage: { book: 'GEN', chapter: 2, verse: '1' } } }, 'pane-materials');

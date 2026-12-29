@@ -4,6 +4,7 @@ from .agy_client import (
     DEFAULT_AGY_MODEL,
     AgyCliError,
     AgyEnvelope,
+    RagOperationCancelled,
     build_agy_headless_command,
     parse_agy_json_envelope,
     run_agy_headless,
@@ -172,6 +173,7 @@ __all__ = [
     "DEFAULT_AGY_MODEL",
     "DEFAULT_CHUNKING_AGY_MODEL",
     "DEFAULT_CPU_BATCH_SIZE",
+    "DEFAULT_DESKTOP_INDEX_VERSION",
     "DEFAULT_EMBEDDING_MODEL",
     "DEFAULT_MAX_EVIDENCE_CHUNKS",
     "DEFAULT_MAX_EVIDENCE_TOKENS",
@@ -190,6 +192,8 @@ __all__ = [
     "INDEX_META_TABLE_NAME",
     "IndexCompatibilityError",
     "IndexMetadata",
+    "IndexedSourceRecord",
+    "IndexedSourcesRegistry",
     "LanceDbSearchRepository",
     "LlmChunkBoundary",
     "LocalExtractionTranscriptSource",
@@ -197,11 +201,14 @@ __all__ = [
     "MULTILINGUAL_E5_BASE_PROFILE",
     "QaExecutionTrace",
     "REFUSAL_MESSAGE",
+    "RagBridgeSession",
+    "RagOperationCancelled",
     "RawLlmCitation",
     "RawSynthesisOutput",
     "RawVttCue",
     "RepositoryError",
     "RetrievalResult",
+    "SOURCES_REGISTRY_FILENAME",
     "SYNTHESIS_PROMPT_VERSION",
     "SearchHit",
     "SearchLatency",
@@ -233,6 +240,7 @@ __all__ = [
     "compute_chunking_schema_sha256",
     "decode_vtt_line",
     "deduplicate_overlapping_hits",
+    "discover_extraction_folders",
     "embed_chunk_drafts",
     "estimate_subword_tokens",
     "extract_manifest_metadata",
@@ -267,3 +275,20 @@ __all__ = [
     "validate_index_version",
     "validate_safe_identifier",
 ]
+
+_BRIDGE_EXPORTS = frozenset({
+    "DEFAULT_DESKTOP_INDEX_VERSION",
+    "SOURCES_REGISTRY_FILENAME",
+    "IndexedSourceRecord",
+    "IndexedSourcesRegistry",
+    "RagBridgeSession",
+    "discover_extraction_folders",
+})
+
+
+def __getattr__(name: str) -> object:
+    if name in _BRIDGE_EXPORTS:
+        from . import bridge as _bridge
+
+        return getattr(_bridge, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

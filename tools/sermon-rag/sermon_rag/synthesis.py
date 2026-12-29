@@ -8,7 +8,7 @@ import threading
 import time
 from typing import Callable, Literal, Sequence
 
-from .agy_client import AgyCliError, AgyEnvelope, run_agy_headless
+from .agy_client import AgyCliError, AgyEnvelope, RagOperationCancelled, run_agy_headless
 from .batch_cache import EMPTY_TOKEN_USAGE, add_token_usage
 from .chunking import TokenCounter, estimate_subword_tokens
 from .contracts import (
@@ -275,9 +275,11 @@ class AntigravitySynthesisProvider:
         config: AntigravitySynthesisConfig | None = None,
         *,
         agy_runner: AgyPromptRunner | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> None:
         self._config = config or AntigravitySynthesisConfig()
         self._agy_runner = agy_runner
+        self._cancel_event = cancel_event
         self._semaphore = threading.BoundedSemaphore(self._config.max_concurrency)
 
     @property
@@ -289,9 +291,16 @@ class AntigravitySynthesisProvider:
         return self._config
 
     def _invoke_agy(self, prompt: str) -> AgyEnvelope:
+        if self._cancel_event is not None and self._cancel_event.is_set():
+            raise RagOperationCancelled("Síntese via 'agy' cancelada.")
         with self._semaphore:
+            if self._cancel_event is not None and self._cancel_event.is_set():
+                raise RagOperationCancelled("Síntese via 'agy' cancelada.")
             if self._agy_runner is not None:
-                return self._agy_runner(prompt)
+                envelope = self._agy_runner(prompt)
+                if self._cancel_event is not None and self._cancel_event.is_set():
+                    raise RagOperationCancelled("Síntese via 'agy' cancelada.")
+                return envelope
             return run_agy_headless(
                 prompt,
                 "synthesis",
@@ -301,6 +310,7 @@ class AntigravitySynthesisProvider:
                 model=self._config.model,
                 sandbox=True,
                 isolate_cwd=True,
+                cancel_event=self._cancel_event,
             )
 
     def synthesize(self, request: SynthesisRequest) -> RawSynthesisResult:
@@ -574,11 +584,14 @@ class SermonQaService:
         retrieval: RetrievalResult,
         *,
         overall_started_perf: float | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> Answer:
         if not isinstance(question, str) or not question.strip():
             raise ValueError("question deve ser texto não vazio.")
         if not isinstance(retrieval, RetrievalResult):
             raise TypeError("retrieval deve ser instância de RetrievalResult.")
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Consulta cancelada antes da síntese.")
 
         qa_stage_started = time.perf_counter()
         retrieved_ids = tuple(h.chunk_id for h in retrieval.hits)
@@ -630,6 +643,8 @@ class SermonQaService:
         final_refusal_reason: RefusalReason = "synthesis_validation_failed"
 
         for attempt in range(1, max_calls + 1):
+            if cancel_event is not None and cancel_event.is_set():
+                raise RagOperationCancelled("Consulta cancelada durante a síntese.")
             request = SynthesisRequest(
                 question=question.strip(),
                 evidence=selected_evidence,

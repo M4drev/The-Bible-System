@@ -22,7 +22,10 @@
     "resources": {
       "../tools/material-extraction/material_extraction/*.py": "material-extraction/material_extraction/",
       "../tools/material-extraction/material_extraction/fonts/*": "material-extraction/material_extraction/fonts/",
-      "../tools/material-extraction/requirements.txt": "material-extraction/requirements.txt"
+      "../tools/material-extraction/requirements.txt": "material-extraction/requirements.txt",
+      "../tools/sermon-rag/sermon_rag/*.py": "sermon-rag/sermon_rag/",
+      "../tools/sermon-rag/sermon_rag/schemas/*.json": "sermon-rag/sermon_rag/schemas/",
+      "../tools/sermon-rag/requirements.txt": "sermon-rag/requirements.txt"
     }
   }
 }

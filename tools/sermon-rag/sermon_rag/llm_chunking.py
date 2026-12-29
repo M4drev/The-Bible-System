@@ -9,7 +9,7 @@ import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
 
-from .agy_client import AgyCliError, AgyEnvelope, run_agy_headless
+from .agy_client import AgyCliError, AgyEnvelope, RagOperationCancelled, run_agy_headless
 from .batch_cache import (
     EMPTY_TOKEN_USAGE,
     ChunkingBatchCache,
@@ -364,12 +364,16 @@ class AgyChunkBoundaryProvider:
         agy_runner: AgyPromptRunner | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
         clock: Callable[[], str] | None = None,
+        cancel_event: threading.Event | None = None,
+        on_batch_progress: Callable[[int, int, int, int], None] | None = None,
     ) -> None:
         self._config = config or AgyChunkingConfig()
         self._token_counter = token_counter
         self._agy_runner = agy_runner
         self._sleep_fn = sleep_fn
         self._clock = clock
+        self._cancel_event = cancel_event
+        self._on_batch_progress = on_batch_progress
         self._cache = ChunkingBatchCache(self._config.cache_dir)
         self._semaphore = threading.BoundedSemaphore(self._config.max_concurrency)
         self._schema_sha256 = compute_chunking_schema_sha256()
@@ -383,10 +387,18 @@ class AgyChunkBoundaryProvider:
     def last_telemetry(self) -> ChunkingTelemetry | None:
         return self._last_telemetry
 
+    def _check_cancelled(self) -> None:
+        if self._cancel_event is not None and self._cancel_event.is_set():
+            raise RagOperationCancelled("Segmentação via 'agy' cancelada.")
+
     def _invoke_agy(self, prompt: str) -> AgyEnvelope:
+        self._check_cancelled()
         with self._semaphore:
+            self._check_cancelled()
             if self._agy_runner is not None:
-                return self._agy_runner(prompt)
+                envelope = self._agy_runner(prompt)
+                self._check_cancelled()
+                return envelope
             return run_agy_headless(
                 prompt,
                 "chunking",
@@ -396,6 +408,7 @@ class AgyChunkBoundaryProvider:
                 model=self._config.model,
                 sandbox=True,
                 isolate_cwd=True,
+                cancel_event=self._cancel_event,
             )
 
     def _validate_cached_boundaries(
@@ -438,6 +451,7 @@ class AgyChunkBoundaryProvider:
 
         cursor_idx = 1
         while cursor_idx <= total_segments:
+            self._check_cancelled()
             batches_total += 1
             end_idx = select_sliding_batch_end_idx(
                 segments,
@@ -447,6 +461,8 @@ class AgyChunkBoundaryProvider:
                 min_tail_tokens=options.target_min_tokens,
                 token_counter=self._token_counter,
             )
+            if self._on_batch_progress is not None:
+                self._on_batch_progress(batches_total, cursor_idx, end_idx, total_segments)
 
             ctx_count = self._config.context_window_segments
             ctx_start = max(1, cursor_idx - ctx_count)
@@ -521,6 +537,7 @@ class AgyChunkBoundaryProvider:
                         discarded_all.extend(batch_discarded)
                         break
                     except (AgyCliError, BatchValidationError) as err:
+                        self._check_cancelled()
                         last_error = err
                         if attempt < max_attempts:
                             retries_total += 1
@@ -529,7 +546,12 @@ class AgyChunkBoundaryProvider:
                             else:
                                 correction_feedback = None
                             if self._config.retry_backoff_seconds > 0:
-                                self._sleep_fn(self._config.retry_backoff_seconds * attempt)
+                                delay = self._config.retry_backoff_seconds * attempt
+                                if self._cancel_event is not None:
+                                    if self._cancel_event.wait(delay):
+                                        raise RagOperationCancelled("Segmentação via 'agy' cancelada.") from err
+                                else:
+                                    self._sleep_fn(delay)
 
                 if batch_boundaries is None:
                     completed_batches = batches_total - 1

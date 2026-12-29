@@ -63,3 +63,9 @@ PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json
 ```sh
 PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -c 'import json, pathlib, tempfile, sermon_rag as sr; from sermon_rag.ports import ChunkingOptions; prov = sr.SentenceTransformerEmbeddingProvider(batch_size=4); svc = sr.SermonChunkingService(token_counter=prov.make_token_counter()); repo = sr.LanceDbSearchRepository.open_versioned(pathlib.Path(tempfile.gettempdir()) / "tbs-lancedb-qa", index_version="v1"); idx = sr.SermonVideoIndexer(repository=repo, embedding_provider=prov, chunking_service=svc); idx.index_extraction_folder(pathlib.Path("tests/fixtures/sermon-rag/extractions/youtube-PrdG01Lc15X"), ChunkingOptions(mode="deterministic_baseline", index_version="v1", target_min_tokens=60, target_max_tokens=140)); qa = sr.SermonQaService(search_service=sr.SermonSearchService(repository=repo, embedding_provider=prov), synthesis_provider=sr.AntigravitySynthesisProvider(), token_counter=prov.make_token_counter()); ans = qa.ask("Segundo Lucas 15:17-20, o que significa o arrependimento bíblico na fala do pregador?", mode="hybrid_rrf", top_k=5); print(json.dumps(ans.to_dict(), ensure_ascii=False, indent=2))'
 ```
+
+## Bridge NDJSON usada pelo aplicativo desktop Tauri (`sermon_rag.bridge`)
+
+```sh
+printf '{"action":"status"}\n' | TBS_RAG_DATA_DIR=/tmp/tbs-rag-demo PYTHONPATH=tools/sermon-rag tools/sermon-rag/.venv/bin/python -B -u -m sermon_rag.bridge
+```

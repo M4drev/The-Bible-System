@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import re
+import threading
 from typing import Any, Protocol, Sequence
 
+from .agy_client import RagOperationCancelled
 from .chunking import TokenCounter
 from .contracts import (
     BASELINE_EMBEDDING_MODEL,
@@ -463,17 +465,26 @@ class SentenceTransformerEmbeddingProvider:
                     f"excedem o limite máximo de {limit} tokens do modelo '{self._profile.model_id}'."
                 )
 
-    def embed_documents(self, texts: Sequence[str]) -> tuple[tuple[float, ...], ...]:
+    def embed_documents(
+        self,
+        texts: Sequence[str],
+        *,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[tuple[float, ...], ...]:
         if not isinstance(texts, (list, tuple)):
             raise ValueError("texts deve ser sequência de strings.")
         if not texts:
             return ()
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Geração de embeddings cancelada.")
 
         formatted = [format_document_prompt(text, self._profile) for text in texts]
         self._assert_within_token_window(formatted, kind="document")
 
         all_vectors: list[tuple[float, ...]] = []
         for start in range(0, len(formatted), self._batch_size):
+            if cancel_event is not None and cancel_event.is_set():
+                raise RagOperationCancelled("Geração de embeddings cancelada.")
             batch = formatted[start : start + self._batch_size]
             raw_batch = self._backend.encode_batches(batch, batch_size=self._batch_size)
             validated = _validate_and_convert_vector_matrix(
@@ -483,6 +494,8 @@ class SentenceTransformerEmbeddingProvider:
             )
             all_vectors.extend(validated)
 
+        if cancel_event is not None and cancel_event.is_set():
+            raise RagOperationCancelled("Geração de embeddings cancelada.")
         return tuple(all_vectors)
 
     def embed_query(self, query: str) -> tuple[float, ...]:

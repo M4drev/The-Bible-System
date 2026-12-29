@@ -7,12 +7,16 @@ import {
   EMBEDDING_DIMENSION,
   REFUSAL_MESSAGE,
   USFM_BOOK_IDS,
+  formatSpanClock,
+  formatSpanRange,
   isUsfmBookId,
   parseSegmentNumber,
   validateAnswer,
   validateBibleReference,
   validateChunk,
   validateCitation,
+  validateRagBridgeEvent,
+  validateRagIndexState,
   validateSearchHit,
   validateSearchLatency,
   validateTokenUsage,
@@ -146,4 +150,121 @@ test('rejeita violações temporais, lacunas de segmentos, USFM inválido, dimen
     }),
     false,
   );
+});
+
+test('valida protocolo de eventos IPC da bridge desktop e formatação de intervalos', () => {
+  assert.equal(formatSpanClock(2.4), '00:02');
+  assert.equal(formatSpanClock(125.9), '02:05');
+  assert.equal(formatSpanClock(3661), '1:01:01');
+  assert.equal(formatSpanRange(2, 24), '00:02 – 00:24');
+
+  const validState = {
+    index_version: 'v1',
+    embedding_model: 'google/embeddinggemma-300m',
+    total_videos: 1,
+    total_chunks: 3,
+    last_folder: '/tmp/extractions',
+    videos: [
+      {
+        video_id: golden.video_id,
+        video_title: golden.video_title,
+        preacher_name: golden.preacher_name,
+        language: 'pt-BR',
+        chunk_count: 3,
+        indexed_at: '2026-12-29T20:00:00Z',
+        folder_available: true,
+      },
+    ],
+  };
+
+  assert.equal(validateRagIndexState(validState), true);
+  assert.equal(validateRagIndexState({ ...validState, total_videos: 2 }), false);
+  assert.equal(validateRagBridgeEvent({ event: 'ready', value: validState }), true);
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'index_progress',
+      value: {
+        current: 1,
+        total: 2,
+        percent: 50,
+        video_title: golden.video_title,
+        stage: 'Gerando vetores 768D…',
+      },
+    }),
+    true,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'index_progress',
+      value: { current: 3, total: 2, percent: 150, video_title: '', stage: '' },
+    }),
+    false,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'index_complete',
+      value: {
+        indexed: 1,
+        skipped: 0,
+        total_discovered: 1,
+        chunks_indexed: 3,
+        state: validState,
+      },
+    }),
+    true,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'search_complete',
+      value: {
+        query: 'Lucas 15',
+        mode: 'hybrid_rrf',
+        hits: golden.search_hits,
+        latency_ms: {
+          embedding_ms: 45.2,
+          search_ms: 8.1,
+          synthesis_ms: 0,
+          total_ms: 53.3,
+        },
+      },
+    }),
+    true,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'ask_complete',
+      value: {
+        question: 'O que significa cair em si?',
+        mode: 'hybrid_rrf',
+        answer: golden.answers.answered,
+        hits: golden.search_hits,
+      },
+    }),
+    true,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'ask_complete',
+      value: {
+        question: 'Pergunta sem evidência',
+        mode: 'hybrid_rrf',
+        answer: golden.answers.refused,
+        hits: [],
+      },
+    }),
+    true,
+  );
+  assert.equal(
+    validateRagBridgeEvent({
+      event: 'ask_complete',
+      value: {
+        question: 'Inválida sem citação',
+        mode: 'hybrid_rrf',
+        answer: golden.invalid_samples.answer_without_citation,
+        hits: golden.search_hits,
+      },
+    }),
+    false,
+  );
+  assert.equal(validateRagBridgeEvent({ event: 'unknown_event', value: {} }), false);
 });
