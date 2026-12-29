@@ -14,6 +14,8 @@ from typing import Any
 
 from .contracts import SchemaName, TokenUsage, _schema_path, validate_against_schema
 
+DEFAULT_AGY_MODEL = "gemini-helium-low"
+
 
 class AgyCliError(RuntimeError):
     """Erro explícito de invocação, timeout ou violação de schema na CLI `agy`."""
@@ -36,7 +38,7 @@ def build_agy_headless_command(
     timeout_seconds: int = 90,
     agy_executable: str = "agy",
     effort: str | None = None,
-    model: str | None = None,
+    model: str | None = DEFAULT_AGY_MODEL,
     sandbox: bool = True,
 ) -> list[str]:
     if not isinstance(prompt, str) or not prompt.strip():
@@ -140,7 +142,7 @@ def run_agy_headless(
     timeout_seconds: int = 90,
     agy_executable: str = "agy",
     effort: str | None = None,
-    model: str | None = None,
+    model: str | None = DEFAULT_AGY_MODEL,
     sandbox: bool = True,
     cwd: Path | None = None,
     isolate_cwd: bool = True,

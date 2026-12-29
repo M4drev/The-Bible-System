@@ -29,6 +29,7 @@ from .contracts import (
 from .ports import ChunkingOptions
 
 CHUNKING_PROMPT_VERSION = "t18-lumber-v1"
+DEFAULT_CHUNKING_AGY_MODEL = "gemini-helium-high"
 _WHITESPACE_RE = re.compile(r"\s+")
 
 AgyPromptRunner = Callable[[str], AgyEnvelope]
@@ -329,8 +330,8 @@ class AgyChunkingConfig:
     retry_backoff_seconds: float = 1.0
     max_concurrency: int = 1
     agy_executable: str = "agy"
-    effort: str | None = "low"
-    model: str | None = None
+    effort: str | None = "high"
+    model: str | None = DEFAULT_CHUNKING_AGY_MODEL
     prompt_version: str = CHUNKING_PROMPT_VERSION
 
     def __post_init__(self) -> None:

@@ -18,7 +18,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["chunk_id", "video_id", "start_sec", "end_sec"],
+        "required": ["chunk_id", "video_id"],
         "properties": {
           "chunk_id": {
             "type": "string",
@@ -27,14 +27,6 @@
           "video_id": {
             "type": "string",
             "minLength": 1
-          },
-          "start_sec": {
-            "type": "number",
-            "minimum": 0
-          },
-          "end_sec": {
-            "type": "number",
-            "minimum": 0
           }
         }
       }

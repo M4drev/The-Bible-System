@@ -119,8 +119,6 @@ export interface SearchHit {
 export interface RawLlmCitation {
   readonly chunk_id: string;
   readonly video_id: string;
-  readonly start_sec: number;
-  readonly end_sec: number;
 }
 
 export interface RawSynthesisOutput {
@@ -328,6 +326,35 @@ export function validateSearchHit(value: unknown): value is SearchHit {
   return value.bible_references.every(validateBibleReference);
 }
 
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isNonNegativeFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+export function validateTokenUsage(value: unknown): value is TokenUsage {
+  if (!isObject(value)) return false;
+  return (
+    isNonNegativeInt(value.input_tokens) &&
+    isNonNegativeInt(value.output_tokens) &&
+    isNonNegativeInt(value.thinking_tokens) &&
+    isNonNegativeInt(value.cache_read_tokens) &&
+    isNonNegativeInt(value.total_tokens)
+  );
+}
+
+export function validateSearchLatency(value: unknown): value is SearchLatency {
+  if (!isObject(value)) return false;
+  return (
+    isNonNegativeFiniteNumber(value.embedding_ms) &&
+    isNonNegativeFiniteNumber(value.search_ms) &&
+    isNonNegativeFiniteNumber(value.synthesis_ms) &&
+    isNonNegativeFiniteNumber(value.total_ms)
+  );
+}
+
 export function validateCitation(value: unknown): value is Citation {
   if (!isObject(value)) return false;
   return (
@@ -349,6 +376,8 @@ const REFUSAL_REASONS: ReadonlySet<string> = new Set<RefusalReason>([
 
 export function validateAnswer(value: unknown): value is Answer {
   if (!isObject(value)) return false;
+  if (value.usage !== undefined && !validateTokenUsage(value.usage)) return false;
+  if (value.latency_ms !== undefined && !validateSearchLatency(value.latency_ms)) return false;
   if (value.status === 'answered') {
     if (!isNonEmptyText(value.answer)) return false;
     if (value.refusal_reason !== null) return false;

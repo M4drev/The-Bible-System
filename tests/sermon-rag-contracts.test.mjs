@@ -14,6 +14,8 @@ import {
   validateChunk,
   validateCitation,
   validateSearchHit,
+  validateSearchLatency,
+  validateTokenUsage,
   validateTranscriptSegment,
 } from '../src/features/sermon-search/domain/contracts.ts';
 
@@ -106,4 +108,42 @@ test('rejeita violações temporais, lacunas de segmentos, USFM inválido, dimen
   );
   assert.equal(validateAnswer(inv.answer_without_citation), false);
   assert.equal(validateAnswer(inv.refusal_wrong_message), false);
+
+  const validUsage = {
+    input_tokens: 1420,
+    output_tokens: 185,
+    thinking_tokens: 0,
+    cache_read_tokens: 0,
+    total_tokens: 1605,
+  };
+  const validLatency = {
+    embedding_ms: 148.8,
+    search_ms: 20.3,
+    synthesis_ms: 4120.5,
+    total_ms: 4289.6,
+  };
+  assert.equal(validateTokenUsage(validUsage), true);
+  assert.equal(validateSearchLatency(validLatency), true);
+  assert.equal(
+    validateAnswer({
+      ...golden.answers.answered,
+      usage: validUsage,
+      latency_ms: validLatency,
+    }),
+    true,
+  );
+  assert.equal(
+    validateAnswer({
+      ...golden.answers.answered,
+      usage: { ...validUsage, total_tokens: -1 },
+    }),
+    false,
+  );
+  assert.equal(
+    validateAnswer({
+      ...golden.answers.refused,
+      latency_ms: { ...validLatency, synthesis_ms: Number.NaN },
+    }),
+    false,
+  );
 });

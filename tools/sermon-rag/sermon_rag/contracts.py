@@ -503,14 +503,31 @@ class SearchHit:
 class RawLlmCitation:
     chunk_id: str
     video_id: str
-    start_sec: float
-    end_sec: float
 
     def __post_init__(self) -> None:
         _require_non_empty_str(self.chunk_id, "chunk_id")
         _require_non_empty_str(self.video_id, "video_id")
-        object.__setattr__(self, "start_sec", _require_finite_number(self.start_sec, "start_sec"))
-        object.__setattr__(self, "end_sec", _require_finite_number(self.end_sec, "end_sec"))
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RawLlmCitation:
+        if not isinstance(data, dict):
+            raise ValueError("Item de citations em RawSynthesisOutput deve ser objeto.")
+        extra_keys = set(data.keys()) - {"chunk_id", "video_id"}
+        if extra_keys:
+            raise ValueError(
+                f"Campos não permitidos em RawLlmCitation: {sorted(extra_keys)}. "
+                "A IA deve informar apenas 'chunk_id' e 'video_id'."
+            )
+        return cls(
+            chunk_id=data["chunk_id"],
+            video_id=data["video_id"],
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "chunk_id": self.chunk_id,
+            "video_id": self.video_id,
+        }
 
 
 @dataclass(frozen=True)
@@ -526,10 +543,27 @@ class RawSynthesisOutput:
         if not isinstance(self.citations, (list, tuple)):
             raise ValueError("citations deve ser sequência.")
         items = tuple(
-            c if isinstance(c, RawLlmCitation) else RawLlmCitation(**c)
+            c if isinstance(c, RawLlmCitation) else RawLlmCitation.from_dict(c)
             for c in self.citations
         )
         object.__setattr__(self, "citations", items)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RawSynthesisOutput:
+        if not isinstance(data, dict):
+            raise ValueError("RawSynthesisOutput exige dicionário JSON.")
+        return cls(
+            status=data["status"],
+            answer=data["answer"],
+            citations=tuple(RawLlmCitation.from_dict(c) for c in data["citations"]),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "answer": self.answer,
+            "citations": [c.to_dict() for c in self.citations],
+        }
 
 
 @dataclass(frozen=True)
@@ -567,6 +601,17 @@ class Citation:
             text_original=data["text_original"],
         )
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "chunk_id": self.chunk_id,
+            "video_id": self.video_id,
+            "video_title": self.video_title,
+            "preacher_name": self.preacher_name,
+            "start_sec": self.start_sec,
+            "end_sec": self.end_sec,
+            "text_original": self.text_original,
+        }
+
 
 @dataclass(frozen=True)
 class TokenUsage:
@@ -596,6 +641,15 @@ class TokenUsage:
             total_tokens=int(data.get("total_tokens", 0)),
         )
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "input_tokens": self.input_tokens,
+            "output_tokens": self.output_tokens,
+            "thinking_tokens": self.thinking_tokens,
+            "cache_read_tokens": self.cache_read_tokens,
+            "total_tokens": self.total_tokens,
+        }
+
 
 @dataclass(frozen=True)
 class SearchLatency:
@@ -610,6 +664,23 @@ class SearchLatency:
             if val < 0:
                 raise ValueError(f"{field_name} deve ser >= 0.")
             object.__setattr__(self, field_name, val)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SearchLatency:
+        return cls(
+            embedding_ms=data["embedding_ms"],
+            search_ms=data["search_ms"],
+            synthesis_ms=data["synthesis_ms"],
+            total_ms=data["total_ms"],
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "embedding_ms": self.embedding_ms,
+            "search_ms": self.search_ms,
+            "synthesis_ms": self.synthesis_ms,
+            "total_ms": self.total_ms,
+        }
 
 
 @dataclass(frozen=True)
@@ -628,6 +699,10 @@ class Answer:
             c if isinstance(c, Citation) else Citation.from_dict(c) for c in self.citations
         )
         object.__setattr__(self, "citations", items)
+        if self.usage is not None and not isinstance(self.usage, TokenUsage):
+            raise ValueError("usage deve ser instância de TokenUsage ou None.")
+        if self.latency_ms is not None and not isinstance(self.latency_ms, SearchLatency):
+            raise ValueError("latency_ms deve ser instância de SearchLatency ou None.")
         if self.status == "answered":
             _require_non_empty_str(self.answer, "answer")
             if not items:
@@ -648,7 +723,9 @@ class Answer:
     def from_dict(cls, data: dict[str, Any]) -> Answer:
         usage = TokenUsage.from_dict(data["usage"]) if data.get("usage") is not None else None
         latency = (
-            SearchLatency(**data["latency_ms"]) if data.get("latency_ms") is not None else None
+            SearchLatency.from_dict(data["latency_ms"])
+            if data.get("latency_ms") is not None
+            else None
         )
         return cls(
             status=data["status"],
@@ -658,6 +735,19 @@ class Answer:
             usage=usage,
             latency_ms=latency,
         )
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "status": self.status,
+            "answer": self.answer,
+            "citations": [c.to_dict() for c in self.citations],
+            "refusal_reason": self.refusal_reason,
+        }
+        if self.usage is not None:
+            payload["usage"] = self.usage.to_dict()
+        if self.latency_ms is not None:
+            payload["latency_ms"] = self.latency_ms.to_dict()
+        return payload
 
 
 def _schema_path(name: SchemaName) -> Path:

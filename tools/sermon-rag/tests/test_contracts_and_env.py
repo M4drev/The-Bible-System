@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from sermon_rag.agy_client import (
+    DEFAULT_AGY_MODEL,
     AgyCliError,
     build_agy_headless_command,
     parse_agy_json_envelope,
@@ -107,6 +108,8 @@ class ContractsAndEnvironmentTests(unittest.TestCase):
         self.assertIn("--disable-slash-commands", cmd)
         self.assertIn("--mode", cmd)
         self.assertIn("plan", cmd)
+        self.assertIn("--model", cmd)
+        self.assertIn(DEFAULT_AGY_MODEL, cmd)
 
         raw_envelope = json.dumps(self.golden["agy_synthesis_envelope"], ensure_ascii=False)
         parsed = parse_agy_json_envelope(raw_envelope, 0, "", "synthesis")
