@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
@@ -13,15 +14,22 @@ import unicodedata
 from .contracts import (
     DEFAULT_EMBEDDING_MODEL,
     EMBEDDING_DIMENSION,
+    USFM_BOOK_IDS,
     BibleReference,
     Chunk,
     SearchHit,
 )
-from .ports import SearchQuery
+from .ports import SearchFilters, SearchQuery
+from .retrieval import (
+    DEFAULT_RRF_K,
+    deduplicate_overlapping_hits,
+    fuse_rankings_rrf,
+)
 
 CHUNKS_TABLE_NAME = "sermon_chunks"
 INDEX_META_TABLE_NAME = "sermon_index_meta"
 FTS_LANGUAGE = "Portuguese"
+_USFM_FILTER_SET = frozenset(USFM_BOOK_IDS)
 
 _SAFE_VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _SAFE_IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -306,12 +314,26 @@ class LanceDbSearchRepository:
         *,
         index_version: str,
         embedding_model: str = DEFAULT_EMBEDDING_MODEL,
+        rrf_k: int = DEFAULT_RRF_K,
+        max_overlap_ratio: float = 0.0,
         clock: Any = None,
     ) -> None:
         self._index_version = validate_index_version(index_version)
         if not isinstance(embedding_model, str) or not embedding_model.strip():
             raise ValueError("embedding_model deve ser texto não vazio.")
+        if isinstance(rrf_k, bool) or not isinstance(rrf_k, int) or rrf_k < 1:
+            raise ValueError("rrf_k deve ser inteiro >= 1.")
+        if (
+            isinstance(max_overlap_ratio, bool)
+            or not isinstance(max_overlap_ratio, (int, float))
+            or not math.isfinite(max_overlap_ratio)
+            or max_overlap_ratio < 0.0
+            or max_overlap_ratio >= 1.0
+        ):
+            raise ValueError("max_overlap_ratio deve ser número finito no intervalo [0.0, 1.0).")
         self._embedding_model = embedding_model.strip()
+        self._rrf_k = rrf_k
+        self._max_overlap_ratio = float(max_overlap_ratio)
         self._clock = clock
 
         db_path = Path(db_dir)
@@ -333,6 +355,8 @@ class LanceDbSearchRepository:
         *,
         index_version: str,
         embedding_model: str = DEFAULT_EMBEDDING_MODEL,
+        rrf_k: int = DEFAULT_RRF_K,
+        max_overlap_ratio: float = 0.0,
         clock: Any = None,
     ) -> LanceDbSearchRepository:
         target = resolve_versioned_lancedb_dir(base_dir, index_version)
@@ -340,6 +364,8 @@ class LanceDbSearchRepository:
             target,
             index_version=index_version,
             embedding_model=embedding_model,
+            rrf_k=rrf_k,
+            max_overlap_ratio=max_overlap_ratio,
             clock=clock,
         )
 
@@ -604,23 +630,109 @@ class LanceDbSearchRepository:
             )
         return tuple(hits)
 
-    def probe_fts(self, query_text: str, *, limit: int = 10) -> tuple[SearchHit, ...]:
-        """Consulta direta ao índice FTS/BM25 em português (inspeção/verificação do índice da T19)."""
-        normalized_query = normalize_portuguese_fts_query(query_text)
-        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-            raise ValueError("limit deve ser inteiro >= 1.")
-        if self.count_chunks() == 0:
-            return ()
+    @staticmethod
+    def _validate_query_vector(query_vector: Sequence[float] | None) -> list[float]:
+        if not isinstance(query_vector, (list, tuple)) or len(query_vector) != EMBEDDING_DIMENSION:
+            raise ValueError(f"query_vector deve conter exatamente {EMBEDDING_DIMENSION} coordenadas.")
+        coords: list[float] = []
+        for raw in query_vector:
+            if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
+                raise ValueError("query_vector contém valores inválidos ou não finitos.")
+            coords.append(float(raw))
+        return coords
 
-        rows = (
-            self._table.search(
-                normalized_query,
-                query_type="fts",
-                fts_columns="text_search",
+    @staticmethod
+    def _validate_search_filters(filters: SearchFilters | None) -> None:
+        if filters is None:
+            return
+        if not isinstance(filters, SearchFilters):
+            raise TypeError("SearchQuery.filters deve ser instância de SearchFilters ou None.")
+        if filters.video_ids is not None:
+            if not isinstance(filters.video_ids, (list, tuple)):
+                raise ValueError("SearchFilters.video_ids deve ser sequência de strings.")
+            for vid in filters.video_ids:
+                validate_safe_identifier(vid, "filters.video_ids[]")
+        if filters.preacher_names is not None:
+            if not isinstance(filters.preacher_names, (list, tuple)):
+                raise ValueError("SearchFilters.preacher_names deve ser sequência de strings.")
+            for name in filters.preacher_names:
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError("SearchFilters.preacher_names[] deve ser texto não vazio.")
+        if filters.book_id is not None:
+            if not isinstance(filters.book_id, str) or filters.book_id not in _USFM_FILTER_SET:
+                raise ValueError(f"book_id USFM inválido em SearchFilters: '{filters.book_id}'.")
+        if filters.chapter is not None:
+            if isinstance(filters.chapter, bool) or not isinstance(filters.chapter, int) or filters.chapter < 1:
+                raise ValueError("SearchFilters.chapter deve ser inteiro >= 1.")
+            if filters.book_id is None:
+                raise ValueError("SearchFilters.chapter exige book_id USFM definido.")
+
+    def _resolve_filter_where_clause(self, filters: SearchFilters | None) -> tuple[bool, str | None]:
+        """Resolve pré-filtro SQL seguro para FTS e vetor (incluindo projeção USFM em bible_references)."""
+        if filters is None:
+            return True, None
+
+        if filters.video_ids is not None and len(filters.video_ids) == 0:
+            return False, None
+        if filters.preacher_names is not None and len(filters.preacher_names) == 0:
+            return False, None
+
+        clauses: list[str] = []
+        if filters.video_ids is not None:
+            vids = ", ".join(_sql_string_literal(vid) for vid in dict.fromkeys(filters.video_ids))
+            clauses.append(f"video_id IN ({vids})")
+        if filters.preacher_names is not None:
+            names = ", ".join(
+                _sql_string_literal(name.strip())
+                for name in dict.fromkeys(n.strip() for n in filters.preacher_names)
             )
-            .limit(limit)
-            .to_list()
+            clauses.append(f"preacher_name IN ({names})")
+
+        scalar_where = " AND ".join(clauses) if clauses else None
+
+        if filters.book_id is None:
+            return True, scalar_where
+
+        scan = self._table.search()
+        if scalar_where is not None:
+            scan = scan.where(scalar_where)
+        rows = scan.select(["chunk_id", "bible_references"]).to_list()
+
+        matching_ids: list[str] = []
+        for row in rows:
+            refs = row.get("bible_references") or ()
+            if any(
+                ref["book_id"] == filters.book_id
+                and (filters.chapter is None or int(ref["chapter"]) == filters.chapter)
+                for ref in refs
+            ):
+                matching_ids.append(validate_safe_identifier(row["chunk_id"], "chunk_id"))
+
+        if not matching_ids:
+            return False, None
+
+        in_literals = ", ".join(_sql_string_literal(cid) for cid in dict.fromkeys(matching_ids))
+        return True, f"chunk_id IN ({in_literals})"
+
+    def _search_lexical_candidates(
+        self,
+        query_text: str,
+        *,
+        limit: int,
+        where_clause: str | None = None,
+    ) -> tuple[SearchHit, ...]:
+        if not re.findall(r"\w+", query_text, flags=re.UNICODE):
+            return ()
+        normalized_query = normalize_portuguese_fts_query(query_text)
+        builder = self._table.search(
+            normalized_query,
+            query_type="fts",
+            fts_columns="text_search",
         )
+        if where_clause is not None:
+            builder = builder.where(where_clause, prefilter=True)
+        rows = builder.limit(limit).to_list()
+
         hits: list[SearchHit] = []
         for rank, row in enumerate(rows, 1):
             raw_score = float(row.get("_score", 0.0))
@@ -637,29 +749,18 @@ class LanceDbSearchRepository:
             )
         return tuple(hits)
 
-    def probe_vector(
+    def _search_vector_candidates(
         self,
-        query_vector: Sequence[float],
+        coords: list[float],
         *,
-        limit: int = 10,
+        limit: int,
+        where_clause: str | None = None,
     ) -> tuple[SearchHit, ...]:
-        """Consulta direta à coluna vetorial 768D por cosseno (inspeção/verificação do índice da T19)."""
-        if not isinstance(query_vector, (list, tuple)) or len(query_vector) != EMBEDDING_DIMENSION:
-            raise ValueError(f"query_vector deve conter exatamente {EMBEDDING_DIMENSION} coordenadas.")
-        coords = [float(v) for v in query_vector]
-        if not all(math.isfinite(v) for v in coords):
-            raise ValueError("query_vector contém valores não finitos.")
-        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-            raise ValueError("limit deve ser inteiro >= 1.")
-        if self.count_chunks() == 0:
-            return ()
+        builder = self._table.search(coords, vector_column_name="embedding").metric("cosine")
+        if where_clause is not None:
+            builder = builder.where(where_clause, prefilter=True)
+        rows = builder.limit(limit).to_list()
 
-        rows = (
-            self._table.search(coords, vector_column_name="embedding")
-            .metric("cosine")
-            .limit(limit)
-            .to_list()
-        )
         hits: list[SearchHit] = []
         for rank, row in enumerate(rows, 1):
             dist = float(row.get("_distance", 1.0))
@@ -676,7 +777,110 @@ class LanceDbSearchRepository:
             )
         return tuple(hits)
 
-    def search(self, query: SearchQuery) -> Sequence[SearchHit]:
-        raise NotImplementedError(
-            "A recuperação híbrida (BM25 + vetor + RRF) e deduplicação de overlap pertencem à tarefa T20."
+    def probe_fts(self, query_text: str, *, limit: int = 10) -> tuple[SearchHit, ...]:
+        """Consulta direta ao índice FTS/BM25 em português (inspeção/verificação do índice da T19)."""
+        if not isinstance(query_text, str) or not query_text.strip():
+            raise ValueError("query_text deve ser texto não vazio.")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit deve ser inteiro >= 1.")
+        if self.count_chunks() == 0:
+            return ()
+        return self._search_lexical_candidates(query_text, limit=limit)
+
+    def probe_vector(
+        self,
+        query_vector: Sequence[float],
+        *,
+        limit: int = 10,
+    ) -> tuple[SearchHit, ...]:
+        """Consulta direta à coluna vetorial 768D por cosseno (inspeção/verificação do índice da T19)."""
+        coords = self._validate_query_vector(query_vector)
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit deve ser inteiro >= 1.")
+        if self.count_chunks() == 0:
+            return ()
+        return self._search_vector_candidates(coords, limit=limit)
+
+    def search(self, query: SearchQuery) -> tuple[SearchHit, ...]:
+        """Executa recuperação léxica (BM25), vetorial (768D) ou híbrida paralela (RRF) com deduplicação de overlap."""
+        if not isinstance(query, SearchQuery):
+            raise TypeError("query deve ser instância de SearchQuery.")
+        if not isinstance(query.text, str) or not query.text.strip():
+            raise ValueError("SearchQuery.text deve ser texto não vazio.")
+        if query.mode not in ("hybrid_rrf", "lexical_bm25", "vector"):
+            raise ValueError(f"SearchMode inválido: '{query.mode}'.")
+        if isinstance(query.top_k, bool) or not isinstance(query.top_k, int) or query.top_k < 1:
+            raise ValueError("SearchQuery.top_k deve ser inteiro >= 1.")
+        if (
+            isinstance(query.candidate_pool_size, bool)
+            or not isinstance(query.candidate_pool_size, int)
+            or query.candidate_pool_size < 1
+        ):
+            raise ValueError("SearchQuery.candidate_pool_size deve ser inteiro >= 1.")
+
+        self._validate_search_filters(query.filters)
+        coords: list[float] | None = None
+        if query.mode in ("vector", "hybrid_rrf"):
+            coords = self._validate_query_vector(query.query_embedding)
+
+        if self.count_chunks() == 0:
+            return ()
+
+        possible, where_clause = self._resolve_filter_where_clause(query.filters)
+        if not possible:
+            return ()
+
+        effective_pool = max(query.candidate_pool_size, query.top_k)
+
+        if query.mode == "lexical_bm25":
+            lexical_candidates = self._search_lexical_candidates(
+                query.text,
+                limit=effective_pool,
+                where_clause=where_clause,
+            )
+            return deduplicate_overlapping_hits(
+                lexical_candidates,
+                top_k=query.top_k,
+                max_overlap_ratio=self._max_overlap_ratio,
+            )
+
+        if query.mode == "vector":
+            assert coords is not None
+            vector_candidates = self._search_vector_candidates(
+                coords,
+                limit=effective_pool,
+                where_clause=where_clause,
+            )
+            return deduplicate_overlapping_hits(
+                vector_candidates,
+                top_k=query.top_k,
+                max_overlap_ratio=self._max_overlap_ratio,
+            )
+
+        assert coords is not None
+        with ThreadPoolExecutor(max_workers=2, thread_name_prefix="sermon-rag-hybrid") as executor:
+            lex_future = executor.submit(
+                self._search_lexical_candidates,
+                query.text,
+                limit=effective_pool,
+                where_clause=where_clause,
+            )
+            vec_future = executor.submit(
+                self._search_vector_candidates,
+                coords,
+                limit=effective_pool,
+                where_clause=where_clause,
+            )
+            lexical_candidates = lex_future.result()
+            vector_candidates = vec_future.result()
+
+        fused = fuse_rankings_rrf(
+            lexical_candidates,
+            vector_candidates,
+            rrf_k=self._rrf_k,
+        )
+        return deduplicate_overlapping_hits(
+            fused,
+            top_k=query.top_k,
+            max_overlap_ratio=self._max_overlap_ratio,
         )

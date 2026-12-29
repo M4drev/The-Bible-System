@@ -478,6 +478,26 @@ class SearchHit:
             vector_score=data["vector_score"],
         )
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "chunk_id": self.chunk_id,
+            "video_id": self.video_id,
+            "video_title": self.video_title,
+            "preacher_name": self.preacher_name,
+            "segment_ids": list(self.segment_ids),
+            "start_sec": self.start_sec,
+            "end_sec": self.end_sec,
+            "language": self.language,
+            "topic": self.topic,
+            "bible_references": [ref.to_dict() for ref in self.bible_references],
+            "text_original": self.text_original,
+            "score": self.score,
+            "lexical_rank": self.lexical_rank,
+            "vector_rank": self.vector_rank,
+            "lexical_score": self.lexical_score,
+            "vector_score": self.vector_score,
+        }
+
 
 @dataclass(frozen=True)
 class RawLlmCitation:

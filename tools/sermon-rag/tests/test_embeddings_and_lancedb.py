@@ -507,9 +507,19 @@ class EmbeddingsAndLanceDbTests(unittest.TestCase):
             self.assertEqual(repo.probe_fts("graca"), ())
             self.assertEqual(repo.probe_vector(vid_b_chunks[0].embedding), ())
 
-            # search() híbrido permanece explicitamente reservado para a T20
-            with self.assertRaises(NotImplementedError):
+            # Em tabela vazia, search() valida query_embedding em modos vetoriais e retorna () quando válido
+            with self.assertRaises(ValueError):
                 repo.search(SearchQuery(text="graça", mode="hybrid_rrf"))
+            self.assertEqual(
+                repo.search(
+                    SearchQuery(
+                        text="graça",
+                        mode="hybrid_rrf",
+                        query_embedding=vid_b_chunks[0].embedding,
+                    )
+                ),
+                (),
+            )
 
     def test_incremental_video_indexer_idempotency_and_e5_option_adaptation(self) -> None:
         backend = _DeterministicEncoderBackend()

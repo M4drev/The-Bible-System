@@ -29,7 +29,7 @@
 - **Suíte completa do worker Python (`27` testes executados + `1` teste live do `agy` da `T18` opcional):** [test_embeddings_and_lancedb.py](../../../tools/sermon-rag/tests/test_embeddings_and_lancedb.py), [test_llm_chunking_and_canon.py](../../../tools/sermon-rag/tests/test_llm_chunking_and_canon.py), [test_ingestion_and_chunking.py](../../../tools/sermon-rag/tests/test_ingestion_and_chunking.py) e [test_contracts_and_env.py](../../../tools/sermon-rag/tests/test_contracts_and_env.py) aprovados.
 - **Contratos TypeScript, tipagem, lint e build:** `node --test tests/sermon-rag-contracts.test.mjs`, `npm run check` e `npm run build` aprovados sem avisos.
 
-## 3. Limitações conhecidas (escopo das próximas tarefas)
+## 3. Limitações da etapa e evolução subsequente
 
-- `LanceDbSearchRepository.search(...)` permanece reservado para a `T20` (`E11`), que implementará a busca paralela `BM25 + vetor`, a fusão de rankings por **RRF** e a deduplicação de trechos vizinhos sobrepostos pelo `overlap`.
+- Na entrega original da `T19`, `LanceDbSearchRepository.search(...)` ficou reservado e foi concluído em seguida na [recuperação híbrida e deduplicação da T20](recuperacao-hibrida-t20.md) (`E11`).
 - Nenhum fluxo visual do aplicativo desktop Tauri foi alterado nesta etapa; a integração de UI e automação funcional WebKitGTK no Fedora ocorrerá na `T22` (`E12`).
