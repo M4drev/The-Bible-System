@@ -39,7 +39,8 @@ python -m material_extraction
 
 A versão direta do yt-dlp foi fixada na versão disponível e testada neste Fedora.
 Atualizações futuras devem atualizar `requirements.txt` e `pyproject.toml` juntas e
-repetir os testes. O extra `default` instala os componentes EJS do yt-dlp.
+repetir os testes. Os extras `default` e `curl-cffi` instalam os componentes EJS e o
+suporte de impersonação HTTP/TLS usado pelo extrator do YouTube.
 O pacote também oferece a entrada `material-extraction` quando instalado com pip.
 
 ## Usar
@@ -70,6 +71,11 @@ O pacote também oferece a entrada `material-extraction` quando instalado com pi
 
 Um link de vídeo que também contenha `list=` abre a seleção da playlist por padrão.
 Desmarque a opção correspondente para tratar esse link apenas como vídeo.
+As URLs de mídia obtidas na consulta são temporárias. Se o YouTube recusar o áudio ou o
+vídeo com **HTTP 403** no download, o worker descarta os parciais do arquivo, consulta o
+vídeo de novo **uma única vez** e repete a obtenção com o mesmo formato ou o equivalente
+da qualidade escolhida. O formato efetivo é registrado no manifesto. HTTP 429 continua
+interrompendo o lote sem nova tentativa.
 Conteúdos privados, bloqueados, removidos ou que exigem autenticação podem falhar.
 Não há configuração de cookies, login ou tentativa de contornar restrições nesta versão.
 Transmissões ao vivo e eventos futuros são recusados até seu encerramento.

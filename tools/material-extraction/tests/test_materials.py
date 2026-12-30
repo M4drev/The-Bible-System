@@ -12,12 +12,14 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from PIL import Image
 
 from material_extraction.domain import Options, format_size, parse_links, video_source
-from material_extraction.process import Cancelled, ExtractionError, ProcessRunner, RateLimited
+from material_extraction.process import (Cancelled, ExtractionError, ProcessRunner, RateLimited,
+                                         is_forbidden_media_error, is_rate_limit_error)
 from material_extraction.service import MaterialService, estimate
-from material_extraction.worker import tracks_from
+from material_extraction.worker import execute as worker_execute, tracks_from
 
 
 VIDEO = "BaW_jenozKc"
@@ -261,6 +263,153 @@ class StorageBehaviorTests(unittest.TestCase):
             [video_source(VIDEO), video_source("abcdefghijk")], Options())
         self.assertEqual(len(prepared), 1)
         self.assertEqual(len(failures), 1)
+
+    def test_service_reuses_refreshed_info_and_updates_manifest_selection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            item = plan()
+            item["options"] = asdict(Options(audio="MP3 256 kbps", video="Até 720p", subtitles=False))
+            item["info"] = {"id": VIDEO, "title": "Vídeo com URL expirada", "duration": 10,
+                            "extractor_key": "Youtube", "thumbnail": "https://example.test/thumb.jpg",
+                            "token": "stale"}
+            item["media"] = {
+                "audio": {"format_id": "251-1", "size": 1024, "approximate": False},
+                "video": {"format_id": "398+251-1", "size": 4096, "approximate": False},
+            }
+            refreshed_selection = {"format_id": "251", "size": 2048, "approximate": False,
+                                   "ext": "webm", "height": None, "acodec": "opus", "vcodec": "none"}
+            refreshed_info = {**item["info"], "token": "fresh"}
+
+            class RefreshingRunner(FixtureRunner):
+                def request(self, request):
+                    self.requests.append(request)
+                    destination = Path(request["destination"])
+                    if request["kind"] == "audio":
+                        (destination / "content.mp3").write_bytes(b"refreshed-audio")
+                        return {"ok": True, "info": refreshed_info, "selection": refreshed_selection}
+                    if request["kind"] == "video":
+                        (destination / "content.mkv").write_bytes(b"refreshed-video")
+                        return {"ok": True}
+                    if request["kind"] == "thumbnail":
+                        (destination / "content.jpg").write_bytes(b"thumb")
+                        return {"ok": True}
+                    return super().request(request)
+
+            runner = RefreshingRunner()
+            result = MaterialService(runner, lambda *_: None).download([item], Path(directory))
+            self.assertEqual(result["complete"], 1)
+            self.assertEqual(runner.requests[0]["info"]["token"], "stale")
+            self.assertEqual(runner.requests[0]["video"], "Até 720p")
+            self.assertEqual(runner.requests[1]["info"]["token"], "fresh")
+            manifest = json.loads(next(Path(directory).rglob("manifest.json")).read_text())
+            self.assertEqual(manifest["status"], "complete")
+            self.assertEqual(manifest["media_selection"]["audio"]["format_id"], "251")
+            audio_file = next(f for f in manifest["files"] if f["kind"] == "audio")
+            self.assertEqual(audio_file["selection"]["format_id"], "251")
+
+
+class ForbiddenRecoveryWorkerTests(unittest.TestCase):
+    def test_error_classification_keeps_403_and_429_distinct(self):
+        self.assertTrue(is_forbidden_media_error(Exception("ERROR: unable to download video data: HTTP Error 403: Forbidden")))
+        self.assertFalse(is_forbidden_media_error(Exception("HTTP Error 429: Too Many Requests")))
+        self.assertTrue(is_rate_limit_error(Exception("HTTP Error 429: Too Many Requests")))
+
+    def test_worker_refreshes_youtube_media_once_on_403_and_cleans_partials(self):
+        extract_calls = []
+        download_tokens = []
+
+        class FakeYoutubeDL:
+            def __init__(self, options):
+                self.options = options
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def sanitize_info(self, info):
+                return copy.deepcopy(info)
+
+            def extract_info(self, url, download=False):
+                extract_calls.append((url, download, self.options.get("format")))
+                return {"id": VIDEO, "_type": "video", "extractor_key": "Youtube", "token": "fresh",
+                        "format_id": "251", "filesize": 2048, "ext": "webm", "acodec": "opus", "vcodec": "none",
+                        "formats": [{"format_id": "251", "filesize": 2048, "ext": "webm",
+                                     "acodec": "opus", "vcodec": "none"}]}
+
+            def process_ie_result(self, info, download=True):
+                if not download:
+                    return {**info, "format_id": info.get("format_id", "251-1")}
+                destination = Path(self.options["outtmpl"]).parent
+                download_tokens.append(info.get("token"))
+                if info.get("token") == "stale":
+                    (destination / "content.webm.part").write_bytes(b"stale-partial")
+                    raise RuntimeError("ERROR: unable to download video data: HTTP Error 403: Forbidden")
+                if list(destination.glob("*.part")):
+                    raise AssertionError("Arquivo .part anterior não foi limpo antes da renovação")
+                (destination / "content.webm").write_bytes(b"fresh-media")
+                return info
+
+        with tempfile.TemporaryDirectory() as destination:
+            request = {"action": "fetch", "kind": "audio", "format_id": "251-1",
+                       "audio": "Original (sem reconverter)", "video": "Até 720p",
+                       "destination": destination,
+                       "info": {"id": VIDEO, "extractor_key": "Youtube", "token": "stale",
+                                "format_id": "251-1",
+                                "formats": [{"format_id": "251-1", "filesize": 1024, "ext": "webm"}]}}
+            with patch("yt_dlp.YoutubeDL", FakeYoutubeDL), patch("material_extraction.worker.emit"):
+                response = worker_execute(request)
+            self.assertEqual(len(extract_calls), 1)
+            self.assertEqual(extract_calls[0], (f"https://www.youtube.com/watch?v={VIDEO}", False, "251-1/bestaudio/best"))
+            self.assertEqual(download_tokens, ["stale", "fresh"])
+            self.assertEqual(response["selection"]["format_id"], "251")
+            self.assertEqual(response["info"]["token"], "fresh")
+            self.assertEqual([p.name for p in Path(destination).iterdir()], ["content.webm"])
+
+    def test_worker_does_not_refresh_on_429_or_non_youtube_or_persistent_403(self):
+        extract_calls = []
+
+        class AlwaysFailYoutubeDL:
+            def __init__(self, options):
+                self.options = options
+                self.error = AlwaysFailYoutubeDL.current_error
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def sanitize_info(self, info):
+                return copy.deepcopy(info)
+
+            def extract_info(self, url, download=False):
+                extract_calls.append(url)
+                return {"id": VIDEO, "_type": "video", "extractor_key": "Youtube",
+                        "format_id": "251", "filesize": 1024, "ext": "webm"}
+
+            def process_ie_result(self, info, download=True):
+                if not download:
+                    return {**info, "format_id": "251-1"}
+                raise RuntimeError(self.error)
+
+        with tempfile.TemporaryDirectory() as destination:
+            base_req = {"action": "fetch", "kind": "video", "format_id": "398+251-1",
+                        "audio": "MP3 192 kbps", "video": "Até 720p", "destination": destination}
+            with patch("yt_dlp.YoutubeDL", AlwaysFailYoutubeDL), patch("material_extraction.worker.emit"):
+                AlwaysFailYoutubeDL.current_error = "HTTP Error 429: Too Many Requests"
+                with self.assertRaisesRegex(RuntimeError, "429"):
+                    worker_execute({**base_req, "info": {"id": VIDEO, "extractor_key": "Youtube"}})
+                self.assertEqual(extract_calls, [])
+
+                AlwaysFailYoutubeDL.current_error = "HTTP Error 403: Forbidden"
+                with self.assertRaisesRegex(RuntimeError, "403"):
+                    worker_execute({**base_req, "info": {"id": VIDEO, "extractor": "generic"}})
+                self.assertEqual(extract_calls, [])
+
+                with self.assertRaisesRegex(RuntimeError, "403"):
+                    worker_execute({**base_req, "info": {"id": VIDEO, "extractor_key": "Youtube"}})
+                self.assertEqual(len(extract_calls), 1)
 
 
 class LocalWorkerTests(unittest.TestCase):

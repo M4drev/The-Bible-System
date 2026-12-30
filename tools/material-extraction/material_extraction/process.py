@@ -27,6 +27,11 @@ def is_rate_limit_error(error: Exception) -> bool:
     return re.search(r"\bHTTP(?:\s+Error)?\s+429\b|\bToo Many Requests\b", str(error), re.IGNORECASE) is not None
 
 
+def is_forbidden_media_error(error: Exception) -> bool:
+    return (not is_rate_limit_error(error)
+            and re.search(r"\bHTTP(?:\s+Error)?\s+403\b|\b403:\s*Forbidden\b", str(error), re.IGNORECASE) is not None)
+
+
 class ProcessRunner:
     def __init__(self, stop: threading.Event, emit):
         self.stop = stop

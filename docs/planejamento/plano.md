@@ -25,7 +25,7 @@
 - **E02 — Biblioteca e leitura offline** (T02 e T03 entregues, T04 cancelada)
   - [x] **T02 — Preparar pacote bíblico.** Preservar original, origem, créditos, cobertura e revisão. O pacote publicado é BLIVRE. [Manifesto](../../content/packages/blivre/manifest.json) e [conferência das fontes](../historico/acervo-inicial.md#snapshots-e-conferência-t02).
   - [x] **T03 — Leitor offline.** Abrir capítulo, buscar texto, ajustar fonte e retomar a passagem. Preservar a indisponibilidade das referências de edições retiradas. [Testes no Fedora](../engenharia/evidencias/leitor-offline-fedora.md) e [migração para BLIVRE](../historico/decisoes-de-escopo.md#verificação-desta-revisão).
-- [x] **T14 (E04) — Baixar mídia.** Selecionar itens, formato e destino. Preservar as faixas pt-BR disponíveis, origem e estado do download, inclusive em cancelamentos. [Verificações da integração](../engenharia/evidencias/integracao-extracao-t14.md#verificações).
+- [x] **T14 (E04) — Baixar mídia.** Selecionar itens, formato e destino. Preservar as faixas pt-BR disponíveis, origem e estado do download, inclusive em cancelamentos. [Verificações da integração](../engenharia/evidencias/integracao-extracao-t14.md#verificações) e [correção do HTTP 403 em 29/12/2026](../engenharia/evidencias/integracao-extracao-t14.md#correção-do-http-403-em-29122026).
 - [x] **E09 — Reprodução local e cortes**
   - [x] **T15 — Abrir pasta, assistir e exportar.** Marcar e visualizar o intervalo, exportar MP4 vertical com os tempos da legenda e acompanhar a exportação durante a reprodução. [Conferência no Fedora](../engenharia/evidencias/cortes-verticais.md#conferência-no-fedora-44).
 

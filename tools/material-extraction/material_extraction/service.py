@@ -58,7 +58,8 @@ class MaterialService:
                 jobs = []
                 for kind, selection in plan["media"].items():
                     jobs.append((kind, kind, {"format_id": selection["format_id"],
-                                              "audio": plan["options"]["audio"]},
+                                              "audio": plan["options"]["audio"],
+                                              "video": plan["options"]["video"]},
                                  {"selection": selection, "language": info.get("language")}))
                 if plan["options"]["subtitles"]:
                     for track_index, track in enumerate(plan["tracks"], 1):
@@ -87,8 +88,15 @@ class MaterialService:
                               f"{label} {origin} {metadata.get('language') or ''}")
                     self.emit("progress", 0)
                     try:
-                        self.runner.request({"action": "fetch", "info": info, "kind": kind,
-                                             "destination": str(directory), **extra})
+                        response = self.runner.request({"action": "fetch", "info": info, "kind": kind,
+                                                        "destination": str(directory), **extra})
+                        if isinstance(response, dict):
+                            refreshed = response.get("info")
+                            if isinstance(refreshed, dict) and refreshed.get("id") == info["id"]:
+                                info = refreshed
+                            if kind in {"audio", "video"} and isinstance(response.get("selection"), dict):
+                                metadata = {**metadata, "selection": response["selection"]}
+                                run.manifest["media_selection"][kind] = response["selection"]
                         run.record_files(directory, kind, metadata, self.runner.check)
                     except Cancelled:
                         raise

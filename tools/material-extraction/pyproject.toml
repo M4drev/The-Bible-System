@@ -7,7 +7,7 @@ name = "material-extraction"
 version = "0.1.0"
 description = "Obtenção de áudio, vídeo e transcrições do YouTube com proveniência"
 requires-python = ">=3.11"
-dependencies = ["yt-dlp[default]==2026.8.19", "Pillow==12.3.0"]
+dependencies = ["yt-dlp[default,curl-cffi]==2026.12.12", "Pillow==12.3.0"]
 
 [project.gui-scripts]
 material-extraction = "material_extraction.gui:main"

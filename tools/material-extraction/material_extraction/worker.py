@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .domain import (Options, format_size, select_transcript_tracks, supports_transcript_language,
                      video_selector, video_source)
-from .process import is_rate_limit_error
+from .process import is_forbidden_media_error, is_rate_limit_error
 
 
 def emit(event, value, **details):
@@ -74,6 +74,46 @@ def selected_summary(info):
             "acodec": info.get("acodec"), "vcodec": info.get("vcodec")}
 
 
+def media_format_selector(kind: str, video_quality: str = "Não baixar vídeo") -> str:
+    if kind == "audio":
+        return "bestaudio/best"
+    quality = video_quality if video_quality != "Não baixar vídeo" else "Melhor disponível"
+    selector = video_selector(quality)
+    if os.environ.get("TBS_ANDROID_RUNTIME"):
+        # H.264/AAC em MP4 pode ser decodificado por hardware nos aparelhos de referência.
+        video_part, fallback = selector.split("/")
+        return (video_part.replace("+bestaudio", "[vcodec^=avc1]+bestaudio[acodec^=mp4a]")
+                + "/" + fallback + "[vcodec^=avc1]/" + selector)
+    return selector
+
+
+def is_youtube_video_info(info: dict) -> bool:
+    extractor = str(info.get("extractor_key") or info.get("extractor") or "").lower()
+    if extractor != "youtube":
+        return False
+    try:
+        video_source(str(info.get("id", "")))
+    except ValueError:
+        return False
+    return True
+
+
+def prepare_cached_info(info: dict) -> dict:
+    cached = copy.deepcopy(info)
+    cached.pop("requested_subtitles", None)
+    cached.pop("requested_downloads", None)
+    cached.pop("requested_formats", None)
+    cached["subtitles"] = {}
+    cached["automatic_captions"] = {}
+    return cached
+
+
+def clear_partial_files(destination: Path) -> None:
+    for entry in destination.iterdir():
+        if entry.is_file():
+            entry.unlink()
+
+
 def fetch_thumbnail(ydl, url, destination: Path):
     from io import BytesIO
     from PIL import Image, UnidentifiedImageError
@@ -133,12 +173,7 @@ def execute(request):
             if chosen.audio != "Não baixar áudio":
                 media["audio"] = selected_summary(info)
             if chosen.video != "Não baixar vídeo":
-                selector = video_selector(chosen.video)
-                if os.environ.get("TBS_ANDROID_RUNTIME"):
-                    # H.264/AAC em MP4 pode ser decodificado por hardware nos aparelhos de referência.
-                    video_part, fallback = selector.split("/")
-                    selector = (video_part.replace("+bestaudio", "[vcodec^=avc1]+bestaudio[acodec^=mp4a]")
-                                + "/" + fallback + "[vcodec^=avc1]/" + selector)
+                selector = media_format_selector("video", chosen.video)
                 video_options = base_options() | {"format": selector}
                 with yt_dlp.YoutubeDL(video_options) as video_ydl:
                     selected = video_ydl.process_ie_result(copy.deepcopy(info), download=False)
@@ -152,36 +187,63 @@ def execute(request):
             return {"ok": True}
         info = request["info"]
         # Nenhuma configuração global do yt-dlp é lida e nenhum plugin é carregado.
-        info.pop("requested_subtitles", None)
-        info.pop("requested_downloads", None)
-        info.pop("requested_formats", None)
-        info["subtitles"] = {}
-        info["automatic_captions"] = {}
+        cached_info = prepare_cached_info(info)
         destination = Path(request["destination"])
         options.update(outtmpl=str(destination / "content.%(ext)s"),
                        progress_hooks=[progress])
         if request["kind"] == "transcript":
             track = request["track"]
-            if not select_transcript_tracks([track], info.get("language")):
+            if not select_transcript_tracks([track], cached_info.get("language")):
                 raise ValueError("As transcrições estão limitadas a português do Brasil (pt-BR).")
             field = "subtitles" if track["kind"] == "published" else "automatic_captions"
-            info[field] = {track["language"]: track["variants"]}
+            cached_info[field] = {track["language"]: track["variants"]}
             options.update(skip_download=True, writesubtitles=field == "subtitles",
                            writeautomaticsub=field == "automatic_captions",
                            subtitleslangs=["all"], subtitlesformat="vtt/best",
                            sleep_interval_subtitles=5, retries=0,
                            postprocessors=[{"key": "FFmpegSubtitlesConvertor", "format": "vtt"}])
-        else:
-            options["format"] = request["format_id"]
-            options["merge_output_format"] = "mp4" if os.environ.get("TBS_ANDROID_RUNTIME") else "mkv"
-            audio = request.get("audio", "")
-            if request["kind"] == "audio":
-                options["postprocessors"] = [{"key": "FFmpegExtractAudio",
-                    "preferredcodec": "mp3" if audio.startswith("MP3") else "best",
-                    "preferredquality": audio.split()[1] if audio.startswith("MP3") else "5"}]
-        with yt_dlp.YoutubeDL(options) as ydl:
-            ydl.process_ie_result(info, download=True)
-        return {"ok": True}
+            with yt_dlp.YoutubeDL(options) as ydl:
+                ydl.process_ie_result(cached_info, download=True)
+            return {"ok": True}
+        youtube_media = is_youtube_video_info(info)
+        fallback_selector = media_format_selector(request["kind"], request.get("video", "Melhor disponível"))
+        options["format"] = f"{request['format_id']}/{fallback_selector}" if youtube_media else request["format_id"]
+        options["merge_output_format"] = "mp4" if os.environ.get("TBS_ANDROID_RUNTIME") else "mkv"
+        audio = request.get("audio", "")
+        if request["kind"] == "audio":
+            options["postprocessors"] = [{"key": "FFmpegExtractAudio",
+                "preferredcodec": "mp3" if audio.startswith("MP3") else "best",
+                "preferredquality": audio.split()[1] if audio.startswith("MP3") else "5"}]
+        try:
+            selection = None
+            if youtube_media:
+                with yt_dlp.YoutubeDL(base_options() | {"format": options["format"]}) as selector_ydl:
+                    preview = selector_ydl.process_ie_result(copy.deepcopy(cached_info), download=False)
+                    if preview.get("format_id") != request["format_id"]:
+                        selection = selected_summary(preview)
+            with yt_dlp.YoutubeDL(options) as ydl:
+                ydl.process_ie_result(cached_info, download=True)
+            return {"ok": True, **({"selection": selection} if selection else {})}
+        except Exception as error:
+            if not (youtube_media and is_forbidden_media_error(error)):
+                raise
+            clear_partial_files(destination)
+            emit("log", "Sessão de mídia recusada pelo YouTube (HTTP 403); renovando URLs do vídeo para nova tentativa…")
+            source = video_source(str(info["id"]))
+            refresh_options = copy.deepcopy(options)
+            refresh_options["format"] = f"{request['format_id']}/{fallback_selector}"
+            with yt_dlp.YoutubeDL(refresh_options) as refresh_ydl:
+                fresh_raw = refresh_ydl.extract_info(source.url, download=False)
+                if not fresh_raw or fresh_raw.get("_type", "video") != "video":
+                    raise ValueError("A fonte não é um vídeo disponível.")
+                if fresh_raw.get("id") != source.id:
+                    raise ValueError("A fonte retornou um identificador diferente do vídeo solicitado.")
+                if fresh_raw.get("is_live") or fresh_raw.get("live_status") == "is_upcoming":
+                    raise ValueError("Aguarde o encerramento da transmissão para preservar a linha do tempo.")
+                selection = selected_summary(fresh_raw)
+                sanitized_fresh = refresh_ydl.sanitize_info(fresh_raw)
+                refresh_ydl.process_ie_result(prepare_cached_info(fresh_raw), download=True)
+            return {"ok": True, "selection": selection, "info": sanitized_fresh}
     raise ValueError("Operação desconhecida.")
 
 

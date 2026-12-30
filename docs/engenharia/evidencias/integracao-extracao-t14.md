@@ -103,6 +103,37 @@ baixar novamente as mídias para obter o VTT: selecione **Não baixar áudio** e
 O aviso da dependência sobre impersonação indisponível não impediu esse teste;
 não foi adicionada dependência nem contornado bloqueio do serviço.
 
+## Correção do HTTP 403 em 29/12/2026
+
+No download de `tWiHG3-Xjrk` com MP3 256 kbps, vídeo até 720p e VTT, a revisão
+`~/Downloads/youtube-tWiHG3-Xjrk/extractions/20261229T205223Z-8011488809b4` terminou
+`partial`. O VTT `pt-orig` e a miniatura foram gravados, mas o áudio (`251-1`) e o vídeo
+(`398+251-1`) falharam com `HTTP Error 403: Forbidden`. Causas confirmadas:
+
+- O yt-dlp 2026.8.19 dependia só do cliente `visionos` para formatos HTTPS. A versão
+  2026.12.12 acrescenta o cliente `tv_samsung`, reconhece os players `*-tcl` e resolve
+  os desafios JS com Deno.
+- A consulta e o download rodam em subprocessos separados. O download reaproveitava as
+  URLs temporárias da consulta sem renová-las. Um 403 no áudio se repetia no vídeo
+  porque a mesma informação em cache era usada.
+- Faltava o extra `curl-cffi`, o que gerava o aviso de impersonação nas legendas.
+
+Correção: dependência `yt-dlp[default,curl-cffi]==2026.12.12` (EJS 0.9.0, curl-cffi
+0.17.1). Num HTTP 403 de áudio ou vídeo do YouTube, o worker remove os parciais,
+consulta o vídeo de novo uma única vez e baixa o mesmo formato ou o equivalente da
+qualidade escolhida. As informações renovadas valem para os próximos arquivos do mesmo
+vídeo, e o formato efetivo fica em `media_selection`. HTTP 429 continua interrompendo o lote
+sem nova tentativa. As fontes locais (`generic`) não são consultadas novamente.
+
+O download real repetido em diretório temporário terminou `complete`, sem issues e sem
+o aviso de impersonação: MP3 de 136.875.309 bytes, MKV AV1 720p + Opus de 229.139.041
+bytes (duração de 4.277 s conferida com ffprobe), VTT `pt-orig` e miniatura. A revisão
+parcial anterior nos Downloads não foi alterada. Verificações: 59 testes Python (4 novos
+para 403/429, renovação e manifesto), wheel, `npm run check`, `npm run build`, 18 testes
+Node, build Tauri debug e as duas execuções de `tests/extraction-fedora.mjs` (nativa e
+com fixture, sem rede). O pacote Android (`tools/android/dependencies.json`) continua
+com o yt-dlp 2026.8.19 durante a pausa da T05.
+
 ## Verificações
 
 Verificações da integração e desta correção em 13–14/11/2026 no Fedora 44, Node 24.22.1, Python 3.14 e WebKitGTK nativo.
