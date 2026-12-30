@@ -521,6 +521,76 @@ class EmbeddingsAndLanceDbTests(unittest.TestCase):
                 (),
             )
 
+    def test_reopen_existing_lancedb_across_sessions_and_reject_corrupted_schema(self) -> None:
+        import lancedb
+        import pyarrow as pa
+
+        backend = _DeterministicEncoderBackend()
+        provider = SentenceTransformerEmbeddingProvider(DEFAULT_EMBEDDING_MODEL, backend=backend)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1) Criar índice vazio e reabrir imediatamente em nova sessão
+            repo_initial = LanceDbSearchRepository.open_versioned(tmp, index_version="v1")
+            self.assertEqual(repo_initial.count_chunks(), 0)
+
+            repo_reopened_empty = LanceDbSearchRepository.open_versioned(tmp, index_version="v1")
+            self.assertEqual(repo_reopened_empty.count_chunks(), 0)
+
+            # 2) Gravar chunks 768D + FTS e reabrir em nova instância (fluxo real de fechar/reabrir aba)
+            chunks = embed_chunk_drafts(
+                [
+                    _make_sample_draft(
+                        video_id="VidReopen1",
+                        idx=1,
+                        topic="Perseverança e graça",
+                        text_clean="A graça sustenta o fiel em meio às tribulações.",
+                        source_hash="7" * 64,
+                        bible_references=(),
+                    ),
+                    _make_sample_draft(
+                        video_id="VidReopen1",
+                        idx=2,
+                        topic="Retorno ao Pai em Lucas 15",
+                        text_clean="O filho pródigo caiu em si e buscou reconciliação.",
+                        source_hash="7" * 64,
+                    ),
+                ],
+                provider,
+            )
+            repo_reopened_empty.upsert_video_chunks("VidReopen1", chunks)
+
+            repo_reopened_populated = LanceDbSearchRepository.open_versioned(tmp, index_version="v1")
+            self.assertEqual(repo_reopened_populated.count_chunks(), 2)
+            self.assertEqual(repo_reopened_populated.list_video_ids(), ("VidReopen1",))
+            q_vec = provider.embed_query("reconciliação do filho pródigo")
+            hits = repo_reopened_populated.search(
+                SearchQuery(
+                    text="reconciliacoes prodigo",
+                    mode="hybrid_rrf",
+                    top_k=2,
+                    query_embedding=q_vec,
+                )
+            )
+            self.assertGreaterEqual(len(hits), 1)
+            self.assertEqual(hits[0].video_id, "VidReopen1")
+
+            # 3) Remover vídeo e reabrir novamente em nova sessão
+            repo_reopened_populated.remove_video("VidReopen1")
+            repo_after_delete = LanceDbSearchRepository.open_versioned(tmp, index_version="v1")
+            self.assertEqual(repo_after_delete.count_chunks(), 0)
+
+        # 4) Se uma tabela 'sermon_chunks' realmente tiver schema adulterado/incompatível, continua recusando
+        with tempfile.TemporaryDirectory() as bad_tmp:
+            repo_valid = LanceDbSearchRepository.open_versioned(bad_tmp, index_version="v1")
+            db = lancedb.connect(str(repo_valid.db_dir))
+            db.drop_table("sermon_chunks")
+            db.create_table(
+                "sermon_chunks",
+                schema=pa.schema([pa.field("chunk_id", pa.string(), nullable=False)]),
+            )
+            with self.assertRaises(IndexCompatibilityError):
+                LanceDbSearchRepository.open_versioned(bad_tmp, index_version="v1")
+
     def test_incremental_video_indexer_idempotency_and_e5_option_adaptation(self) -> None:
         backend = _DeterministicEncoderBackend()
         provider = SentenceTransformerEmbeddingProvider(DEFAULT_EMBEDDING_MODEL, backend=backend)

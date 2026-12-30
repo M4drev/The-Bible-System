@@ -367,6 +367,30 @@ class BridgeAndCancellationTests(unittest.TestCase):
             finally:
                 session.close()
 
+            # Reabrir uma nova sessão da bridge sobre o mesmo diretório de dados (reproduz fechar/reabrir a aba desktop)
+            reopened_session = sr.RagBridgeSession(
+                emit,
+                data_dir=data_dir,
+                embedding_provider_factory=_DeterministicEmbeddingProvider,
+                synthesis_provider_factory=lambda _cancel: _FakeSynthesisProvider(),
+                clock=lambda: "2026-12-29T20:05:00Z",
+            )
+            try:
+                reopened_snap = reopened_session.build_state_snapshot()
+                self.assertEqual(reopened_snap["total_videos"], 1)
+                self.assertEqual([v["video_id"] for v in reopened_snap["videos"]], ["PrdG01Lc15X"])
+                events.clear()
+                reopened_session.start({
+                    "action": "search",
+                    "query": "arrependimento em Lucas 15",
+                    "mode": "hybrid_rrf",
+                    "top_k": 3,
+                })
+                reopened_search = wait_for("search_complete")
+                self.assertGreaterEqual(len(reopened_search["hits"]), 1)
+            finally:
+                reopened_session.close()
+
     def test_cli_bridge_ndjson_protocol_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             env = {
@@ -374,48 +398,53 @@ class BridgeAndCancellationTests(unittest.TestCase):
                 "PYTHONPATH": str(REPO_ROOT / "tools" / "sermon-rag"),
                 "TBS_RAG_DATA_DIR": str(Path(tmp) / "bridge-cli-data"),
             }
-            proc = subprocess.Popen(
-                [sys.executable, "-B", "-u", "-m", "sermon_rag.bridge"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                env=env,
-            )
-            try:
-                assert proc.stdout is not None and proc.stdin is not None
-                first_line = proc.stdout.readline()
-                ready = json.loads(first_line)
-                self.assertEqual(ready["event"], "ready")
-                self.assertEqual(ready["value"]["total_videos"], 0)
-
-                # Busca léxica BM25 em índice vazio funciona sem carregar PyTorch nem rede.
-                proc.stdin.write(
-                    json.dumps({"action": "search", "query": "arrependimento", "mode": "lexical_bm25"})
-                    + "\n"
+            for attempt in range(2):
+                proc = subprocess.Popen(
+                    [sys.executable, "-B", "-u", "-m", "sermon_rag.bridge"],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    env=env,
                 )
-                proc.stdin.flush()
+                try:
+                    assert proc.stdout is not None and proc.stdin is not None
+                    first_line = proc.stdout.readline()
+                    ready = json.loads(first_line)
+                    self.assertEqual(
+                        ready["event"],
+                        "ready",
+                        f"Falha ao iniciar subprocesso bridge na tentativa #{attempt + 1}: {ready}",
+                    )
+                    self.assertEqual(ready["value"]["total_videos"], 0)
 
-                received_events: list[dict[str, Any]] = []
-                for _ in range(5):
-                    line = proc.stdout.readline()
-                    if not line:
-                        break
-                    msg = json.loads(line)
-                    received_events.append(msg)
-                    if msg["event"] in ("search_complete", "error"):
-                        break
+                    # Busca léxica BM25 em índice vazio funciona sem carregar PyTorch nem rede.
+                    proc.stdin.write(
+                        json.dumps({"action": "search", "query": "arrependimento", "mode": "lexical_bm25"})
+                        + "\n"
+                    )
+                    proc.stdin.flush()
 
-                self.assertEqual(received_events[-1]["event"], "search_complete")
-                self.assertEqual(received_events[-1]["value"]["hits"], [])
-            finally:
-                if proc.stdin is not None:
-                    proc.stdin.close()
-                proc.wait(timeout=5)
-                if proc.stderr is not None:
-                    proc.stderr.close()
-                if proc.stdout is not None:
-                    proc.stdout.close()
+                    received_events: list[dict[str, Any]] = []
+                    for _ in range(5):
+                        line = proc.stdout.readline()
+                        if not line:
+                            break
+                        msg = json.loads(line)
+                        received_events.append(msg)
+                        if msg["event"] in ("search_complete", "error"):
+                            break
+
+                    self.assertEqual(received_events[-1]["event"], "search_complete")
+                    self.assertEqual(received_events[-1]["value"]["hits"], [])
+                finally:
+                    if proc.stdin is not None:
+                        proc.stdin.close()
+                    proc.wait(timeout=5)
+                    if proc.stderr is not None:
+                        proc.stderr.close()
+                    if proc.stdout is not None:
+                        proc.stdout.close()
 
 
 if __name__ == "__main__":

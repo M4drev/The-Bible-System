@@ -21,10 +21,24 @@ _MARKUP_RE = re.compile(r"<[^>]*>")
 
 # Limpeza leve e não destrutiva para busca/embedding (sem tocar em text_original).
 _ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\ufeff]")
-_SPEAKER_PREFIX_RE = re.compile(r"^(?:>>+|\-\s+)+")
+_SPEAKER_INLINE_RE = re.compile(r"(?:^|(?<=\s))>>+(?=\s|\w|$)")
+_SPEAKER_PREFIX_RE = re.compile(r"^(?:>>+\s*|\-\s+)+")
 _NON_VERBAL_TAG_RE = re.compile(
-    r"\[(?:música|musica|music|aplausos|applause|risos|laughter|silêncio|silencio|ruído|ruido|inaudível|inaudivel)\]"
-    r"|\((?:música|musica|aplausos|risos)\)"
+    r"\[\s*(?:música|musica|music|aplausos|applause|palmas|clapping|cheering"
+    r"|risos|risadas|riso|risada|laughter|chuckling|giggling"
+    r"|silêncio|silencio|silence|pausa"
+    r"|ruído|ruido|noise|som|barulho"
+    r"|inaudível|inaudivel|inaudible"
+    r"|roncando|ronco|snoring"
+    r"|tosse|tossindo|cough|coughing"
+    r"|suspiro|suspiros|suspirando|sigh|sighing|gasp"
+    r"|choro|chorando|crying|sobbing"
+    r"|gritos|grito|screaming|shouting"
+    r"|assobio|assobios|whistling"
+    r"|gemido|gemidos|groan"
+    r"|respiração|respiracao|breathing"
+    r"|canto|cantando|singing|instrumentos|instrumental)\s*\]"
+    r"|\(\s*(?:música|musica|aplausos|risos|risadas|palmas|tosse|choro)\s*\)"
     r"|[♪♫]+",
     re.IGNORECASE,
 )
@@ -34,8 +48,8 @@ _HAS_SPEECH_CHAR_RE = re.compile(r"[\w]", re.UNICODE)
 # Heurísticas determinísticas de pré-agrupamento em unidades candidatas (s1..sN).
 _SENTENCE_END_RE = re.compile(r"""[.!?…]+["”'’)\]]*$""")
 _ABBREVIATION_END_RE = re.compile(
-    r"\b(?:cap|v|vs|vv|cf|dr|dra|pr|pra|sr|sra|st|sta|p|pp|ex)\.$",
-    re.IGNORECASE,
+    r"(?:(?i:\b(?:cap|caps|v|vs|vv|cf|dr|dra|drs|pr|pra|prof|profa|rev|pe|sr|sra|st|sta|sto"
+    r"|p|pp|pág|págs|ex|obs|etc|vol|ed|jr|ap|n|nº|a\.c|d\.c))|\b[A-Z])\.$"
 )
 
 # Parâmetros do pré-agrupador: une frases cortadas, fecha em pausa (>= 0.4s) ou duração-alvo (>= 8s)
@@ -65,7 +79,13 @@ class _NormalizedCaptionUnit:
     start_ms: int
     end_ms: int
     text_original: str
+    display_end_ms: int = 0
+    raw_line: str = ""
     source_cues: list[int] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.display_end_ms < self.end_ms:
+            self.display_end_ms = self.end_ms
 
 
 def parse_vtt_timestamp_ms(token: str) -> int:
@@ -101,16 +121,13 @@ def _parse_timings_line(line: str, block_hint: int) -> tuple[int, int]:
     return start_ms, end_ms
 
 
-def _validate_inline_timestamps(payload: str, start_ms: int, end_ms: int, cue_index: int) -> None:
+def _validate_inline_timestamps(payload: str, cue_index: int) -> None:
+    """Valida a sintaxe de timestamps inline WebVTT; desvios de borda do ASR são limitados ao intervalo do cue."""
     for match in _MALFORMED_INLINE_TIME_RE.finditer(payload):
         tag = match.group(0)
         if not _INLINE_TIMESTAMP_RE.fullmatch(tag):
             raise ValueError(f"Timestamp inline inválido '{tag}' no cue {cue_index}.")
-        inline_ms = parse_vtt_timestamp_ms(tag[1:-1])
-        if inline_ms < start_ms or inline_ms > end_ms:
-            raise ValueError(
-                f"Timestamp inline '{tag}' fora dos limites do cue {cue_index} ({start_ms}..{end_ms} ms)."
-            )
+        parse_vtt_timestamp_ms(tag[1:-1])
 
 
 def parse_webvtt_bytes(raw_bytes: bytes) -> tuple[tuple[RawVttCue, ...], str | None]:
@@ -202,7 +219,7 @@ def parse_webvtt_bytes(raw_bytes: bytes) -> tuple[tuple[RawVttCue, ...], str | N
             idx += 1
 
         payload = "\n".join(payload_lines)
-        _validate_inline_timestamps(payload, start_ms, end_ms, cue_number)
+        _validate_inline_timestamps(payload, cue_number)
         cues.append(
             RawVttCue(
                 cue_index=cue_number,
@@ -230,12 +247,13 @@ def clean_transcript_text(text_original: str) -> str:
     normalized = unicodedata.normalize("NFC", text_original)
     normalized = _ZERO_WIDTH_RE.sub("", normalized).replace("\u00a0", " ")
     normalized = _NON_VERBAL_TAG_RE.sub(" ", normalized)
+    normalized = _SPEAKER_INLINE_RE.sub(" ", normalized)
     normalized = _SPEAKER_PREFIX_RE.sub("", normalized.strip())
     return _WHITESPACE_RE.sub(" ", normalized).strip()
 
 
 def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCaptionUnit]:
-    """Desfaz o roll-up progressivo de legendas automáticas do YouTube preservando source_cues."""
+    """Desfaz o roll-up progressivo de legendas automáticas do YouTube sem inflar end_ms da linha congelada."""
     rolling = any(_INLINE_TIMESTAMP_RE.search(cue.raw_text) for cue in cues)
     output: list[_NormalizedCaptionUnit] = []
     active: list[int] = []
@@ -249,7 +267,9 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
                     _NormalizedCaptionUnit(
                         start_ms=cue.start_ms,
                         end_ms=cue.end_ms,
+                        display_end_ms=cue.end_ms,
                         text_original=joined,
+                        raw_line=cue.raw_text,
                         source_cues=[cue.cue_index],
                     )
                 )
@@ -258,6 +278,7 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
         non_empty_raw = [line for line in cue.raw_text.splitlines() if line.strip()]
         current_active: list[int] = []
         used: set[int] = set()
+        is_transition_cue = len(non_empty_raw) == 1 and (cue.end_ms - cue.start_ms) <= TRANSITION_MS
 
         for raw_line in non_empty_raw:
             text = decode_vtt_line(raw_line)
@@ -265,9 +286,7 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
                 continue
             matched: int | None = None
             has_inline_time = bool(_INLINE_TIMESTAMP_RE.search(raw_line))
-            carryover = (not has_inline_time) and (
-                len(non_empty_raw) > 1 or (cue.end_ms - cue.start_ms) <= TRANSITION_MS
-            )
+            carryover = (not has_inline_time) and (len(non_empty_raw) > 1 or is_transition_cue)
             if carryover:
                 candidates = reversed(active) if len(non_empty_raw) == 1 else active
                 for candidate_idx in candidates:
@@ -275,7 +294,7 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
                     if (
                         candidate_idx not in used
                         and prior.text_original == text
-                        and prior.end_ms >= cue.start_ms
+                        and prior.display_end_ms >= cue.start_ms
                     ):
                         matched = candidate_idx
                         break
@@ -286,14 +305,18 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
                     _NormalizedCaptionUnit(
                         start_ms=cue.start_ms,
                         end_ms=cue.end_ms,
+                        display_end_ms=cue.end_ms,
                         text_original=text,
+                        raw_line=raw_line,
                         source_cues=[cue.cue_index],
                     )
                 )
             else:
-                output[matched].end_ms = max(output[matched].end_ms, cue.end_ms)
-                if cue.cue_index not in output[matched].source_cues:
-                    output[matched].source_cues.append(cue.cue_index)
+                output[matched].display_end_ms = max(output[matched].display_end_ms, cue.end_ms)
+                if is_transition_cue:
+                    output[matched].end_ms = max(output[matched].end_ms, cue.end_ms)
+                    if cue.cue_index not in output[matched].source_cues:
+                        output[matched].source_cues.append(cue.cue_index)
 
             used.add(matched)
             current_active.append(matched)
@@ -301,6 +324,114 @@ def _deduplicate_rolling_cues(cues: Sequence[RawVttCue]) -> list[_NormalizedCapt
         active = current_active
 
     return output
+
+
+def _split_units_at_inline_sentence_boundaries(
+    units: Sequence[_NormalizedCaptionUnit],
+) -> list[_NormalizedCaptionUnit]:
+    """Divide linhas visuais do YouTube em fins de frase internos usando somente timestamps inline reais da fonte."""
+    result: list[_NormalizedCaptionUnit] = []
+
+    for unit in units:
+        if not unit.raw_line or not _INLINE_TIMESTAMP_RE.search(unit.raw_line):
+            result.append(unit)
+            continue
+
+        matches = list(_INLINE_TIMESTAMP_RE.finditer(unit.raw_line))
+        if not matches:
+            result.append(unit)
+            continue
+
+        atoms: list[tuple[int, str]] = []
+        cursor = 0
+        current_onset = unit.start_ms
+        word_boundary_safe = True
+
+        for match in matches:
+            left_without_tags = _MARKUP_RE.sub("", unit.raw_line[: match.start()])
+            right_without_tags = _MARKUP_RE.sub("", unit.raw_line[match.end() :])
+            if (
+                left_without_tags
+                and right_without_tags
+                and not (left_without_tags[-1].isspace() or right_without_tags[0].isspace())
+            ):
+                word_boundary_safe = False
+                break
+
+            piece_text = decode_vtt_line(unit.raw_line[cursor : match.start()])
+            if piece_text:
+                atoms.append((current_onset, piece_text))
+
+            parsed_ms = parse_vtt_timestamp_ms(match.group(0)[1:-1])
+            current_onset = min(max(parsed_ms, current_onset), unit.end_ms)
+            cursor = match.end()
+
+        if not word_boundary_safe:
+            result.append(unit)
+            continue
+
+        tail_text = decode_vtt_line(unit.raw_line[cursor:])
+        if tail_text:
+            atoms.append((current_onset, tail_text))
+
+        if len(atoms) <= 1 or " ".join(text for _, text in atoms) != unit.text_original:
+            result.append(unit)
+            continue
+
+        sub_units: list[_NormalizedCaptionUnit] = []
+        sub_start = unit.start_ms
+        sub_words: list[str] = []
+
+        for idx, (onset_ms, piece_text) in enumerate(atoms):
+            if not sub_words:
+                sub_start = onset_ms
+            sub_words.append(piece_text)
+
+            if idx == len(atoms) - 1:
+                sub_units.append(
+                    _NormalizedCaptionUnit(
+                        start_ms=sub_start,
+                        end_ms=unit.end_ms,
+                        display_end_ms=unit.display_end_ms,
+                        text_original=" ".join(sub_words),
+                        source_cues=list(unit.source_cues),
+                    )
+                )
+                sub_words = []
+                continue
+
+            joined_so_far = " ".join(sub_words)
+            cleaned_so_far = clean_transcript_text(joined_so_far)
+            remaining_clean = clean_transcript_text(
+                " ".join(text for _, text in atoms[idx + 1 :])
+            )
+            next_onset = atoms[idx + 1][0]
+
+            if (
+                sub_start < next_onset < unit.end_ms
+                and cleaned_so_far
+                and _SENTENCE_END_RE.search(cleaned_so_far)
+                and not _ABBREVIATION_END_RE.search(cleaned_so_far)
+                and remaining_clean
+                and _HAS_SPEECH_CHAR_RE.search(remaining_clean)
+            ):
+                sub_units.append(
+                    _NormalizedCaptionUnit(
+                        start_ms=sub_start,
+                        end_ms=next_onset,
+                        display_end_ms=unit.display_end_ms,
+                        text_original=joined_so_far,
+                        source_cues=list(unit.source_cues),
+                    )
+                )
+                sub_words = []
+
+        if " ".join(sub.text_original for sub in sub_units) == unit.text_original:
+            result.extend(sub_units)
+        else:
+            result.append(unit)
+
+    return result
 
 
 def _ends_complete_sentence(clean_text: str, gap_ms: int) -> bool:
@@ -343,7 +474,7 @@ def group_cues_into_segments(
     language: str | None,
 ) -> tuple[TranscriptSegment, ...]:
     """Pré-agrupa micro-legendas em segmentos numerados (s1..sN) preservando original e tempos."""
-    units = _deduplicate_rolling_cues(cues)
+    units = _split_units_at_inline_sentence_boundaries(_deduplicate_rolling_cues(cues))
 
     # Filtra unidades puramente não-verbais (ex.: apenas "[Música]" ou "♪") antes de numerar s1..sN.
     speech_units: list[tuple[_NormalizedCaptionUnit, str]] = []

@@ -234,6 +234,24 @@ try {
     assert.equal(afterCancelCounts[0], '1', 'Cancelamento não grava vídeo parcial no LanceDB');
   }
 
+  // Fechar a aba Buscar pregações (encerrando o subprocesso Python) e reabri-la sobre o v1.lancedb já persistido
+  const closeTabBtn = await browser.$('button[aria-label="Fechar aba Buscar pregações"]');
+  await closeTabBtn.waitForClickable();
+  await closeTabBtn.click();
+  await browser.waitUntil(async () => (await browser.$$('.sermon-search')).length === 0, {
+    timeout: 10_000,
+    timeoutMsg: 'A aba Buscar pregações deve desmontar ao ser fechada',
+  });
+
+  await openBtn.waitForClickable();
+  await openBtn.click();
+  await waitForText('.sermon-status-bar [role=status]', /Índice pronto com 1 gravação\(ões\)/, 30_000);
+  assert.equal(
+    await browser.$('.sermon-error').isExisting(),
+    false,
+    'Reabertura da sessão sobre v1.lancedb existente não deve emitir erro de schema',
+  );
+
   // Busca local de trechos (BM25 + vetor 768D + RRF) sem síntese
   const queryInput = await browser.$('[data-testid="sermon-query-input"]');
   await queryInput.waitForEnabled();

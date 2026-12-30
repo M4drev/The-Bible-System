@@ -378,13 +378,117 @@ class IngestionAndChunkingTests(unittest.TestCase):
             ),
             b"WEBVTT\n\n00:00:01,000 --> 00:00:02,000\nVirgula SRT.\n",
             b"WEBVTT\n\n00:00:61.000 --> 00:01:05.000\nSegundos >= 60.\n",
-            b"WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nPalavra <00:00:04.500><c>fora</c>.\n",
+            b"WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nPalavra <00:00:61.500><c>sintaxe invalida</c>.\n",
             b"WEBVTT\n\nCueSemTempo\nTexto sem seta.\n",
         ]
         for payload in invalid_cases:
             with self.subTest(payload=payload[:45]):
                 with self.assertRaises(ValueError):
                     parse_vtt_to_segments(payload, video_id="BadTimeVid")
+
+    def test_youtube_pt_orig_inline_jitter_midline_sentences_carryover_and_asr_tags(self) -> None:
+        # Reproduz fielmente o formato real extraído pelo yt-dlp (pt-orig automático do YouTube):
+        # 1) Timestamp inline 7 ms após o end_ms truncado pela transição de 10 ms (<01:01:37.517> em ..37.510).
+        # 2) Frase encerrada no meio da linha visual de ~40 colunas ("versículo 22. Amém. Gálatas 5:22. Eu")
+        #    com abreviações ("Pr. Daniel", "cap. 5") que NÃO podem causar falso corte de frase.
+        # 3) Linha congelada no topo (carryover) durante aplauso longo (13s) sem esticar end_sec do segmento anterior.
+        # 4) Tags acústicas pt-BR reais do ASR ("[risadas]", "[roncando]") e marcador ">>" interno removidos
+        #    apenas de text_clean, preservando text_original 100% literal.
+        youtube_pt_orig_vtt = """WEBVTT
+Kind: captions
+Language: pt
+
+00:00:00.440 --> 00:00:05.470 align:start position:0%
+ 
+Queridos,<00:00:01.040><c> hoje</c><00:00:01.920><c> o</c><00:00:02.400><c> Pr.</c><00:00:03.100><c> Daniel</c><00:00:03.900><c> abriu</c><00:00:04.600><c> Gálatas</c><00:00:05.100><c> cap.</c>
+
+00:00:05.470 --> 00:00:05.480 align:start position:0%
+Queridos, hoje o Pr. Daniel abriu Gálatas cap.
+ 
+
+00:00:05.480 --> 00:00:12.390 align:start position:0%
+Queridos, hoje o Pr. Daniel abriu Gálatas cap.
+5,<00:00:06.200><c> versículo</c><00:00:09.160><c> 22.</c><00:00:09.880><c> Amém,</c><00:00:10.400><c> [risadas]</c><00:00:10.719><c> irmãos?</c><00:00:12.320><c> Eu</c>
+
+00:00:12.390 --> 00:00:12.400 align:start position:0%
+5, versículo 22. Amém, [risadas] irmãos? Eu
+ 
+
+00:00:12.400 --> 00:00:26.000 align:start position:0%
+5, versículo 22. Amém, [risadas] irmãos? Eu
+&gt;&gt; tenho<00:00:12.960><c> certeza</c><00:00:13.500><c> que</c><00:00:14.100><c> [roncando]</c><00:00:14.800><c> o</c><00:00:15.200><c> Senhor</c><00:00:16.000><c> falará</c><00:00:17.200><c> conosco</c><00:00:18.500><c> hoje.</c>
+
+00:00:26.000 --> 00:00:26.010 align:start position:0%
+&gt;&gt; tenho certeza que [roncando] o Senhor falará conosco hoje.
+ 
+
+00:00:26.010 --> 00:00:39.000 align:start position:0%
+&gt;&gt; tenho certeza que [roncando] o Senhor falará conosco hoje.
+Aleluia,<00:00:26.500><c> glória</c><00:00:27.100><c> a</c><00:00:27.500><c> Deus!</c>
+
+01:01:35.400 --> 01:01:37.510 align:start position:0%
+Jesus<01:01:35.960><c> diz:</c><01:01:36.520><c> "Eu</c><01:01:37.400><c> vou</c><01:01:37.517><c> [música]</c>
+
+01:01:37.510 --> 01:01:37.520 align:start position:0%
+Jesus diz: "Eu vou [música]
+ 
+
+01:01:37.520 --> 01:01:39.790 align:start position:0%
+Jesus diz: "Eu vou [música]
+confessar<01:01:38.119><c> o</c><01:01:38.599><c> nome</c><01:01:38.760><c> dele".</c>
+"""
+        segments, lang = parse_vtt_to_segments(
+            youtube_pt_orig_vtt.encode("utf-8"),
+            video_id="YtPtOrig01",
+            language="pt-orig",
+        )
+        self.assertEqual(lang, "pt-orig")
+        self.assertEqual(len(segments), 4)
+
+        # 1) s1 não corta nas abreviações "Pr." nem "cap." e fecha exatamente no ponto final interno
+        #    "versículo 22." usando o timestamp inline real (<00:00:09.880> -> 9.88s).
+        self.assertEqual(
+            segments[0].text_original,
+            "Queridos, hoje o Pr. Daniel abriu Gálatas cap. 5, versículo 22.",
+        )
+        self.assertEqual(
+            segments[0].text_clean,
+            "Queridos, hoje o Pr. Daniel abriu Gálatas cap. 5, versículo 22.",
+        )
+        self.assertEqual(segments[0].start_sec, 0.44)
+        self.assertEqual(segments[0].end_sec, 9.88)
+
+        # 2) s2 une as frases seguintes na mesma linha sem arrastar para 39.0s (carryover congelado no cue 7),
+        #    preservando "[risadas]", "[roncando]" e ">>" apenas em text_original e limpando todos em text_clean.
+        self.assertEqual(
+            segments[1].text_original,
+            "Amém, [risadas] irmãos? Eu >> tenho certeza que [roncando] o Senhor falará conosco hoje.",
+        )
+        self.assertEqual(
+            segments[1].text_clean,
+            "Amém, irmãos? Eu tenho certeza que o Senhor falará conosco hoje.",
+        )
+        self.assertEqual(segments[1].start_sec, 9.88)
+        self.assertEqual(segments[1].end_sec, 26.01)
+        self.assertLessEqual(segments[0].end_sec, segments[1].start_sec)
+
+        # 3) s3 inicia em 26.01s sem sobreposição artificial com o carryover congelado de s2.
+        self.assertEqual(segments[2].text_original, "Aleluia, glória a Deus!")
+        self.assertEqual(segments[2].start_sec, 26.01)
+        self.assertEqual(segments[2].end_sec, 39.0)
+        self.assertLessEqual(segments[1].end_sec, segments[2].start_sec)
+
+        # 4) O jitter de +7 ms em <01:01:37.517> (cue 01:01:35.400 --> 01:01:37.510) é aceito com clamp seguro.
+        self.assertEqual(
+            segments[3].text_original,
+            'Jesus diz: "Eu vou [música] confessar o nome dele".',
+        )
+        self.assertEqual(
+            segments[3].text_clean,
+            'Jesus diz: "Eu vou confessar o nome dele".',
+        )
+        self.assertEqual(segments[3].start_sec, 3695.4)
+        self.assertEqual(segments[3].end_sec, 3699.79)
 
     def _build_synthetic_document(self, segment_count: int = 18) -> TranscriptDocument:
         segments = []

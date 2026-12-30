@@ -164,9 +164,12 @@ def _build_arrow_schemas() -> tuple[Any, Any]:
         pa.field("source_hash", pa.string(), nullable=False),
         pa.field("index_version", pa.string(), nullable=False),
         pa.field("created_at", pa.string(), nullable=False),
+        # O motor colunar do LanceDB persiste vetores FixedSizeList<Float32, D> com subcampo
+        # interno `item: float` (value_field.nullable=True), mantendo a coluna `embedding`
+        # como `not null`; a finitude e dimensão exata das 768 coordenadas são validadas em Python.
         pa.field(
             "embedding",
-            pa.list_(pa.field("item", pa.float32(), nullable=False), EMBEDDING_DIMENSION),
+            pa.list_(pa.float32(), EMBEDDING_DIMENSION),
             nullable=False,
         ),
         pa.field("embedding_model", pa.string(), nullable=False),
@@ -456,17 +459,27 @@ class LanceDbSearchRepository:
             created_at=stored["created_at"],
         )
 
+    def _assert_chunks_table_schema(self, actual_schema: Any) -> None:
+        if actual_schema.equals(self._chunk_schema, check_metadata=False):
+            return
+        detail = f"colunas obtidas={len(actual_schema)}, esperadas={len(self._chunk_schema)}"
+        for actual_field, expected_field in zip(actual_schema, self._chunk_schema):
+            if not actual_field.equals(expected_field, check_metadata=False):
+                detail = f"campo '{expected_field.name}': obtido {actual_field!r}, esperado {expected_field!r}"
+                break
+        raise IndexCompatibilityError(
+            f"Schema PyArrow de '{CHUNKS_TABLE_NAME}' em '{self._db_dir}' diverge do contrato da T19 ({detail})."
+        )
+
     def _init_or_open_chunks_table(self) -> Any:
         existing = self._existing_table_names()
         if CHUNKS_TABLE_NAME not in existing:
             table = self._db.create_table(CHUNKS_TABLE_NAME, schema=self._chunk_schema)
+            self._assert_chunks_table_schema(table.schema)
             self._ensure_fts_index(table)
             return table
         table = self._db.open_table(CHUNKS_TABLE_NAME)
-        if table.schema != self._chunk_schema:
-            raise IndexCompatibilityError(
-                f"Schema PyArrow de '{CHUNKS_TABLE_NAME}' em '{self._db_dir}' diverge do contrato da T19."
-            )
+        self._assert_chunks_table_schema(table.schema)
         return table
 
     def _ensure_fts_index(self, table: Any | None = None) -> None:
