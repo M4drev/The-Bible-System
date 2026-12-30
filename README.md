@@ -142,6 +142,6 @@ npm run docs:screenshots
 
 ## Licença e créditos
 
-- **Código-fonte:** distribuído sob a licença **[MIT](LICENSE)** (`Copyright (c) 2026 Matheus`).
+- **Código-fonte:** distribuído sob a licença **[MIT](LICENSE)** (`Copyright (c) 2026 Matheus`). Conteúdos de terceiros empacotados estão listados em [NOTICE](NOTICE).
 - **Texto bíblico empacotado — Bíblia Livre (BLIVRE):** edição Textus Receptus (2018), © Diego Santos, Mario Sérgio e Marco Teles, distribuída sob **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** — consulte [`content/packages/blivre/credits.txt`](content/packages/blivre/credits.txt).
 - **Fontes tipográficas de exportação (IBM Plex):** distribuídas sob **SIL Open Font License 1.1** ([`IBM-Plex-OFL.txt`](tools/material-extraction/material_extraction/fonts/IBM-Plex-OFL.txt)).
