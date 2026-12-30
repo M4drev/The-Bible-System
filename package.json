@@ -2,6 +2,11 @@
   "name": "the-bible-system",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/M4drev/The-Bible-System.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=24.22.1 <25"
@@ -15,6 +20,7 @@
     "preview": "vite preview",
     "desktop:dev": "cargo tauri dev",
     "desktop:build": "cargo tauri build",
+    "docs:screenshots": "node tools/capture-readme-screenshots.mjs",
     "android:init": "cargo tauri android init",
     "android:dev": "cargo tauri android dev",
     "android:build": "cargo tauri android build --apk"

@@ -47,7 +47,7 @@
 .bible-panel .reader-layout, .bible-panel .reader-search-results { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; margin-block-start: .5rem; scrollbar-width: thin; }
 .bible-panel .reader-layout { display: block; overflow: hidden; min-block-size: 12rem; }
 .bible-panel .reader-search-results { min-block-size: 12rem; }
-.bible-panel .reader-layout > .reading { padding-inline-end: 24px; }
+.bible-panel .reader-layout > .reading { padding-inline: 12px; }
 .bible-panel .reader-layout > :is(.reading, .materials) { block-size: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .bible-content-tabs { display: flex; gap: .5rem; border-block-end: 1px solid var(--color-rule); }
 .bible-content-tabs button { border: 0 !important; border-block-end: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important; font-size: .75rem !important; }
@@ -137,6 +137,7 @@
 .font-controls { display: flex; gap: var(--space-2); }
 .reading-text {
   max-inline-size: var(--reading-max-width);
+  margin-inline: auto;
   font-family: var(--font-family-reading);
   font-size: var(--font-size-reading);
   line-height: var(--line-height-reading);
